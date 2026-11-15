@@ -41,7 +41,7 @@ No build was run: the release lane (`48fa7315`) has had no source change since m
 
 ## Files touched
 - New: `docs/forensics/runtime-evidence/20261116-fw-gx2-socket-nets/{README.md,gx2_socket_nets.py,gx2-socket-nets.txt}` and this receipt. Committed docs-only on `lane/k1-fe-release` from a private index; the shared checkout's branch and index were not used.
-- Storage. EXPIRE: `_scratch/20261116-fw-lead-gx2-pin-cross-check/` (now 4 KB; the 303 MB board extract was a copy of a file in the Captain's Downloads and is deleted). KEEP: the evidence folder and this receipt (committed). Also `/tmp/fwl_pio.ini` (read-only copy, 40 KB, EXPIRE).
+- Storage. EXPIRE: `_scratch/20261116-fw-lead-gx2-pin-cross-check/` (0.7 MB, the private git index; the 303 MB board extract was a copy of a file in the Captain's Downloads and is deleted). KEEP: the evidence folder and this receipt (committed on `lane/k1-fe-release`; their copies in the shared checkout are untracked, like the 12 and 14 Nov receipts). Also `/tmp/fwl_pio.ini` (read-only copy, 0.1 MB, EXPIRE).
 
 **Left alone:** the shared checkout stays on `lane/ab-bench-20261115` with its existing changes (`.claude/skills/claude-mem-router/SKILL.md`, `RECEIPT-FE-FW-2026-11-10.md`, `device-build-registry.md`, `tools/esp_emulator/run.py` modified; the 10, 12 Nov evidence folders and the 12 and 14 Nov receipts untracked); every stash; `lane/k1-s31-port`, its worktree `~/SpectraSynq_K1_Firmware-s31` and its evidence; the two serial loggers (PIDs 17697, 47401) and their devices; the Main RPL; the board files in `~/Downloads`; `~/K1_Launch_Planning`. Nothing pushed, nothing tagged, nothing flashed.
 
