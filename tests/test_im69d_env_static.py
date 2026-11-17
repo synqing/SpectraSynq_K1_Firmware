@@ -432,4 +432,6 @@ def test_b489_bench_only_flags_stay_in_their_bench_envs():
         "k1_s31_zero_bench_ws2812",  # bare S31-Zero bench loom (17 Nov 2026), ESP-IDF build only
         "k1_fe_bench_b489_emu",  # emulator-only replay of the B489 bench profile (upload-blocked)
         "k1_s31_zero_bench_emu",  # emulator-only replay of the S31-Zero bench profile (upload-blocked)
+        "k1_s31_zero_bench_trace2",  # S31-Zero bench plus the two-edge render trace (upload-blocked)
+        "k1_s31_zero_bench_perf_probe",  # S31-Zero bench plus render-stage timers (upload-blocked)
     }

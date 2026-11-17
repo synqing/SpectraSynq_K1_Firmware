@@ -1549,7 +1549,17 @@ void acquire_sample_chunk(uint32_t t_now) {
 #ifndef K1_AP_STREAM_INTERVAL_MS
 #define K1_AP_STREAM_INTERVAL_MS 1000
 #endif
+#if defined(K1_PLATFORM_S31) && !defined(K1_EMU_FIXTURE)
+  // DEF-004: this line is printed from the audio loop. On the S31 a print waits when the
+  // host is plugged in but nobody reads the port, so print only when the TX ring has room
+  // for the whole line. With no reader the ring stays full and the line is skipped; it
+  // resumes by itself when a program reads the port again.
+#define K1_AP_STREAM_MIN_TX_FREE 2048
+  if (AP_STREAM_ENABLED && millis() - last_ap_dbg > K1_AP_STREAM_INTERVAL_MS &&
+      USBSerial.availableForWrite() >= K1_AP_STREAM_MIN_TX_FREE) {
+#else
   if (AP_STREAM_ENABLED && millis() - last_ap_dbg > K1_AP_STREAM_INTERVAL_MS) {
+#endif
     K1TempoEvent     tev = k1_tempo_read();
     K1OnsetBeatEvent oev = k1_onset_beat_read();
     USBSerial.printf("[AP] SSL=%u DC=%d max_raw=%.0f follower=%.0f peak_scaled=%.3f response_gain=%.3f silent_scale=%.3f silence=%d sil_pk=%.0f rms_raw=%.4f pky=%.2f dim=%d cal_source=%s cal_valid=%d cal_reason=%s | bpm=%.1f conf=%.2f lock=%d phase=%.2f beat=%d bstr=%.2f | onset=%d bass=%d ostr=%.2f",
