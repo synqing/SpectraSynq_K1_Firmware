@@ -1602,10 +1602,45 @@ inline void show_leds() {
   }
 #endif
 #ifdef K1_RENDER_TRACE_V1
+#ifdef K1_RTRACE_DUAL_WS2812_V1
+  // Both single-wire edges for the dual capture (arm→tick→dump; no printf, heap
+  // or clock read here — Core 1 hot path). Captured: leds_out and
+  // leds_out_secondary, the FINAL 8-bit bytes handed to FastLED — after
+  // brightness, gamma, quantisation, temporal dithering, base coat and reverse;
+  // BEFORE FastLED.show()'s own global brightness / power-limit scale. Each
+  // channel is widened x257 (same byte twice) into the G16 R16 B16 big-endian
+  // slot the dual layout, :rtrace_dump and the host decoders already use, so
+  // dumped value / 257 is the exact 8-bit level. The secondary is captured as
+  // submitted, i.e. its held buffer when ENABLE_SECONDARY_LEDS is off.
+  // Cost: 2 x 160 pixels x 6 byte stores per frame, armed or not.
+  {
+    static uint8_t k1_rt_ws2812_a[160 * 6];
+    static uint8_t k1_rt_ws2812_b[160 * 6];
+    const uint16_t k1_rt_n_a = CONFIG.LED_COUNT < 160 ? CONFIG.LED_COUNT : 160;
+    for (uint16_t i = 0; i < k1_rt_n_a; i++) {
+      uint8_t* p = &k1_rt_ws2812_a[(size_t)i * 6U];
+      p[0] = p[1] = leds_out[i].g;
+      p[2] = p[3] = leds_out[i].r;
+      p[4] = p[5] = leds_out[i].b;
+    }
+    if (leds_out_secondary != nullptr) {
+      const uint16_t k1_rt_n_b = SECONDARY_LED_COUNT < 160 ? SECONDARY_LED_COUNT : 160;
+      for (uint16_t i = 0; i < k1_rt_n_b; i++) {
+        uint8_t* p = &k1_rt_ws2812_b[(size_t)i * 6U];
+        p[0] = p[1] = leds_out_secondary[i].g;
+        p[2] = p[3] = leds_out_secondary[i].r;
+        p[4] = p[5] = leds_out_secondary[i].b;
+      }
+    }
+    k1_render_trace_on_frame16_dual(k1_rt_ws2812_a, k1_rt_ws2812_b, CONFIG.LED_COUNT,
+                                    (uint8_t)CONFIG.LIGHTSHOW_MODE);
+  }
+#else
   // LED-level render trace: capture the same post-gamma primary buffer into the
   // PSRAM ring while armed (arm→tick→dump; no printf here — Core 1 hot path).
   k1_render_trace_on_frame((const uint8_t*)leds_out, CONFIG.LED_COUNT,
                            (uint8_t)CONFIG.LIGHTSHOW_MODE);
+#endif
 #endif
 #if ENABLE_VP_PERF_AUDIT
   int64_t vp_perf_show_start_us = vp_perf.running ? esp_timer_get_time() : 0;
@@ -1624,7 +1659,21 @@ inline void show_leds() {
       (ENABLE_SECONDARY_LEDS && leds_out_secondary != nullptr) ? SECONDARY_LED_COUNT
                                                                : 0);
 #else
+#ifdef K1_RTRACE_DUAL_WS2812_V1
+#ifdef K1_EMU_SKIP_EMIT
+  // Emulator replay of the single-wire path: esp-emu does not complete RMT
+  // shows, so submission is suppressed here exactly as on the Lever-2 path
+  // above. The bytes are already retained by the dual tap. A board image with
+  // the tap flag but without K1_EMU_SKIP_EMIT still emits (branch below).
+#ifdef K1_EMU_FIXTURE
+  k1_emu_fixture_note_submission();
+#endif
+#else
   FastLED.show(); // This will update both LED strips
+#endif
+#else
+  FastLED.show(); // This will update both LED strips
+#endif
 #endif
 #if ENABLE_VP_PERF_AUDIT
   if (vp_perf.running && vp_perf_show_start_us != 0) {

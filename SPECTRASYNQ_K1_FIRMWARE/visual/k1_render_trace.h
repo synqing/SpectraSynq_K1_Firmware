@@ -47,6 +47,16 @@
 #if defined(K1_B489_WS2816_V1) || defined(K1_EMU_FIXTURE) || defined(K1_RTRACE_DUAL_V1)
 #define K1_RTRACE_DUAL 1
 #endif
+#ifdef K1_RTRACE_DUAL_WS2812_V1
+// Single-wire WS2812 path (bench looms): show_leds() hands both edges' FINAL
+// 8-bit bytes (leds_out, leds_out_secondary), widened x257 into the same 6-byte
+// slots, to k1_render_trace_on_frame16_dual. Same dual layout, capacity (2000
+// frames, PSRAM) and drain task as above; the dump reads fmt=rgb16hex bpp=16
+// edges=2 and each 16-bit value is 257 x the 8-bit level that was submitted.
+#ifndef K1_RTRACE_DUAL
+#define K1_RTRACE_DUAL 1
+#endif
+#endif
 
 void k1_render_trace_on_frame(const uint8_t* rgb_bytes, uint16_t led_count,
                               uint8_t lightshow_mode);
