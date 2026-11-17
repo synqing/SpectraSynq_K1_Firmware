@@ -197,3 +197,19 @@ Predictions for the final re-run (11 cases, both profiles, both chips, clean tre
 5. The extra cases b2, h-hold-a, h-hold-b MATCH across chips on both profiles.
 Any S31 payload that differs from its earlier payload would mean the serial timeout reaches the replay, which I
 do not expect and would have to localise before reporting anything else.
+
+## Addendum 6 (17 Nov 2026, 14:03Z; replaces the premise of addendum 5, still before any rebuild)
+
+The orchestrator is withdrawing the 1 ms USB write timeout (it damaged a large trace download on the real
+board). The final commit will have `system/system.h` back at its 0bd3a282 content and keep only the status-print
+room check in `audio/i2s_audio.h`, which is excluded under `K1_EMU_FIXTURE`. One build-recipe line also changes:
+`targets/esp32s31/main/CMakeLists.txt` requires `esp_psram` (an include path).
+
+So the S31 and S3 emulator images at the final commit compile the same firmware source text as my images did.
+Predictions 1 to 5 of addendum 5 stand unchanged (every case's frame payload equal to its earlier payload on both
+chips; product 11 of 11 MATCH; bench 10 MATCH and the same 1 DIFFER; cases b2 and h MATCH across chips).
+
+Image hashes: I expect every firmware.bin sha256 to DIFFER from the earlier ones even with identical code,
+because each image carries the commit id and a build time. Hash equality is therefore not the test; frame
+payload equality is. Second check I will make: the code and data section sizes of each new S31 emulator ELF
+against the old one (expected equal, since the stamp strings have fixed lengths).

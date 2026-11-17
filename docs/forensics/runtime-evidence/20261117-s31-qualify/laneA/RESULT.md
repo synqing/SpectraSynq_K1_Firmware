@@ -173,6 +173,10 @@ So a rest-level floor with a steady noise level does latch `silence` (as the rea
 only because its level crossed the 42-66 band every 4 s. And at the level where the real board was measured
 holding, the emulated S31 holds too. Pictures: `strips/bench-h-hold-a-esp32s31.png`, `-h-hold-b-`, `-b2-`.
 
+Hardware counterpart (FACT reported by the orchestrator, real S31-Zero, bench image with the two-edge tap, not
+measured by this lane): secondary edge, `silence`=1, steady tone at max_raw 154-223: lit in 51 of 51 frames a
+second for 14 s, travel median 0 LEDs per 0.2 s (mean 2.9 LEDs/s over 1,375 frames). That is case h on silicon.
+
 ## Travel per case
 
 Two figures (definitions in `freeze_analysis.py`): scroll travel = pixels moved by detected scroll steps, per
@@ -270,8 +274,11 @@ Captures `leds_out` and `leds_out_secondary`, the final 8-bit bytes handed to Fa
 quantisation, temporal dithering, base coat and reverse; before FastLED's own show-time brightness and power
 limit. Each level is stored as 257 x level in the existing 16-bit slot (`bpp=16 edges=2`); checked over all 16
 bench captures: 26,906,880 values, every one an exact multiple of 257. Cost per frame: 1,920 byte stores, armed or not, plus the
-existing 1,920-byte copy when armed; no time was measured. Never run on hardware. The board combination (tap on,
-`K1_EMU_SKIP_EMIT` off) has not been compiled by this lane. Builds without the flag see source text identical to
+existing 1,920-byte copy when armed; no time was measured. This lane never ran it on hardware and never compiled
+the board combination (tap on, `K1_EMU_SKIP_EMIT` off). The orchestrator did both (FACT reported by the
+orchestrator, real S31-Zero, image b4aa4ae1 with the tap, emission on): dump header `frames=1981 every=4 px=160
+fmt=rgb16hex bpp=16 edges=2`, CRC verified, every value a multiple of 257; camera against the secondary trace,
+lit-width correlation 0.86. Builds without the flag see source text identical to
 before (`unifdef` compare, and the real S3 bench env built from the edited tree contains none of the tap symbols).
 
 ## Re-run
