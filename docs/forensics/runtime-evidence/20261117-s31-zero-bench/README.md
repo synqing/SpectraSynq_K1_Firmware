@@ -33,11 +33,26 @@ Strips: two single-wire WS2812, 160 px each (Captain, 17 Nov). Mic power from th
 The Captain reported the lights on at 19:51 and pointed the Sony A7S III at both units: this S31-Zero (top of frame) and the Main RPL (bottom of frame, different firmware, calibrated mic). Live-view frames only, read with `gphoto2` (no shutter, nothing written to the card).
 - Both edges of the S31 unit are lit, with smooth colour that changes from frame to frame (`camera-quiet.jpg`, `camera-tone.jpg`). No scrambled pixels seen at live-view resolution (1024 x 576).
 - Sound response (`cammovie.py`, one 10 s live-view session, 249 frames, 1 kHz tone from the MacBook speakers during seconds 4-8): mean brightness of the S31 unit 28.3 quiet, 38.0 during the tone, 28.9 after. Main RPL in the same frames: 33.4, 76.1, 38.2. The S31 unit follows sound, but far more weakly than the calibrated Main RPL.
-- One bright violet point sits at the left end of the S31 unit's bottom edge in every frame. Not identified (first pixel, or light leaking at the strip end).
+
+## Which edge is which (20:08-20:10 AWST)
+`chanid.py`: one serial session, a 1 kHz tone playing during every measurement, one channel dimmed at a time, edge brightness read from the camera (mean of the upper and lower edge bands of the S31 unit).
+
+| Step | Upper edge | Lower edge |
+|---|---|---|
+| Both channels on | 56.2 | 22.8 |
+| `secondary_photons=0.0` | 59.4 | 13.8 |
+| `photons=0.0` (firmware floor 0.05), secondary back on | 13.1 | 25.3 |
+| Both restored | 51.3 | 22.1 |
+
+**Primary (GPIO46) is the upper edge as the camera sees the unit; secondary (GPIO48) is the lower edge.** Frames: `channel-secondary-off.jpg`, `channel-primary-low.jpg`. Both brightness values were read back as 1.0 at the end. The lower-edge figure never reaches zero because the upper edge spills into that band.
+- A first attempt without the tone was inconclusive: in a quiet room the secondary (mode 18) is nearly dark by itself.
+- The bright points at the ends of the lower edge are light spill: the K1 body this loom drives is an early prototype with uncapped ends and 2-3 LEDs past each end (Captain, 20:06).
+- With the primary dimmed, the lower edge shows light mainly near its two ends. Not identified: could be mode 18's shape, or the spill above.
+- Opening the serial port resets the chip even with DTR and RTS held low; the test opens it once.
 
 ## Not proven
 - Whether the weak sound response is the uncalibrated mic, the mode in use, or the wiring.
-- Which physical edge is the firmware's primary. Whether 3.3 V data holds on the 5 V strips over time (clean so far).
+- Whether 3.3 V data holds on the 5 V strips over time (clean so far).
 - Mic response beyond that one small rise. Opening the port reset the chip, so the "quiet" window overlaps boot.
 - Noise calibration (not run; `cal_source=default_invalid`). Timing, core load, PSRAM.
 
