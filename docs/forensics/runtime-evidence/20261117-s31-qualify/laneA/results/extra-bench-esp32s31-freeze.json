@@ -1,0 +1,1585 @@
+{
+ "schema": "lane-a-freeze/1",
+ "label": "simulated, not hardware",
+ "run": "_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31",
+ "chip": "esp32s31",
+ "env": "k1_s31_zero_bench_emu",
+ "source": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+ "scenario_sha256": "095d22ae8a3decf014f58d411be3f8e9b985f2943c7aa8f48b23c5dfc5aff143",
+ "definitions": {
+  "lit_floor_16bit": 257,
+  "held_bound_16bit": 1028,
+  "held_pixels": 2,
+  "min_listed_run_ms": 250,
+  "hop_ms": 7.5
+ },
+ "cases": {
+  "b2-rest-steady": {
+   "status": "PASS",
+   "frames": 2000,
+   "payload_sha256": "64d31919e7e07374aeff088d6c6f34f897008a87b862cf320a94d74cd147788b",
+   "time_s": [
+    2.0125,
+    17.005
+   ],
+   "silence_first_latched_s": 5.005,
+   "silence_frames": 1601,
+   "peak_scaled_min_p50_max": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tempo_confidence_max": 0.529,
+   "gx_scale_min_max": null,
+   "fastled_limit_scale_values": [
+    255
+   ],
+   "edges": {
+    "A": {
+     "frames": 2000,
+     "lit_frames": 2000,
+     "dark_frames": 0,
+     "brightest_channel_16bit": 63222,
+     "identical_lit": {
+      "runs_total": 0,
+      "longest_frames": 0,
+      "longest_seconds": 0.0,
+      "frames_in_runs": 0,
+      "listed": []
+     },
+     "held_lit": {
+      "runs_total": 15,
+      "longest_frames": 8,
+      "longest_seconds": 0.06,
+      "frames_in_runs": 44,
+      "listed": []
+     },
+     "no_scroll_lit": {
+      "frames_judged": 1999,
+      "frames_with_scroll_step": 591,
+      "runs_total": 456,
+      "longest_frames": 20,
+      "longest_seconds": 0.15,
+      "frames_in_listed_runs": 0,
+      "listed": []
+     },
+     "travel": {
+      "silence_1": {
+       "frame_pairs": 1574,
+       "mean_leds_per_s": 56.06,
+       "median_leds_per_0p2s": 11.0
+      },
+      "silence_0": {
+       "frame_pairs": 372,
+       "mean_leds_per_s": 55.54,
+       "median_leds_per_0p2s": 12.0
+      }
+     },
+     "scroll_travel": {
+      "silence_1": {
+       "frames_judged": 1601,
+       "pixels_stepped": 834,
+       "leds_per_s": 69.46
+      },
+      "silence_0": {
+       "frames_judged": 398,
+       "pixels_stepped": 120,
+       "leds_per_s": 40.2
+      }
+     },
+     "dark": {
+      "runs_total": 0,
+      "longest_frames": 0
+     }
+    },
+    "B": {
+     "frames": 2000,
+     "lit_frames": 0,
+     "dark_frames": 2000,
+     "brightest_channel_16bit": 0,
+     "identical_lit": {
+      "runs_total": 0,
+      "longest_frames": 0,
+      "longest_seconds": 0.0,
+      "frames_in_runs": 0,
+      "listed": []
+     },
+     "held_lit": {
+      "runs_total": 0,
+      "longest_frames": 0,
+      "longest_seconds": 0.0,
+      "frames_in_runs": 0,
+      "listed": []
+     },
+     "no_scroll_lit": {
+      "frames_judged": 0,
+      "frames_with_scroll_step": 0,
+      "runs_total": 0,
+      "longest_frames": 0,
+      "longest_seconds": 0.0,
+      "frames_in_listed_runs": 0,
+      "listed": []
+     },
+     "travel": {
+      "silence_1": {
+       "frame_pairs": 0,
+       "mean_leds_per_s": null,
+       "median_leds_per_0p2s": null
+      },
+      "silence_0": {
+       "frame_pairs": 0,
+       "mean_leds_per_s": null,
+       "median_leds_per_0p2s": null
+      }
+     },
+     "scroll_travel": {
+      "silence_1": {
+       "frames_judged": 0,
+       "leds_per_s": null
+      },
+      "silence_0": {
+       "frames_judged": 0,
+       "leds_per_s": null
+      }
+     },
+     "dark": {
+      "runs_total": 1,
+      "longest_frames": 2000
+     }
+    }
+   }
+  },
+  "h-hold-a": {
+   "status": "PASS",
+   "frames": 2000,
+   "payload_sha256": "945c569b3f0f1944a2b66b67f9f9682bf28497174b7ab6782923c2689c0ab00e",
+   "time_s": [
+    1.0075,
+    16.0
+   ],
+   "silence_first_latched_s": 6.505,
+   "silence_frames": 1267,
+   "peak_scaled_min_p50_max": [
+    0.0,
+    0.4164,
+    0.4368
+   ],
+   "tempo_confidence_max": 0.632,
+   "gx_scale_min_max": null,
+   "fastled_limit_scale_values": [
+    255
+   ],
+   "edges": {
+    "A": {
+     "frames": 2000,
+     "lit_frames": 2000,
+     "dark_frames": 0,
+     "brightest_channel_16bit": 59367,
+     "identical_lit": {
+      "runs_total": 0,
+      "longest_frames": 0,
+      "longest_seconds": 0.0,
+      "frames_in_runs": 0,
+      "listed": []
+     },
+     "held_lit": {
+      "runs_total": 168,
+      "longest_frames": 49,
+      "longest_seconds": 0.367,
+      "frames_in_runs": 753,
+      "listed": [
+       {
+        "first_frame": 0,
+        "last_frame": 32,
+        "frames": 33,
+        "start_s": 1.0075,
+        "end_s": 1.2475,
+        "seconds": 0.247,
+        "lit_pixels_start": 1,
+        "lit_pixels_end": 39,
+        "brightest_start": 257,
+        "brightest_end": 12336,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.0,
+         "vu_level": 0.00012,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.0,
+         0.0
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.0,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       },
+       {
+        "first_frame": 64,
+        "last_frame": 112,
+        "frames": 49,
+        "start_s": 1.4875,
+        "end_s": 1.8475,
+        "seconds": 0.367,
+        "lit_pixels_start": 71,
+        "lit_pixels_end": 111,
+        "brightest_start": 19275,
+        "brightest_end": 25443,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.0,
+         "vu_level": 0.00056,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.0,
+         0.0
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.0,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       }
+      ]
+     },
+     "no_scroll_lit": {
+      "frames_judged": 1991,
+      "frames_with_scroll_step": 532,
+      "runs_total": 506,
+      "longest_frames": 49,
+      "longest_seconds": 0.367,
+      "frames_in_listed_runs": 49,
+      "listed": [
+       {
+        "first_frame": 1623,
+        "last_frame": 1671,
+        "frames": 49,
+        "start_s": 13.18,
+        "end_s": 13.54,
+        "seconds": 0.367,
+        "lit_pixels_start": 144,
+        "lit_pixels_end": 145,
+        "brightest_start": 31354,
+        "brightest_end": 24415,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4156,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4078,
+         0.4234
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4176,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       }
+      ]
+     },
+     "travel": {
+      "silence_1": {
+       "frame_pairs": 1240,
+       "mean_leds_per_s": 46.24,
+       "median_leds_per_0p2s": 11.0
+      },
+      "silence_0": {
+       "frame_pairs": 698,
+       "mean_leds_per_s": 41.39,
+       "median_leds_per_0p2s": 10.0
+      }
+     },
+     "scroll_travel": {
+      "silence_1": {
+       "frames_judged": 1267,
+       "pixels_stepped": 525,
+       "leds_per_s": 55.25
+      },
+      "silence_0": {
+       "frames_judged": 724,
+       "pixels_stepped": 247,
+       "leds_per_s": 45.49
+      }
+     },
+     "dark": {
+      "runs_total": 0,
+      "longest_frames": 0
+     }
+    },
+    "B": {
+     "frames": 2000,
+     "lit_frames": 1723,
+     "dark_frames": 277,
+     "brightest_channel_16bit": 58596,
+     "identical_lit": {
+      "runs_total": 0,
+      "longest_frames": 0,
+      "longest_seconds": 0.0,
+      "frames_in_runs": 0,
+      "listed": []
+     },
+     "held_lit": {
+      "runs_total": 187,
+      "longest_frames": 124,
+      "longest_seconds": 0.93,
+      "frames_in_runs": 1566,
+      "listed": [
+       {
+        "first_frame": 1077,
+        "last_frame": 1200,
+        "frames": 124,
+        "start_s": 9.085,
+        "end_s": 10.0075,
+        "seconds": 0.93,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 6,
+        "brightest_start": 25700,
+        "brightest_end": 28527,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4133,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.227
+        },
+        "peak_scaled_min_max_inside": [
+         0.4078,
+         0.4317
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4167,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1218,
+        "last_frame": 1263,
+        "frames": 46,
+        "start_s": 10.1425,
+        "end_s": 10.48,
+        "seconds": 0.345,
+        "lit_pixels_start": 6,
+        "lit_pixels_end": 6,
+        "brightest_start": 29812,
+        "brightest_end": 23644,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4186,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4064,
+         0.435
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4187,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1264,
+        "last_frame": 1319,
+        "frames": 56,
+        "start_s": 10.4875,
+        "end_s": 10.9,
+        "seconds": 0.42,
+        "lit_pixels_start": 6,
+        "lit_pixels_end": 6,
+        "brightest_start": 22616,
+        "brightest_end": 31868,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4187,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4102,
+         0.4272
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.418,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1436,
+        "last_frame": 1470,
+        "frames": 35,
+        "start_s": 11.7775,
+        "end_s": 12.0325,
+        "seconds": 0.263,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 26214,
+        "brightest_end": 25700,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4214,
+         "vu_level": 0.00345,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4139,
+         0.4273
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4174,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1474,
+        "last_frame": 1515,
+        "frames": 42,
+        "start_s": 12.0625,
+        "end_s": 12.37,
+        "seconds": 0.315,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 26214,
+        "brightest_end": 25186,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4215,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4111,
+         0.4283
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4209,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1597,
+        "last_frame": 1638,
+        "frames": 42,
+        "start_s": 12.985,
+        "end_s": 13.2925,
+        "seconds": 0.315,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 29555,
+        "brightest_end": 24415,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4187,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4078,
+         0.4242
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.42,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1639,
+        "last_frame": 1671,
+        "frames": 33,
+        "start_s": 13.3,
+        "end_s": 13.54,
+        "seconds": 0.247,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 23387,
+        "brightest_end": 23901,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.42,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4102,
+         0.4234
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4176,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1672,
+        "last_frame": 1707,
+        "frames": 36,
+        "start_s": 13.5475,
+        "end_s": 13.81,
+        "seconds": 0.27,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 6,
+        "brightest_start": 22873,
+        "brightest_end": 29298,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4176,
+         "vu_level": 0.0034,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4131,
+         0.4316
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4184,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1814,
+        "last_frame": 1848,
+        "frames": 35,
+        "start_s": 14.6125,
+        "end_s": 14.8675,
+        "seconds": 0.263,
+        "lit_pixels_start": 8,
+        "lit_pixels_end": 8,
+        "brightest_start": 28270,
+        "brightest_end": 29041,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.417,
+         "vu_level": 0.0034,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4086,
+         0.4233
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4215,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1945,
+        "last_frame": 1999,
+        "frames": 55,
+        "start_s": 15.595,
+        "end_s": 16.0,
+        "seconds": 0.412,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 23387,
+        "brightest_end": 16191,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4213,
+         "vu_level": 0.00345,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4136,
+         0.4284
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "ended_by": "end of capture"
+       }
+      ]
+     },
+     "no_scroll_lit": {
+      "frames_judged": 522,
+      "frames_with_scroll_step": 45,
+      "runs_total": 45,
+      "longest_frames": 55,
+      "longest_seconds": 0.412,
+      "frames_in_listed_runs": 202,
+      "listed": [
+       {
+        "first_frame": 469,
+        "last_frame": 508,
+        "frames": 40,
+        "start_s": 4.525,
+        "end_s": 4.8175,
+        "seconds": 0.3,
+        "lit_pixels_start": 38,
+        "lit_pixels_end": 49,
+        "brightest_start": 24672,
+        "brightest_end": 25700,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.4201,
+         "vu_level": 0.0034,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4081,
+         0.4249
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.4261,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 18,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       },
+       {
+        "first_frame": 669,
+        "last_frame": 702,
+        "frames": 34,
+        "start_s": 6.025,
+        "end_s": 6.2725,
+        "seconds": 0.255,
+        "lit_pixels_start": 49,
+        "lit_pixels_end": 52,
+        "brightest_start": 38293,
+        "brightest_end": 32125,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.4216,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4072,
+         0.4233
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.4219,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       },
+       {
+        "first_frame": 704,
+        "last_frame": 736,
+        "frames": 33,
+        "start_s": 6.2875,
+        "end_s": 6.5275,
+        "seconds": 0.247,
+        "lit_pixels_start": 53,
+        "lit_pixels_end": 51,
+        "brightest_start": 24929,
+        "brightest_end": 28784,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.4193,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4093,
+         0.4368
+        ],
+        "silence_values_inside": [
+         0,
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4161,
+         "tempo_confidence": 0.261,
+         "pixels_changed": 2,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 737,
+        "last_frame": 791,
+        "frames": 55,
+        "start_s": 6.535,
+        "end_s": 6.94,
+        "seconds": 0.412,
+        "lit_pixels_start": 50,
+        "lit_pixels_end": 29,
+        "brightest_start": 27756,
+        "brightest_end": 24672,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4161,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.261
+        },
+        "peak_scaled_min_max_inside": [
+         0.4093,
+         0.427
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4203,
+         "tempo_confidence": 0.261,
+         "pixels_changed": 2,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 792,
+        "last_frame": 831,
+        "frames": 40,
+        "start_s": 6.9475,
+        "end_s": 7.24,
+        "seconds": 0.3,
+        "lit_pixels_start": 27,
+        "lit_pixels_end": 11,
+        "brightest_start": 27499,
+        "brightest_end": 33153,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4203,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.261
+        },
+        "peak_scaled_min_max_inside": [
+         0.4121,
+         0.4268
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4193,
+         "tempo_confidence": 0.259,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       }
+      ]
+     },
+     "travel": {
+      "silence_1": {
+       "frame_pairs": 74,
+       "mean_leds_per_s": 0.0,
+       "median_leds_per_0p2s": 0.0
+      },
+      "silence_0": {
+       "frame_pairs": 397,
+       "mean_leds_per_s": 8.81,
+       "median_leds_per_0p2s": 1.0
+      }
+     },
+     "scroll_travel": {
+      "silence_1": {
+       "frames_judged": 99,
+       "pixels_stepped": 3,
+       "leds_per_s": 4.04
+      },
+      "silence_0": {
+       "frames_judged": 423,
+       "pixels_stepped": 48,
+       "leds_per_s": 15.13
+      }
+     },
+     "dark": {
+      "runs_total": 1,
+      "longest_frames": 277
+     }
+    }
+   }
+  },
+  "h-hold-b": {
+   "status": "PASS",
+   "frames": 2000,
+   "payload_sha256": "a825bc7e0ec6a298d4d47c52d0424b17781a07232195f810176177fc3399f38c",
+   "time_s": [
+    18.2575,
+    33.25
+   ],
+   "silence_first_latched_s": 18.2575,
+   "silence_frames": 1308,
+   "peak_scaled_min_p50_max": [
+    0.0544,
+    0.4154,
+    2.2944
+   ],
+   "tempo_confidence_max": 0.617,
+   "gx_scale_min_max": null,
+   "fastled_limit_scale_values": [
+    255
+   ],
+   "edges": {
+    "A": {
+     "frames": 2000,
+     "lit_frames": 2000,
+     "dark_frames": 0,
+     "brightest_channel_16bit": 62194,
+     "identical_lit": {
+      "runs_total": 0,
+      "longest_frames": 0,
+      "longest_seconds": 0.0,
+      "frames_in_runs": 0,
+      "listed": []
+     },
+     "held_lit": {
+      "runs_total": 58,
+      "longest_frames": 81,
+      "longest_seconds": 0.608,
+      "frames_in_runs": 419,
+      "listed": [
+       {
+        "first_frame": 768,
+        "last_frame": 815,
+        "frames": 48,
+        "start_s": 24.0175,
+        "end_s": 24.37,
+        "seconds": 0.36,
+        "lit_pixels_start": 147,
+        "lit_pixels_end": 146,
+        "brightest_start": 47545,
+        "brightest_end": 53970,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.1595,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.1595,
+         0.1859
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.1877,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       },
+       {
+        "first_frame": 949,
+        "last_frame": 1029,
+        "frames": 81,
+        "start_s": 25.375,
+        "end_s": 25.975,
+        "seconds": 0.608,
+        "lit_pixels_start": 150,
+        "lit_pixels_end": 150,
+        "brightest_start": 56540,
+        "brightest_end": 56283,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.2714,
+         "vu_level": 0.00339,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.2705,
+         0.3402
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.3398,
+         "tempo_confidence": 0.024,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       }
+      ]
+     },
+     "no_scroll_lit": {
+      "frames_judged": 1999,
+      "frames_with_scroll_step": 606,
+      "runs_total": 488,
+      "longest_frames": 21,
+      "longest_seconds": 0.158,
+      "frames_in_listed_runs": 0,
+      "listed": []
+     },
+     "travel": {
+      "silence_1": {
+       "frame_pairs": 1254,
+       "mean_leds_per_s": 53.84,
+       "median_leds_per_0p2s": 11.0
+      },
+      "silence_0": {
+       "frame_pairs": 665,
+       "mean_leds_per_s": 39.69,
+       "median_leds_per_0p2s": 10.0
+      }
+     },
+     "scroll_travel": {
+      "silence_1": {
+       "frames_judged": 1307,
+       "pixels_stepped": 683,
+       "leds_per_s": 69.68
+      },
+      "silence_0": {
+       "frames_judged": 692,
+       "pixels_stepped": 272,
+       "leds_per_s": 52.41
+      }
+     },
+     "dark": {
+      "runs_total": 0,
+      "longest_frames": 0
+     }
+    },
+    "B": {
+     "frames": 2000,
+     "lit_frames": 1964,
+     "dark_frames": 36,
+     "brightest_channel_16bit": 60138,
+     "identical_lit": {
+      "runs_total": 0,
+      "longest_frames": 0,
+      "longest_seconds": 0.0,
+      "frames_in_runs": 0,
+      "listed": []
+     },
+     "held_lit": {
+      "runs_total": 215,
+      "longest_frames": 83,
+      "longest_seconds": 0.623,
+      "frames_in_runs": 1619,
+      "listed": [
+       {
+        "first_frame": 1061,
+        "last_frame": 1103,
+        "frames": 43,
+        "start_s": 26.215,
+        "end_s": 26.53,
+        "seconds": 0.323,
+        "lit_pixels_start": 69,
+        "lit_pixels_end": 44,
+        "brightest_start": 28527,
+        "brightest_end": 32125,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.3647,
+         "vu_level": 0.00346,
+         "tempo_confidence": 0.026
+        },
+        "peak_scaled_min_max_inside": [
+         0.3616,
+         0.3927
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.3987,
+         "tempo_confidence": 0.269,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1239,
+        "last_frame": 1286,
+        "frames": 48,
+        "start_s": 27.55,
+        "end_s": 27.9025,
+        "seconds": 0.36,
+        "lit_pixels_start": 7,
+        "lit_pixels_end": 4,
+        "brightest_start": 24929,
+        "brightest_end": 38293,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4154,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.248
+        },
+        "peak_scaled_min_max_inside": [
+         0.4065,
+         0.4265
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4184,
+         "tempo_confidence": 0.243,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1343,
+        "last_frame": 1425,
+        "frames": 83,
+        "start_s": 28.33,
+        "end_s": 28.945,
+        "seconds": 0.623,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 33667,
+        "brightest_end": 42919,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4209,
+         "vu_level": 0.0034,
+         "tempo_confidence": 0.232
+        },
+        "peak_scaled_min_max_inside": [
+         0.4111,
+         0.4283
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4187,
+         "tempo_confidence": 0.221,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1436,
+        "last_frame": 1479,
+        "frames": 44,
+        "start_s": 29.0275,
+        "end_s": 29.35,
+        "seconds": 0.33,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 24672,
+        "brightest_end": 49858,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4188,
+         "vu_level": 0.00339,
+         "tempo_confidence": 0.22
+        },
+        "peak_scaled_min_max_inside": [
+         0.4101,
+         0.4216
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4199,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1503,
+        "last_frame": 1537,
+        "frames": 35,
+        "start_s": 29.53,
+        "end_s": 29.785,
+        "seconds": 0.263,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 38807,
+        "brightest_end": 25443,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4163,
+         "vu_level": 0.00339,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4094,
+         0.4203
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4182,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1619,
+        "last_frame": 1659,
+        "frames": 41,
+        "start_s": 30.4,
+        "end_s": 30.7,
+        "seconds": 0.307,
+        "lit_pixels_start": 6,
+        "lit_pixels_end": 6,
+        "brightest_start": 41120,
+        "brightest_end": 37522,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4154,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4072,
+         0.4225
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4368,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1785,
+        "last_frame": 1847,
+        "frames": 63,
+        "start_s": 31.645,
+        "end_s": 32.11,
+        "seconds": 0.472,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 37522,
+        "brightest_end": 24929,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4191,
+         "vu_level": 0.00339,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.412,
+         0.4271
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4269,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 3,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1876,
+        "last_frame": 1922,
+        "frames": 47,
+        "start_s": 32.3275,
+        "end_s": 32.6725,
+        "seconds": 0.352,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 32382,
+        "brightest_end": 49087,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.422,
+         "vu_level": 0.0034,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4093,
+         0.4284
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4202,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1930,
+        "last_frame": 1972,
+        "frames": 43,
+        "start_s": 32.7325,
+        "end_s": 33.0475,
+        "seconds": 0.323,
+        "lit_pixels_start": 4,
+        "lit_pixels_end": 4,
+        "brightest_start": 34695,
+        "brightest_end": 42405,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.4191,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.0
+        },
+        "peak_scaled_min_max_inside": [
+         0.4133,
+         0.4222
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4205,
+         "tempo_confidence": 0.0,
+         "pixels_changed": 4,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       }
+      ]
+     },
+     "no_scroll_lit": {
+      "frames_judged": 721,
+      "frames_with_scroll_step": 113,
+      "runs_total": 75,
+      "longest_frames": 70,
+      "longest_seconds": 0.525,
+      "frames_in_listed_runs": 236,
+      "listed": [
+       {
+        "first_frame": 519,
+        "last_frame": 576,
+        "frames": 58,
+        "start_s": 22.15,
+        "end_s": 22.5775,
+        "seconds": 0.435,
+        "lit_pixels_start": 18,
+        "lit_pixels_end": 48,
+        "brightest_start": 23130,
+        "brightest_end": 30069,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.0693,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.544
+        },
+        "peak_scaled_min_max_inside": [
+         0.0692,
+         0.084
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.0854,
+         "tempo_confidence": 0.364,
+         "pixels_changed": 15,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       },
+       {
+        "first_frame": 577,
+        "last_frame": 611,
+        "frames": 35,
+        "start_s": 22.585,
+        "end_s": 22.84,
+        "seconds": 0.263,
+        "lit_pixels_start": 48,
+        "lit_pixels_end": 62,
+        "brightest_start": 30326,
+        "brightest_end": 32896,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.0854,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.364
+        },
+        "peak_scaled_min_max_inside": [
+         0.0854,
+         0.0943
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.0961,
+         "tempo_confidence": 0.312,
+         "pixels_changed": 23,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       },
+       {
+        "first_frame": 679,
+        "last_frame": 713,
+        "frames": 35,
+        "start_s": 23.35,
+        "end_s": 23.605,
+        "seconds": 0.263,
+        "lit_pixels_start": 88,
+        "lit_pixels_end": 102,
+        "brightest_start": 41120,
+        "brightest_end": 40863,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.1214,
+         "vu_level": 0.00343,
+         "tempo_confidence": 0.306
+        },
+        "peak_scaled_min_max_inside": [
+         0.1201,
+         0.134
+        ],
+        "silence_values_inside": [
+         0
+        ],
+        "state_at_break": {
+         "silence": 0,
+         "peak_scaled": 0.1358,
+         "tempo_confidence": 0.311,
+         "pixels_changed": 45,
+         "lit": true
+        },
+        "ended_by": "scroll step (silence not latched)"
+       },
+       {
+        "first_frame": 1052,
+        "last_frame": 1089,
+        "frames": 38,
+        "start_s": 26.1475,
+        "end_s": 26.425,
+        "seconds": 0.285,
+        "lit_pixels_start": 70,
+        "lit_pixels_end": 50,
+        "brightest_start": 40092,
+        "brightest_end": 11822,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 0,
+         "peak_scaled": 0.3568,
+         "vu_level": 0.00339,
+         "tempo_confidence": 0.025
+        },
+        "peak_scaled_min_max_inside": [
+         0.3568,
+         0.3913
+        ],
+        "silence_values_inside": [
+         0,
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.3907,
+         "tempo_confidence": 0.275,
+         "pixels_changed": 0,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       },
+       {
+        "first_frame": 1090,
+        "last_frame": 1159,
+        "frames": 70,
+        "start_s": 26.4325,
+        "end_s": 26.95,
+        "seconds": 0.525,
+        "lit_pixels_start": 51,
+        "lit_pixels_end": 18,
+        "brightest_start": 12079,
+        "brightest_end": 6168,
+        "byte_identical_frames_inside": 0,
+        "state_at_start": {
+         "silence": 1,
+         "peak_scaled": 0.3907,
+         "vu_level": 0.00342,
+         "tempo_confidence": 0.275
+        },
+        "peak_scaled_min_max_inside": [
+         0.3864,
+         0.4352
+        ],
+        "silence_values_inside": [
+         1
+        ],
+        "state_at_break": {
+         "silence": 1,
+         "peak_scaled": 0.4116,
+         "tempo_confidence": 0.261,
+         "pixels_changed": 2,
+         "lit": true
+        },
+        "ended_by": "picture changed while silence stayed latched"
+       }
+      ]
+     },
+     "travel": {
+      "silence_1": {
+       "frame_pairs": 102,
+       "mean_leds_per_s": 3.82,
+       "median_leds_per_0p2s": 0.0
+      },
+      "silence_0": {
+       "frame_pairs": 545,
+       "mean_leds_per_s": 6.84,
+       "median_leds_per_0p2s": 1.0
+      }
+     },
+     "scroll_travel": {
+      "silence_1": {
+       "frames_judged": 122,
+       "pixels_stepped": 8,
+       "leds_per_s": 8.74
+      },
+      "silence_0": {
+       "frames_judged": 599,
+       "pixels_stepped": 221,
+       "leds_per_s": 49.19
+      }
+     },
+     "dark": {
+      "runs_total": 1,
+      "longest_frames": 36
+     }
+    }
+   }
+  }
+ }
+}

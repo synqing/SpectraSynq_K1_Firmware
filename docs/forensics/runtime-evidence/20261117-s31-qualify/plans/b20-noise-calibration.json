@@ -1,0 +1,35 @@
+{
+ "purpose": "Noise calibration, run ONCE and only after the Captain has said the room is quiet. Reads the settings before, checks the last five [AP] lines are quiet (max_raw under 120, nothing playing), sends the arm key N and the confirm key Y, waits, reads the settings after. If the room is not quiet the plan stops before N.",
+ "seconds": 60,
+ "actions": [
+  {
+   "t": 1,
+   "cmd": ":build"
+  },
+  {
+   "t": 2,
+   "cmd": ":dump"
+  },
+  {
+   "t": 9,
+   "require_quiet": 120,
+   "lines": 5
+  },
+  {
+   "t": 10,
+   "hotkey": "N"
+  },
+  {
+   "t": 11,
+   "hotkey": "Y"
+  },
+  {
+   "t": 40,
+   "cmd": ":dump"
+  },
+  {
+   "t": 50,
+   "cmd": ":vp_status"
+  }
+ ]
+}

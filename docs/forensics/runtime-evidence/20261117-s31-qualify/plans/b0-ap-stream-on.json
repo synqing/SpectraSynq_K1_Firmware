@@ -1,0 +1,1 @@
+{"purpose":"Switch the [AP] status stream back on (b3 left it off; the port open does not reset this unit) and confirm.","seconds":7,"actions":[{"t":1,"cmd":":ap_stream=on"},{"t":2,"cmd":":vp_status"},{"t":3,"cmd":":get_mode"}]}

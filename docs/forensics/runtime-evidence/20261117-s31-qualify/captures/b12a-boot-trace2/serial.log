@@ -1,0 +1,75 @@
+    0.278	---------------------------
+    0.278	K1 | VER: 40103
+    0.278	---------------------------
+    0.278	
+    0.278	INIT_SERIAL: PASS
+    0.278	INIT FILESYSTEM: PASS
+    0.278	INIT_LEDS: PASS
+    0.278	INIT I2S (channel): PASS
+    0.278	I2S PDM RX INIT: PASS slot=RIGHT
+    0.278	I2S ENABLE: PASS
+    0.390	[PCMCLK] lrck_hz=0.0
+    0.390	[PCMCLK] bclk_hz=0.0
+    0.390	[PCMCLK] ratio=0.000
+    0.390	[PCMCLK] mode=UNKNOWN
+    0.390	[PCMCLK] gate=FAIL
+    0.390	[PCMCLK] reason=NO_CLOCK
+    0.390	[PCMCLK] MCLK=UNMEASURED logic=UNMEASURED_EXTERNALLY jitter=UNMEASURED
+    0.390	[PCM1808] canonical source NOT armed
+    0.390	[FEBOARD] stusb4500=absent fe_board=0 outputs=passive (LED_ENABLE/POWER_PERMIT/heartbeat not driven) jack=ignored source=mic
+    0.390	[FEAUD] source=mic reason=auto_no_fe_board jack=n/a
+    0.390	GENERATING A-WEIGHTS: DONE IN 0.440 MS
+    0.390	GENERATING HANN WINDOW LOOKUP TABLE: DONE IN 2.260 MS
+    0.390	INITIALIZING COCHLEAR AGC: DONE IN 0.051 MS
+    0.390	SYSTEM INIT COMPLETE!
+    0.443	BOOT_LOOP_GUARD: reset_reason=1 fail_count=0 safe_mode=0
+    0.443	WAVEFORM_HISTORY: OK @ 0x50000A1C
+    0.443	INIT_SECONDARY_LEDS: PASS
+    0.443	RUNTIME_TIMING_GUARD: timing_ok=1 sample_rate=INTRO: vp_core12800
+    0.443	 samples_per_chunk=96 tempo_decim=3 declared_ap_hz=133.333 declared_nov_hz=44.444 response_gain=1.000 dma_desc=3 ap_core=0 vp_core=1 core_ok=1 vp_task_created=1
+    0.443	RMT_ALLOC: first_show core=1
+    0.443	SUBSONIC HPF: note_offset=12 fc=110.0Hz a=0.94877
+    1.273	[AP] SSL=120 DC=0 max_raw=27 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=32 rms_raw=0.0003 pky=1.64 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=82.0 conf=0.00 lock=0 phase=0.28 beat=0 bstr=0.40 | onset=0 bass=1 ostr=0.16 | raw_i16_abs_peak=1 raw_i16_rms=0.9 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=3.902 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+    2.247	[AP] SSL=120 DC=0 max_raw=29 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=32 rms_raw=0.0004 pky=1.60 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.30 lock=0 phase=0.23 beat=0 bstr=0.00 | onset=1 bass=0 ostr=0.00 | raw_i16_abs_peak=2 raw_i16_rms=0.8 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.618 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+    3.258	[AP] SSL=120 DC=0 max_raw=36 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=37 rms_raw=0.0004 pky=1.50 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.28 lock=0 phase=0.01 beat=0 bstr=0.01 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=6 raw_i16_rms=3.6 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.257 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+    4.291	[AP] SSL=120 DC=0 max_raw=64 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=48 rms_raw=0.0007 pky=1.82 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.20 lock=0 phase=0.84 beat=0 bstr=0.01 | onset=1 bass=0 ostr=0.00 | raw_i16_abs_peak=4 raw_i16_rms=1.6 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.544 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+    5.306	[AP] SSL=120 DC=0 max_raw=41 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=38 rms_raw=0.0004 pky=1.82 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.20 lock=0 phase=0.66 beat=0 bstr=0.02 | onset=0 bass=1 ostr=0.08 | raw_i16_abs_peak=6 raw_i16_rms=4.2 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.261 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+    6.315	[AP] SSL=120 DC=0 max_raw=34 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=30 rms_raw=0.0004 pky=1.50 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.20 lock=0 phase=0.44 beat=0 bstr=0.03 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=3 raw_i16_rms=1.6 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.347 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+    7.323	[AP] SSL=120 DC=0 max_raw=43 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=35 rms_raw=0.0004 pky=1.82 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.30 lock=0 phase=0.26 beat=0 bstr=0.08 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=3 raw_i16_rms=1.5 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.188 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+    8.319	[AP] SSL=120 DC=0 max_raw=35 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=40 rms_raw=0.0004 pky=1.79 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.29 lock=0 phase=0.08 beat=0 bstr=0.26 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=6 raw_i16_rms=4.8 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.561 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+    9.010	#CMD :build
+    9.035	sbr{{
+    9.035	BUILD: version=40103 git=b4aa4ae1 epoch=1794923691 env=k1_s31_zero_bench_trace2@esp32s31
+    9.035	}}
+    9.301	[AP] SSL=120 DC=0 max_raw=38 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=39 rms_raw=0.0005 pky=1.62 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.27 lock=0 phase=0.87 beat=0 bstr=0.34 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=2 raw_i16_rms=0.7 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.331 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+   10.006	#CMD :image_id
+   10.058	sbr{{
+   10.058	IMAGE_ID: app_elf_sha256=cbca67204232eeb764f09ec56c85a5ab262816452d7c96d2c2ed836e016e6939
+   10.058	}}
+   10.271	BOOT_LOOP_GUARD: stable_clear=1
+   10.331	[AP] SSL=120 DC=0 max_raw=26 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=30 rms_raw=0.0004 pky=1.68 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.00 lock=0 phase=0.69 beat=0 bstr=0.37 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=2 raw_i16_rms=0.9 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.367 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+   11.001	#CMD :get_mode
+   11.038	sbr{{
+   11.038	MODE: 3
+   11.038	}}
+   11.309	[AP] SSL=120 DC=0 max_raw=28 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=35 rms_raw=0.0004 pky=1.83 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.00 lock=0 phase=0.51 beat=0 bstr=0.37 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=4 raw_i16_rms=2.0 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=3.040 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+   12.010	#CMD :secondary_status
+   12.044	sbr{{
+   12.044	SECONDARY_ENABLED: true
+   12.044	SECONDARY_CONTROL: false (encoders control primary channel)
+   12.044	SECONDARY_MODE: 18 (WAVEFORM TEMPO)
+   12.044	SECONDARY_PHOTONS: 1.000000
+   12.044	SECONDARY_CHROMA: 0.000000
+   12.044	SECONDARY_MOOD: 0.050000
+   12.044	SECONDARY_SATURATION: 1.000000
+   12.044	SECONDARY_PRISM_COUNT: 1.00
+   12.044	SECONDARY_MIRROR_ENABLED: true
+   12.044	SECONDARY_REVERSE_ORDER: false
+   12.044	SECONDARY_BASE_COAT: false
+   12.044	SECONDARY_PALETTE_MODE_ENABLED: true
+   12.044	SECONDARY_PALETTE_INDEX: 40 (K1_Naberius_Gold_gp)
+   12.044	NOTE: This command is deprecated, please use secondary_status instead
+   12.044	}}
+   12.322	[AP] SSL=120 DC=0 max_raw=35 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=27 rms_raw=0.0002 pky=1.70 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.00 lock=0 phase=0.29 beat=0 bstr=0.38 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=3 raw_i16_rms=1.4 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.599 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+   13.304	[AP] SSL=120 DC=0 max_raw=33 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=32 rms_raw=0.0003 pky=1.43 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.00 lock=0 phase=0.12 beat=0 bstr=0.24 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=2 raw_i16_rms=0.8 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.885 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+   14.309	[AP] SSL=120 DC=0 max_raw=25 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=25 rms_raw=0.0003 pky=1.53 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=108.0 conf=0.00 lock=0 phase=0.94 beat=0 bstr=0.16 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=1 raw_i16_rms=0.6 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.606 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3

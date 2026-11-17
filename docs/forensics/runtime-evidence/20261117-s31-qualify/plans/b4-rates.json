@@ -1,0 +1,194 @@
+{
+ "purpose": "Rates on silicon with the normal bench image: audio loop rate (SYSTEM_FPS), LED frame rate (LED_FPS) and render time (VP_RENDER_US) sampled every 10 s through clicks, tones, noise and quiet. Read-only commands, no camera.",
+ "seconds": 130,
+ "actions": [
+  {
+   "t": 2,
+   "cmd": ":build"
+  },
+  {
+   "t": 5,
+   "cmd": ":fps"
+  },
+  {
+   "t": 5.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 5.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 15,
+   "cmd": ":fps"
+  },
+  {
+   "t": 15.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 15.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 20,
+   "play": "clicks120_8s.wav"
+  },
+  {
+   "t": 25,
+   "cmd": ":fps"
+  },
+  {
+   "t": 25.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 25.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 30,
+   "play": "clicks120_8s.wav"
+  },
+  {
+   "t": 35,
+   "cmd": ":fps"
+  },
+  {
+   "t": 35.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 35.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 40,
+   "play": "clicks120_8s.wav"
+  },
+  {
+   "t": 45,
+   "cmd": ":fps"
+  },
+  {
+   "t": 45.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 45.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 55,
+   "cmd": ":fps"
+  },
+  {
+   "t": 55.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 55.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 65,
+   "cmd": ":fps"
+  },
+  {
+   "t": 65.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 65.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 70,
+   "play": "tone1k_4s.wav"
+  },
+  {
+   "t": 75,
+   "cmd": ":fps"
+  },
+  {
+   "t": 75.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 75.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 76,
+   "play": "noise_2s.wav"
+  },
+  {
+   "t": 80,
+   "play": "tone1k_4s.wav"
+  },
+  {
+   "t": 85,
+   "cmd": ":fps"
+  },
+  {
+   "t": 85.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 85.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 90,
+   "mark": "quiet to the end"
+  },
+  {
+   "t": 95,
+   "cmd": ":fps"
+  },
+  {
+   "t": 95.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 95.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 105,
+   "cmd": ":fps"
+  },
+  {
+   "t": 105.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 105.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 115,
+   "cmd": ":fps"
+  },
+  {
+   "t": 115.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 115.8,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 125,
+   "cmd": ":fps"
+  },
+  {
+   "t": 125.4,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 125.8,
+   "cmd": ":vp_status"
+  }
+ ]
+}

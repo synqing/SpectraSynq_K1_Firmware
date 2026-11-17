@@ -1,0 +1,12 @@
+{
+ "schema_note": "Lane A (17 Nov 2026). Same fixture id, type and source bytes (sha256 pinned in the scenario) as loreen_127 in scripts/regression-harness/fixtures/k1_av_regression_fixtures.template.json. Only the location differs: the maintained inventory points at ~/Downloads, where the file no longer exists on 17 Nov 2026; this copy is the byte-identical file in the local media library. Private music: never copied into the repository.",
+ "fixtures": [
+  {
+   "id": "loreen_127",
+   "status": "active",
+   "required": true,
+   "fixture_type": "known_real_music",
+   "path": "~/Library/Application Support/com.spectrasynq.prism/library/media/a62e1f095de9c3e06563b40d0842acf64ca1bf6fece341a15190cb1c11ab9b0f/source.mp3"
+  }
+ ]
+}

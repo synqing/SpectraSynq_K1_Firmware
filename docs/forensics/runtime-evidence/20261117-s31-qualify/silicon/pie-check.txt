@@ -1,0 +1,8 @@
+Vector-unit (PIE) instructions in the flashed image, 17 Nov 2026
+image: targets/esp32s31/build/k1_s31_zero_bench_ws2812/stage/firmware.elf (git ef377f2d, firmware.bin sha256 3749137f...)
+command: riscv32-esp-elf-objdump -d firmware.elf | grep -E '\sesp\.[a-z0-9_.]+'   (toolchain esp-15.2.0_20251204)
+result: 34 instructions, all in two FreeRTOS context-switch routines:
+   17 rtos_save_pie_coproc
+   17 rtos_save_pie_coproc_nosave
+none in K1, Arduino or FastLED code. The compiler did not emit vector-unit instructions from the C++ sources,
+so no K1 task can be moved to core 1 by executing one (ESP-IDF moves and pins a task that does).

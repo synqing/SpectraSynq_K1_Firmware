@@ -1,0 +1,17 @@
+{
+  "purpose": "Freeze reproduction on the as-found image (git=7842c0be), mic uncalibrated. A steady quiet 1 kHz tone with a 4 s fade-in (no sharp start) is played while the silence flag is latched; a loud 0.3 s burst is then played over it. Read-only commands plus one render-trace arm (tests whether the trace buffer can be allocated).",
+  "seconds": 150,
+  "camera": {"start": 18, "seconds": 125},
+  "actions": [
+    {"t": 9,  "cmd": ":build"},
+    {"t": 10, "cmd": ":rtrace_arm=5,4"},
+    {"t": 12, "cmd": ":rtrace_status=1"},
+    {"t": 20, "mark": "quiet (wait for the silence flag)"},
+    {"t": 32, "play": "tone1k_quiet_40s.wav"},
+    {"t": 52, "play": "tone1k_300ms.wav"},
+    {"t": 72, "mark": "quiet tone ended"},
+    {"t": 82, "play": "tone1k_300ms.wav"},
+    {"t": 97, "play": "tone1k_quiet_25s.wav"},
+    {"t": 122, "mark": "second quiet tone ended"}
+  ]
+}

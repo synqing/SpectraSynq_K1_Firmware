@@ -1,0 +1,10 @@
+{
+  "purpose": "Boot check after a flash or reset: build identity, image hash, modes. Read-only commands, no sound, no camera.",
+  "seconds": 15,
+  "actions": [
+    {"t": 9,  "cmd": ":build"},
+    {"t": 10, "cmd": ":image_id"},
+    {"t": 11, "cmd": ":get_mode"},
+    {"t": 12, "cmd": ":secondary_status"}
+  ]
+}

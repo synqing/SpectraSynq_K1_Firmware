@@ -1,0 +1,47 @@
+== 2026-11-17 20:55:30 AWST flash k1_s31_zero_bench_ws2812 to MAC 1c:29:04:d0:af:fa on /dev/cu.usbmodem112401
+== git ef377f2d dirty=0
+== firmware.bin sha256 3749137fe577748e80af990a02ff6e60ff0f9ed435b34d00213a0d361e8fe995 bytes 1018672
+esptool v5.6.0
+Serial port /dev/cu.usbmodem112401:
+Connecting.....
+Connected to ESP32-S31 on /dev/cu.usbmodem112401:
+Chip type:          ESP32-S31 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                1c:29:04:d0:af:fa
+
+
+MAC:                1c:29:04:d0:af:fa
+
+Staying in bootloader.
+== MAC verified by esptool: 1c:29:04:d0:af:fa
+== NOTE: the write step's own log lines below were copied from the terminal output of this same run.
+== The script changed folder before writing and its relative log path failed (fixed afterwards). Filtered lines as printed:
+MAC:                1c:29:04:d0:af:fa
+Wrote 20928 bytes at 0x00002000 in 0.2 seconds (736.9 kbit/s).
+Hash of data verified.
+Wrote 3072 bytes at 0x00008000 in 0.0 seconds (822.9 kbit/s).
+Hash of data verified.
+Wrote 8192 bytes at 0x0000e000 in 0.1 seconds (825.5 kbit/s).
+Hash of data verified.
+Wrote 1018672 bytes at 0x00010000 in 11.6 seconds (701.7 kbit/s).
+Hash of data verified.
+Hard resetting via RTS pin...
+== esptool exit 0
+== 2026-11-17 21:03:37 AWST app did not start after the RTS hard reset (no serial output for 340 s, strips held their last frame; see _scratch b3-m18-primary). Restart by watchdog reset:
+esptool v5.6.0
+Serial port /dev/cu.usbmodem112401:
+Connecting...
+Connected to ESP32-S31 on /dev/cu.usbmodem112401:
+Chip type:          ESP32-S31 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                1c:29:04:d0:af:fa
+
+
+MAC:                1c:29:04:d0:af:fa
+
+Hard resetting with a watchdog...
+== esptool exit 0

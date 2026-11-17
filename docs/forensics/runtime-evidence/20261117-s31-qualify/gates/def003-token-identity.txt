@@ -1,0 +1,6 @@
+== 2026-11-17 21:22:37 AWST token identity of effects/light_mode_waveform_tempo.cpp without K1_M18_LIVE_SCROLL_V1
+method: g++-16 -std=c++17 -E -P (comments and line markers removed), same include paths, compare sha256 of the preprocessed text
+original (tree, ef377f2d) flag off : 9df2193063b1bb9a432b5e07205af923eb6e074f47d549c15dfe4e63b7dbddde
+fixed copy            flag off : 9df2193063b1bb9a432b5e07205af923eb6e074f47d549c15dfe4e63b7dbddde
+fixed copy            flag ON  : dd376f84395663b4211cb57451ae07c1ba69737692fd53f54648f31fe2a8316d
+also with the bench probe flag M18_DARK_DIAG, flag off: original 929ed8775ae39df6a00c043bf2254e887fb3ee6e3843216acef7194d3529c3ba fixed 929ed8775ae39df6a00c043bf2254e887fb3ee6e3843216acef7194d3529c3ba

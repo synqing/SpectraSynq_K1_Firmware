@@ -1,0 +1,121 @@
+{
+  "schema": "k1-emu-cross-chip/1",
+  "label": "simulated, not hardware",
+  "base": {
+    "run": "_scratch/20261117-s31-qualify/laneA/runs/fe2-esp32s3",
+    "chip": "esp32s3",
+    "source": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+    "scenario_sha256": "d36a9c8838dfdf8756ead970d0092cd5a28b5639ffc250358f9e36331950b1c6"
+  },
+  "other": {
+    "run": "_scratch/20261117-s31-qualify/laneA/runs/fe3-esp32s31",
+    "chip": "esp32s31",
+    "source": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+    "scenario_sha256": "823e5e8bea3f8d9351a412b0b7dd812a592111448639a45a344e0b43a78af8ed"
+  },
+  "only_in_base": [],
+  "only_in_other": [],
+  "cases": [
+    {
+      "case": "a-silence",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 1080,
+      "frames_other": 1080,
+      "payload_sha256_base": "11283ef755895422e6f28b93f3d78cad7539891cf2893c9fdccefb923c5bf70b",
+      "payload_sha256_other": "11283ef755895422e6f28b93f3d78cad7539891cf2893c9fdccefb923c5bf70b",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "b-rest",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 1600,
+      "frames_other": 1600,
+      "payload_sha256_base": "df8ff197840611ae900490aa609566ca5e2223eea0caac81d01cdc3c0db8fb48",
+      "payload_sha256_other": "df8ff197840611ae900490aa609566ca5e2223eea0caac81d01cdc3c0db8fb48",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "c-tone-loud",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "34296beb2ce2c7c814276ce2be3526706ef170cf406834b2a111f08a4883a171",
+      "payload_sha256_other": "34296beb2ce2c7c814276ce2be3526706ef170cf406834b2a111f08a4883a171",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "c2-tone-soft",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "7a495a49f228513d506b58385868a26180f770d335c138243d4880d6f5a378fa",
+      "payload_sha256_other": "7a495a49f228513d506b58385868a26180f770d335c138243d4880d6f5a378fa",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "d-music",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 1334,
+      "frames_other": 1334,
+      "payload_sha256_base": "b1b9b6c65dd65b48a317e73bd5d7bfa90510eca6d8f026e925dccec2ee7ab8ab",
+      "payload_sha256_other": "b1b9b6c65dd65b48a317e73bd5d7bfa90510eca6d8f026e925dccec2ee7ab8ab",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "e-music-gap",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "3e636bc68304f4837608cb5b8f1186a743829677aa24bdf39b3b9bf8db284f4c",
+      "payload_sha256_other": "3e636bc68304f4837608cb5b8f1186a743829677aa24bdf39b3b9bf8db284f4c",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "f-floor-above-ssl",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "60820ed231047121e077ad07c68ade18c61b3253b2b2ad6ce12766ad6be1e89c",
+      "payload_sha256_other": "60820ed231047121e077ad07c68ade18c61b3253b2b2ad6ce12766ad6be1e89c",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "g-steady-noise",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "a4568faab17f76a8653f9e4c10b22ac022881cf3ff25fe6d686a8c7ac61fb5d0",
+      "payload_sha256_other": "a4568faab17f76a8653f9e4c10b22ac022881cf3ff25fe6d686a8c7ac61fb5d0",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    }
+  ],
+  "summary": {
+    "MATCH": 8,
+    "DIFFER": 0,
+    "NOT_COMPARED": 0
+  }
+}

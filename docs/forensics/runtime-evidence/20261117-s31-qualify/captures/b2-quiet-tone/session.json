@@ -1,0 +1,62 @@
+{
+ "port": "/dev/cu.usbmodem112401",
+ "mac": "1C:29:04:D0:AF:FA",
+ "start_epoch": 1794919668.36744,
+ "start_local": "2026-11-17 20:47:48",
+ "events": [
+  {
+   "t": 9.005,
+   "cmd": ":build"
+  },
+  {
+   "t": 10.004,
+   "cmd": ":rtrace_arm=5,4"
+  },
+  {
+   "t": 12.007,
+   "cmd": ":rtrace_status=1"
+  },
+  {
+   "t": 18.009,
+   "camera": "start"
+  },
+  {
+   "t": 20.001,
+   "mark": "quiet (wait for the silence flag)"
+  },
+  {
+   "t": 32.018,
+   "play": "tone1k_quiet_40s.wav"
+  },
+  {
+   "t": 52.003,
+   "play": "tone1k_300ms.wav"
+  },
+  {
+   "t": 72.003,
+   "mark": "quiet tone ended"
+  },
+  {
+   "t": 82.007,
+   "play": "tone1k_300ms.wav"
+  },
+  {
+   "t": 97.009,
+   "play": "tone1k_quiet_25s.wav"
+  },
+  {
+   "t": 122.007,
+   "mark": "second quiet tone ended"
+  },
+  {
+   "t": 143.294,
+   "camera": "end",
+   "frames": 3121
+  }
+ ],
+ "camera_frames": 3121,
+ "camera_first_last_s": [
+  18.357,
+  143.284
+ ]
+}

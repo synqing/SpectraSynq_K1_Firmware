@@ -1,0 +1,24 @@
+== 2026-11-17 21:14:55 AWST RUN 1: tests/test_m18_silence_scroll_host.py against the UNFIXED source (commit ef377f2d, sha256 15940eba...)
+>       assert FLAG in SRC.read_text(), f"{SRC.name} has no {FLAG} branch: the scroll still halts on the raw silence flag"
+E       assert 'K1_M18_LIVE_SCROLL_V1' in '// ============================================================================\n// light_mode_waveform_tempo.cpp — B...te.confidence,\n          te.locked ? 1 : 0, te.phase01, te.bpm, rp->MIRROR_ENABLED ? 1 : 0);\n    }\n  }\n#endif\n}\n'
+>       assert lit[two_seconds_in] >= need, (
+E       assert np.int64(0) >= 40
+>       assert lit[two_seconds_in] >= need, (
+E       assert np.int64(0) >= 10
+>       assert lit[two_seconds_in] >= need, (
+E       assert np.int64(0) >= 10
+>       assert differing == 0, f"{kind}: {differing} of {len(clear)} frames differ between flag set and flag clear"
+E       assert 594 == 0
+>       assert differing == 0, f"{kind}: {differing} of {len(clear)} frames differ between flag set and flag clear"
+E       assert 594 == 0
+>       assert differing == 0, f"{kind}: {differing} of {len(clear)} frames differ between flag set and flag clear"
+E       assert 594 == 0
+FAILED test_m18_silence_scroll_host.py::test_source_has_the_flag - AssertionE...
+FAILED test_m18_silence_scroll_host.py::test_picture_travels_under_latched_silence_with_live_sound[low]
+FAILED test_m18_silence_scroll_host.py::test_picture_travels_under_latched_silence_with_live_sound[steady]
+FAILED test_m18_silence_scroll_host.py::test_picture_travels_under_latched_silence_with_live_sound[unmirrored]
+FAILED test_m18_silence_scroll_host.py::test_latched_flag_with_live_sound_renders_like_flag_clear[low]
+FAILED test_m18_silence_scroll_host.py::test_latched_flag_with_live_sound_renders_like_flag_clear[steady]
+FAILED test_m18_silence_scroll_host.py::test_latched_flag_with_live_sound_renders_like_flag_clear[unmirrored]
+7 failed, 19 passed in 3.52s
+exit=

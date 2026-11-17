@@ -1,0 +1,271 @@
+    2.002	#CMD :build
+    2.041	sbr{{
+    2.041	BUILD: version=40103 git=ef377f2d epoch=1794918552 env=k1_s31_zero_bench_ws2812@esp32s31
+    2.041	}}
+    5.001	#CMD :fps
+    5.011	sbr{{
+    5.011	SYSTEM_FPS: 133.90
+    5.011	}}
+    5.400	#CMD :led_fps
+    5.433	sbr{{
+    5.433	LED_FPS: 203.52
+    5.433	}}
+    5.802	#CMD :vp_status
+    5.857	sbr{{
+    5.857	VP_PROFILE: candidate
+    5.857	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+    5.857	VP_STREAM: off
+    5.857	AP_STREAM: off
+    5.857	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+    5.857	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+    5.857	VP_CHROMA: seq=169715 range=60 profile=0 gate_gain=1.0000 pre_max=0.5085 pre_mean=0.3713 norm_max=1.0503 norm_mean=0.7670 flatness=0.2834 final_max=0.9503 final_mean=0.6670
+    5.857	VP_AGC: gain=3.0067 envelope=0.0000 floor=0.0010 gated=true
+    5.857	VP_RENDER_US: last=1919 avg=1872 max=2667
+    5.857	}}
+   15.010	#CMD :fps
+   15.063	sbr{{
+   15.063	SYSTEM_FPS: 135.66
+   15.063	}}
+   15.410	#CMD :led_fps
+   15.446	sbr{{
+   15.446	LED_FPS: 204.45
+   15.446	}}
+   15.801	#CMD :vp_status
+   15.807	sbr{{
+   15.807	VP_PROFILE: candidate
+   15.807	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   15.807	VP_STREAM: off
+   15.807	AP_STREAM: off
+   15.807	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   15.807	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   15.807	VP_CHROMA: seq=171760 range=60 profile=0 gate_gain=0.5418 pre_max=0.3127 pre_mean=0.2453 norm_max=0.8741 norm_mean=0.6857 flatness=0.1884 final_max=0.4194 final_mean=0.3173
+   15.807	VP_AGC: gain=3.0668 envelope=0.0000 floor=0.0010 gated=true
+   15.807	VP_RENDER_US: last=1681 avg=1746 max=2667
+   15.807	}}
+   20.024	#PLAY clicks120_8s.wav
+   25.011	#CMD :fps
+   25.060	sbr{{
+   25.060	SYSTEM_FPS: 133.89
+   25.060	}}
+   25.406	#CMD :led_fps
+   25.443	sbr{{
+   25.443	LED_FPS: 204.26
+   25.443	}}
+   25.808	#CMD :vp_status
+   25.845	sbr{{
+   25.845	VP_PROFILE: candidate
+   25.845	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   25.845	VP_STREAM: off
+   25.845	AP_STREAM: off
+   25.845	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   25.845	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   25.845	VP_CHROMA: seq=173806 range=60 profile=0 gate_gain=0.4426 pre_max=0.2302 pre_mean=0.1660 norm_max=0.6040 norm_mean=0.4355 flatness=0.1685 final_max=0.2231 final_mean=0.1485
+   25.845	VP_AGC: gain=3.2849 envelope=0.0000 floor=0.0010 gated=true
+   25.845	VP_RENDER_US: last=2019 avg=1951 max=2667
+   25.845	}}
+   30.008	#PLAY clicks120_8s.wav
+   35.005	#CMD :fps
+   35.051	sbr{{
+   35.051	SYSTEM_FPS: 132.16
+   35.051	}}
+   35.405	#CMD :led_fps
+   35.434	sbr{{
+   35.434	LED_FPS: 204.56
+   35.434	}}
+   35.801	#CMD :vp_status
+   35.839	sbr{{
+   35.839	VP_PROFILE: candidate
+   35.839	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   35.839	VP_STREAM: off
+   35.839	AP_STREAM: off
+   35.839	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   35.839	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   35.839	VP_CHROMA: seq=175848 range=60 profile=0 gate_gain=0.2215 pre_max=0.1445 pre_mean=0.1000 norm_max=0.4037 norm_mean=0.2794 flatness=0.1243 final_max=0.0673 final_mean=0.0397
+   35.839	VP_AGC: gain=1.7798 envelope=0.0000 floor=0.0010 gated=true
+   35.839	VP_RENDER_US: last=2007 avg=1962 max=2667
+   35.839	}}
+   40.010	#PLAY clicks120_8s.wav
+   45.000	#CMD :fps
+   45.055	sbr{{
+   45.055	SYSTEM_FPS: 133.91
+   45.055	}}
+   45.407	#CMD :led_fps
+   45.449	sbr{{
+   45.450	LED_FPS: 204.07
+   45.450	}}
+   45.807	#CMD :vp_status
+   45.832	sbr{{
+   45.832	VP_PROFILE: candidate
+   45.832	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   45.832	VP_STREAM: off
+   45.832	AP_STREAM: off
+   45.832	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   45.832	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   45.832	VP_CHROMA: seq=177894 range=60 profile=0 gate_gain=0.7764 pre_max=0.3083 pre_mean=0.1975 norm_max=0.6545 norm_mean=0.4192 flatness=0.2353 final_max=0.4305 final_mean=0.2478
+   45.832	VP_AGC: gain=2.7535 envelope=0.0000 floor=0.0010 gated=true
+   45.832	VP_RENDER_US: last=2082 avg=2079 max=2667
+   45.832	}}
+   55.010	#CMD :fps
+   55.041	sbr{{
+   55.041	SYSTEM_FPS: 133.92
+   55.041	}}
+   55.410	#CMD :led_fps
+   55.424	sbr{{
+   55.424	LED_FPS: 205.08
+   55.424	}}
+   55.806	#CMD :vp_status
+   55.824	sbr{{
+   55.824	VP_PROFILE: candidate
+   55.824	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   55.824	VP_STREAM: off
+   55.824	AP_STREAM: off
+   55.824	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   55.824	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   55.824	VP_CHROMA: seq=179938 range=60 profile=0 gate_gain=1.0000 pre_max=0.3303 pre_mean=0.2182 norm_max=0.8498 norm_mean=0.5613 flatness=0.2885 final_max=0.7498 final_mean=0.4613
+   55.824	VP_AGC: gain=1.7010 envelope=0.0000 floor=0.0010 gated=true
+   55.824	VP_RENDER_US: last=1650 avg=1674 max=2667
+   55.824	}}
+   65.001	#CMD :fps
+   65.062	sbr{{
+   65.062	SYSTEM_FPS: 133.97
+   65.062	}}
+   65.410	#CMD :led_fps
+   65.465	sbr{{
+   65.465	LED_FPS: 205.61
+   65.465	}}
+   65.806	#CMD :vp_status
+   65.867	sbr{{
+   65.867	VP_PROFILE: candidate
+   65.867	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   65.867	VP_STREAM: off
+   65.867	AP_STREAM: off
+   65.867	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   65.867	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   65.867	VP_CHROMA: seq=181984 range=60 profile=0 gate_gain=0.3328 pre_max=0.2977 pre_mean=0.2223 norm_max=0.5783 norm_mean=0.4318 flatness=0.1465 final_max=0.1592 final_mean=0.1104
+   65.867	VP_AGC: gain=0.5537 envelope=0.0000 floor=0.0010 gated=true
+   65.867	VP_RENDER_US: last=2135 avg=2048 max=2667
+   65.867	}}
+   70.002	#PLAY tone1k_4s.wav
+   75.003	#CMD :fps
+   75.024	sbr{{
+   75.024	SYSTEM_FPS: 133.87
+   75.024	}}
+   75.402	#CMD :led_fps
+   75.407	sbr{{
+   75.407	LED_FPS: 204.46
+   75.407	}}
+   75.800	#CMD :vp_status
+   75.858	sbr{{
+   75.858	VP_PROFILE: candidate
+   75.858	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   75.858	VP_STREAM: off
+   75.858	AP_STREAM: off
+   75.858	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   75.858	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   75.858	VP_CHROMA: seq=184028 range=60 profile=0 gate_gain=0.4200 pre_max=0.1718 pre_mean=0.1269 norm_max=0.6272 norm_mean=0.4632 flatness=0.1640 final_max=0.2214 final_mean=0.1525
+   75.858	VP_AGC: gain=0.2178 envelope=0.0000 floor=0.0010 gated=true
+   75.858	VP_RENDER_US: last=2076 avg=1973 max=2667
+   75.858	}}
+   76.012	#PLAY noise_2s.wav
+   80.007	#PLAY tone1k_4s.wav
+   85.003	#CMD :fps
+   85.025	sbr{{
+   85.025	SYSTEM_FPS: 132.14
+   85.025	}}
+   85.410	#CMD :led_fps
+   85.469	sbr{{
+   85.469	LED_FPS: 203.96
+   85.469	}}
+   85.810	#CMD :vp_status
+   85.816	sbr{{
+   85.816	VP_PROFILE: candidate
+   85.869	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   85.869	VP_STREAM: off
+   85.869	AP_STREAM: off
+   85.869	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   85.869	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   85.869	VP_CHROMA: seq=186074 range=60 profile=0 gate_gain=0.7751 pre_max=0.2506 pre_mean=0.1987 norm_max=1.1341 norm_mean=0.8991 flatness=0.2350 final_max=0.8015 final_mean=0.6194
+   85.869	VP_AGC: gain=1.6309 envelope=0.0000 floor=0.0010 gated=true
+   85.869	VP_RENDER_US: last=1635 avg=1699 max=2667
+   85.869	}}
+   90.007	#MARK quiet to the end
+   95.005	#CMD :fps
+   95.047	sbr{{
+   95.047	SYSTEM_FPS: 133.94
+   95.047	}}
+   95.405	#CMD :led_fps
+   95.441	sbr{{
+   95.441	LED_FPS: 204.31
+   95.441	}}
+   95.808	#CMD :vp_status
+   95.844	sbr{{
+   95.844	VP_PROFILE: candidate
+   95.844	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   95.844	VP_STREAM: off
+   95.844	AP_STREAM: off
+   95.844	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   95.844	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   95.844	VP_CHROMA: seq=188117 range=60 profile=0 gate_gain=0.0000 pre_max=0.2653 pre_mean=0.2452 norm_max=0.8666 norm_mean=0.8010 flatness=0.0657 final_max=0.0000 final_mean=0.0000
+   95.844	VP_AGC: gain=2.6746 envelope=0.0000 floor=0.0010 gated=true
+   95.844	VP_RENDER_US: last=1770 avg=1688 max=2667
+   95.844	}}
+  105.000	#CMD :fps
+  105.059	sbr{{
+  105.059	SYSTEM_FPS: 133.95
+  105.059	}}
+  105.410	#CMD :led_fps
+  105.460	sbr{{
+  105.460	LED_FPS: 205.03
+  105.460	}}
+  105.809	#CMD :vp_status
+  105.851	sbr{{
+  105.851	VP_PROFILE: candidate
+  105.851	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+  105.851	VP_STREAM: off
+  105.851	AP_STREAM: off
+  105.851	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+  105.851	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+  105.851	VP_CHROMA: seq=190159 range=60 profile=0 gate_gain=0.0000 pre_max=0.2052 pre_mean=0.1892 norm_max=0.5323 norm_mean=0.4908 flatness=0.0295 final_max=0.0000 final_mean=0.0000
+  105.851	VP_AGC: gain=2.2826 envelope=0.0000 floor=0.0010 gated=true
+  105.851	VP_RENDER_US: last=1653 avg=1697 max=2667
+  105.851	}}
+  115.010	#CMD :fps
+  115.042	sbr{{
+  115.042	SYSTEM_FPS: 133.97
+  115.042	}}
+  115.410	#CMD :led_fps
+  115.440	sbr{{
+  115.440	LED_FPS: 204.76
+  115.440	}}
+  115.803	#CMD :vp_status
+  115.841	sbr{{
+  115.841	VP_PROFILE: candidate
+  115.841	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+  115.841	VP_STREAM: off
+  115.841	AP_STREAM: off
+  115.841	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+  115.841	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+  115.841	VP_CHROMA: seq=192202 range=60 profile=0 gate_gain=0.2020 pre_max=0.2772 pre_mean=0.2300 norm_max=0.7073 norm_mean=0.5869 flatness=0.1407 final_max=0.1958 final_mean=0.1531
+  115.841	VP_AGC: gain=1.6256 envelope=0.0000 floor=0.0010 gated=true
+  115.841	VP_RENDER_US: last=1756 avg=1687 max=2667
+  115.841	}}
+  125.006	#CMD :fps
+  125.055	sbr{{
+  125.055	SYSTEM_FPS: 132.13
+  125.055	}}
+  125.408	#CMD :led_fps
+  125.456	sbr{{
+  125.456	LED_FPS: 204.50
+  125.456	}}
+  125.806	#CMD :vp_status
+  125.850	sbr{{
+  125.850	VP_PROFILE: candidate
+  125.850	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+  125.850	VP_STREAM: off
+  125.850	AP_STREAM: off
+  125.850	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+  125.850	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+  125.850	VP_CHROMA: seq=194248 range=60 profile=0 gate_gain=0.7431 pre_max=0.2939 pre_mean=0.2248 norm_max=0.9718 norm_mean=0.7432 flatness=0.2286 final_max=0.6479 final_mean=0.4780
+  125.850	VP_AGC: gain=2.4837 envelope=0.0000 floor=0.0010 gated=true
+  125.850	VP_RENDER_US: last=1677 avg=1695 max=2667
+  125.850	}}

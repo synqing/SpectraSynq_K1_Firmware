@@ -1,0 +1,30 @@
+{
+ "port": null,
+ "mac": "1C:29:04:D0:AF:FA",
+ "start_epoch": 1794922387.002817,
+ "start_local": "2026-11-17 21:33:07",
+ "events": [
+  {
+   "t": 10.004,
+   "camera": "start"
+  },
+  {
+   "t": 13.006,
+   "play": "tremolo5hz_24s.wav"
+  },
+  {
+   "t": 37.004,
+   "mark": "tone ended"
+  },
+  {
+   "t": 40.353,
+   "camera": "end",
+   "frames": 745
+  }
+ ],
+ "camera_frames": 745,
+ "camera_first_last_s": [
+  10.392,
+  40.348
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "label": "simulated, not hardware",
+ "case": "e-music-gap",
+ "declared_epoch_us": 2000000,
+ "s3_status": "PASS",
+ "s31_status": "PASS",
+ "s3_reasons": [],
+ "s31_reasons": [],
+ "s3_app_sha256": "45c8cfc968cf96a1592b0c47e739948e2c7c36cd727c73d14adf41c5111459e1",
+ "s31_app_sha256": "057476102ccf66263d340414413b68ff3d6c032dfa269ce28e8afcce1eaf2ed3",
+ "frames": [
+  2000,
+  2000
+ ],
+ "equal": false,
+ "frames_differing_edge_B": 3,
+ "frames_differing_edge_A": 0,
+ "producer_checksum_hops_compared": 2134,
+ "producer_checksum_hops_differing": 348,
+ "first_producer_hop_differing": 5,
+ "localise": {
+  "side": "producer",
+  "first_pixel_frame": 392,
+  "first_pixel_hop": 526,
+  "pixels_A": [],
+  "pixels_B": [
+   143
+  ],
+  "first_producer_divergence_hop": 4,
+  "first_meaning_divergence_frame": null,
+  "first_render_state_frame": 156,
+  "render_state_fields": [
+   "audio_vu_level"
+  ]
+ }
+}

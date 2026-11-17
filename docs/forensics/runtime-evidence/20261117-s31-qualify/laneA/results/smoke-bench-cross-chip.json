@@ -1,0 +1,37 @@
+{
+  "schema": "k1-emu-cross-chip/1",
+  "label": "simulated, not hardware",
+  "base": {
+    "run": "_scratch/20261117-s31-qualify/laneA/runs/smoke-bench-esp32s3",
+    "chip": "esp32s3",
+    "source": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+    "scenario_sha256": "f9039d148cd700851c1dd0c42abee003cd008524d84a4d19105e230231fcee35"
+  },
+  "other": {
+    "run": "_scratch/20261117-s31-qualify/laneA/runs/smoke-bench-esp32s31",
+    "chip": "esp32s31",
+    "source": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+    "scenario_sha256": "20e7603541e11f45c1a70512bfbe9c6f967282a0e19c23a7cb401dc824abaa6d"
+  },
+  "only_in_base": [],
+  "only_in_other": [],
+  "cases": [
+    {
+      "case": "b-rest",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 1600,
+      "frames_other": 1600,
+      "payload_sha256_base": "7707823ce095a29ed0d5dee45b642214b53db096fc7cf33a0d71466e0259307e",
+      "payload_sha256_other": "7707823ce095a29ed0d5dee45b642214b53db096fc7cf33a0d71466e0259307e",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    }
+  ],
+  "summary": {
+    "MATCH": 1,
+    "DIFFER": 0,
+    "NOT_COMPARED": 0
+  }
+}

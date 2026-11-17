@@ -1,0 +1,38 @@
+{
+ "port": "/dev/cu.usbmodem112401",
+ "mac": "1C:29:04:D0:AF:FA",
+ "start_epoch": 1794922101.857526,
+ "start_local": "2026-11-17 21:28:21",
+ "events": [
+  {
+   "t": 0.5,
+   "cmd": ":build"
+  },
+  {
+   "t": 1.012,
+   "camera": "start"
+  },
+  {
+   "t": 4.009,
+   "play": "tremolo5hz_24s.wav"
+  },
+  {
+   "t": 28.005,
+   "mark": "tone ended"
+  },
+  {
+   "t": 31.003,
+   "cmd": ":fps"
+  },
+  {
+   "t": 31.104,
+   "camera": "end",
+   "frames": 746
+  }
+ ],
+ "camera_frames": 746,
+ "camera_first_last_s": [
+  1.155,
+  31.092
+ ]
+}

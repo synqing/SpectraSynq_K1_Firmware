@@ -1,0 +1,17 @@
+    9.009	#CMD :build
+   10.007	#CMD :image_id
+   11.008	#CMD :set_mode=18
+   13.007	#CMD :get_mode
+   24.006	#CMD :rtrace_arm=58,4
+   28.008	#PLAY clickramp_16s.wav
+   44.003	#MARK click ramp ended
+   52.009	#PLAY tone1k_two_level_16s.wav
+   68.007	#MARK two-level tone ended
+   72.003	#PLAY tone1k_300ms.wav
+   84.006	#CMD :rtrace_status=1
+   87.010	#CMD :ap_stream=off
+   88.003	#CMD :rtrace_dump=1
+  329.201	#WAIT [RTRACE-END] seen=0
+  330.210	#CMD :set_mode=3
+  331.205	#CMD :get_mode
+  339.209	#CMD :get_mode

@@ -1,0 +1,24 @@
+{
+  "purpose": "First run on the freshly flashed image (expected git=ef377f2d). Frame-level look at mode 18 using the render trace that is already in this build. The trace records the primary edge only, so the primary is switched to mode 18 for this run and switched back to mode 3 at the end (both changes are read back). Camera runs in the same session.",
+  "seconds": 100,
+  "camera": {"start": 22, "seconds": 64},
+  "actions": [
+    {"t": 9,  "cmd": ":build"},
+    {"t": 10, "cmd": ":image_id"},
+    {"t": 11, "cmd": ":set_mode=18"},
+    {"t": 13, "cmd": ":get_mode"},
+    {"t": 24, "cmd": ":rtrace_arm=58,4"},
+    {"t": 28, "play": "clickramp_16s.wav"},
+    {"t": 44, "mark": "click ramp ended"},
+    {"t": 52, "play": "tone1k_two_level_16s.wav"},
+    {"t": 68, "mark": "two-level tone ended"},
+    {"t": 72, "play": "tone1k_300ms.wav"},
+    {"t": 84, "cmd": ":rtrace_status=1"},
+    {"t": 87, "cmd": ":ap_stream=off"},
+    {"t": 88, "cmd": ":rtrace_dump=1"},
+    {"t": 89, "wait_for": "[RTRACE-END]", "timeout": 240},
+    {"t": 90, "cmd": ":set_mode=3"},
+    {"t": 91, "cmd": ":get_mode"},
+    {"t": 99, "cmd": ":get_mode"}
+  ]
+}

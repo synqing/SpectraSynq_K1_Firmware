@@ -1,0 +1,9 @@
+a-silence              MATCH
+b-rest                 MATCH
+c-tone-loud            MATCH
+c2-tone-soft           MATCH
+d-music                MATCH
+e-music-gap            DIFFER A:0fr/0max B:3fr/257max side=producer
+f-floor-above-ssl      MATCH
+g-steady-noise         MATCH
+summary {'MATCH': 7, 'DIFFER': 1, 'NOT_COMPARED': 0} (simulated, not hardware)

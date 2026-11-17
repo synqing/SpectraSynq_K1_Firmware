@@ -1,0 +1,11 @@
+== 2026-11-17 21:37:50 AWST RUN 1: tests/test_s31_serial_stall_static.py against the UNFIXED source (system.h and i2s_audio.h as at 0bd3a282)
+E       ValueError: substring not found
+tests/test_s31_serial_stall_static.py:41: ValueError
+E       ValueError: substring not found
+tests/test_s31_serial_stall_static.py:41: ValueError
+E       ValueError: substring not found
+tests/test_s31_serial_stall_static.py:41: ValueError
+FAILED tests/test_s31_serial_stall_static.py::test_a_single_serial_write_cannot_wait_longer_than_20_ms_on_the_s31
+FAILED tests/test_s31_serial_stall_static.py::test_the_s3_serial_set_up_is_unchanged
+FAILED tests/test_s31_serial_stall_static.py::test_the_status_line_is_skipped_on_the_s31_when_the_tx_ring_has_no_room
+3 failed, 1 passed in 0.03s

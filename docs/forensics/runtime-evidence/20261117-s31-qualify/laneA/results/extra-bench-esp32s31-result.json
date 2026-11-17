@@ -1,0 +1,615 @@
+{
+  "schema": "lane-a-nobuild-result/1",
+  "label": "simulated, not hardware",
+  "built_here": false,
+  "started_utc": "2026-11-17T13:50:38.601272+00:00",
+  "finished_utc": "2026-11-17T13:54:34.951715+00:00",
+  "scenario": {
+    "path": "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/scenario-extra-bench-esp32s31.json",
+    "sha256": "095d22ae8a3decf014f58d411be3f8e9b985f2943c7aa8f48b23c5dfc5aff143",
+    "source_sha256": "095d22ae8a3decf014f58d411be3f8e9b985f2943c7aa8f48b23c5dfc5aff143",
+    "name": "s31-qualify-lane-a-bench-esp32s31-extra"
+  },
+  "profile": {
+    "env": "k1_s31_zero_bench_emu",
+    "product_env": "k1_fe",
+    "adapter_flags": [
+      "K1_RTRACE_DUAL_WS2812_V1",
+      "K1_EMU_FIXTURE",
+      "K1_EMU_SKIP_EMIT",
+      "K1_EMU_UART0",
+      "K1_EMU_FE_MIC_ONLY"
+    ],
+    "forbidden_in_product": [
+      "K1_B489_WS2816_V1",
+      "K1_EMU_FE_MIC_ONLY",
+      "K1_EMU_FIXTURE",
+      "K1_EMU_SKIP_EMIT",
+      "K1_EMU_UART0",
+      "K1_RTRACE_DUAL_WS2812_V1"
+    ],
+    "trace": {
+      "edges": [
+        "A",
+        "B"
+      ],
+      "px": 160,
+      "bpp": 16,
+      "fmt": "rgb16hex",
+      "native_order": "bench single-wire WS2812 path: final 8-bit leds_out / leds_out_secondary bytes (after gamma, quantisation and temporal dithering), each widened x257 to 16 bits and laid out G16BE R16BE B16BE; the rgb16hex dump is R16 G16 B16",
+      "boundary": "leds_out and leds_out_secondary immediately before FastLED.show() (K1_RTRACE_DUAL_WS2812_V1; submission suppressed by K1_EMU_SKIP_EMIT)"
+    },
+    "limiter": "Bench WS2812 path: FastLED's own brightness and power limit apply inside show(), after the captured bytes; the fixture records the scale FastLED would apply per frame (limit_scale).",
+    "emulator": {
+      "chip": "esp32s31",
+      "psram": "16M",
+      "batch_size": 2000000,
+      "timeout_s": 600
+    }
+  },
+  "image": {
+    "firmware.bin_sha256": "057476102ccf66263d340414413b68ff3d6c032dfa269ce28e8afcce1eaf2ed3",
+    "from_run": "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/bench-esp32s31",
+    "equals_earlier_build": true
+  },
+  "source": {
+    "repository": "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench",
+    "branch": "lane/k1-s31-qualify-20261117",
+    "head": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+    "dirty_paths": [
+      "M SPECTRASYNQ_K1_FIRMWARE/visual/k1_render_trace.h",
+      " M SPECTRASYNQ_K1_FIRMWARE/visual/led_utilities.h",
+      " M platformio.ini",
+      " M scripts/platformio/k1_device_identities.json"
+    ],
+    "dirty_inputs_sha256": "c0425852514e7119065a588b9ee332cbe8abb706b7774da07e73f2a08fd4cee2",
+    "untracked_inputs": [],
+    "identity_paths": [
+      "SPECTRASYNQ_K1_FIRMWARE",
+      "platformio.ini",
+      "tools/esp_emulator",
+      "scripts/platformio",
+      "tests/test_esp_emulator_acceptance.py",
+      "tests/test_esp_emulator_report.py"
+    ]
+  },
+  "emu_build": {
+    "env": "k1_s31_zero_bench_emu",
+    "exit_code": 0,
+    "seconds": 2.9,
+    "log": "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/bench-esp32s31/build-emu.log",
+    "command": "bash targets/esp32s31/build.sh k1_s31_zero_bench_emu",
+    "firmware.elf_sha256": "e388461983c3f64f2c3998ee00701f590b309f873a4b35d9fe1b2723ca75be0c",
+    "firmware.bin_sha256": "057476102ccf66263d340414413b68ff3d6c032dfa269ce28e8afcce1eaf2ed3",
+    "bootloader.bin_sha256": "5a78bd3c34ff6a110ff0e0b7021de53e760fd355b27c9a2698ffe2efcc64b464",
+    "partitions.bin_sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+  },
+  "tree_at_run": {
+    "head": "b4aa4ae1f8b82f73ccfb4b3e5560f895e15a9658",
+    "status_porcelain": [
+      "M docs/hardware/device-build-registry.md",
+      "?? docs/forensics/runtime-evidence/20261117-s31-qualify/"
+    ]
+  },
+  "cases": {
+    "b2-rest-steady": {
+      "case": "b2-rest-steady",
+      "purpose": "(b2) Rest level with a constant noise level, 16 s; hops 134-2133 captured.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/b2-rest-steady",
+      "pcm": {
+        "id": "rest_steady16",
+        "kind": "concat",
+        "qualification": "synthetic_diagnostic",
+        "origin": "16.000 s = 2133.33 hops of a rest-level floor with a constant noise level.",
+        "segments": [
+          {
+            "asset": "rest_steady4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "rest level, constant noise level"
+          },
+          {
+            "asset": "rest_steady4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "rest level, constant noise level"
+          },
+          {
+            "asset": "rest_steady4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "rest level, constant noise level"
+          },
+          {
+            "asset": "rest_steady4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "rest level, constant noise level"
+          }
+        ],
+        "samples": 204800,
+        "sha256": "5fe28473bca48d9ea7e33350ef149cceac32afc1371e29374f8f581cda27dec4"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "90c895e637f148e8a502a16bb1b476e6",
+      "argv": [
+        "--chip",
+        "esp32s31",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/b2-rest-steady/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/b2-rest-steady/firmware.elf",
+        "--psram-size",
+        "16M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 69.57,
+      "executed": {
+        "flash_sha256": "f5bdd224d081eea87427e20a06fcbec635617d187a1131a632cd11b6be75bc29",
+        "app_region_matches_build": true,
+        "app_sha256": "057476102ccf66263d340414413b68ff3d6c032dfa269ce28e8afcce1eaf2ed3",
+        "scenario_blob_sha256": "9dfcd87dd97c31b9284c0be62dde9272f53f46e007f3e7fb8cf1b07698cfc771",
+        "payload_crc32": "fb9aee14",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 204800,
+        "tail_hops": 0,
+        "total_hops": 2134,
+        "capture": {
+          "start_hop": 134,
+          "end_hop": 2134,
+          "every": 1,
+          "frames": 2000
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 2000,
+        "payload_sha256": "64d31919e7e07374aeff088d6c6f34f897008a87b862cf320a94d74cd147788b",
+        "header": {
+          "frames": "2000",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "e1ee5859"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "90c895e637f148e8a502a16bb1b476e6",
+          "admitted": "204800",
+          "processed": "204864",
+          "staged_hops": "2134",
+          "total_hops": "2134",
+          "published": "2134",
+          "last_generation": "2134",
+          "consumed": "2134",
+          "shown": "2134",
+          "last_shown": "2134",
+          "pre_audio_shows": "113",
+          "captured": "2000",
+          "commands": "0",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "1",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "17005000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "545004",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 2000,
+          "B": 0
+        }
+      }
+    },
+    "h-hold-a": {
+      "case": "h-hold-a",
+      "purpose": "(h, window a) Steady low tone between SSL and the break level, faded in over 3 s: hops 0-1999 (0-15 s of audio).",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/h-hold-a",
+      "pcm": {
+        "id": "hold_seq",
+        "kind": "concat",
+        "qualification": "synthetic_diagnostic",
+        "origin": "20.0 s steady low tone (3 s fade-in), 0.3 s burst, 14.95 s steady low tone = 35.250 s = 4700 hops.",
+        "segments": [
+          {
+            "asset": "tone_hold_fadein4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "3 s linear fade-in, then steady"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_loud4",
+            "from_sample": 0,
+            "to_sample": 3840,
+            "label": "0.3 s burst, max_raw about 1,150"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 37760,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          }
+        ],
+        "samples": 451200,
+        "sha256": "260e917fbf84f8241b761ac7c16b524b03574f5975ec42966275e4fd09228479"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "8853675388a9428ebd46cbd62d25b8f5",
+      "argv": [
+        "--chip",
+        "esp32s31",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/h-hold-a/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/h-hold-a/firmware.elf",
+        "--psram-size",
+        "16M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 82.84,
+      "executed": {
+        "flash_sha256": "0e8fda05176deb53ef12d2b0511812ff66badeeded02c6c2206287704966d84f",
+        "app_region_matches_build": true,
+        "app_sha256": "057476102ccf66263d340414413b68ff3d6c032dfa269ce28e8afcce1eaf2ed3",
+        "scenario_blob_sha256": "3207ea0c2292ae48d7ec2889662ef976a0329794af30abd249ef0a9c93299bdd",
+        "payload_crc32": "51bcfbf4",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 451200,
+        "tail_hops": 0,
+        "total_hops": 4700,
+        "capture": {
+          "start_hop": 0,
+          "end_hop": 2000,
+          "every": 1,
+          "frames": 2000
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 2000,
+        "payload_sha256": "945c569b3f0f1944a2b66b67f9f9682bf28497174b7ab6782923c2689c0ab00e",
+        "header": {
+          "frames": "2000",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "eab7878b"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "8853675388a9428ebd46cbd62d25b8f5",
+          "admitted": "451200",
+          "processed": "451200",
+          "staged_hops": "4700",
+          "total_hops": "4700",
+          "published": "4700",
+          "last_generation": "4700",
+          "consumed": "4700",
+          "shown": "4700",
+          "last_shown": "4700",
+          "pre_audio_shows": "113",
+          "captured": "2000",
+          "commands": "0",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "1",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "36250000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "583004",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 2000,
+          "B": 1723
+        }
+      }
+    },
+    "h-hold-b": {
+      "case": "h-hold-b",
+      "purpose": "(h, window b) Same input: hops 2300-4299 (17.25-32.25 s), across the 0.3 s burst at 20.0 s.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/h-hold-b",
+      "pcm": {
+        "id": "hold_seq",
+        "kind": "concat",
+        "qualification": "synthetic_diagnostic",
+        "origin": "20.0 s steady low tone (3 s fade-in), 0.3 s burst, 14.95 s steady low tone = 35.250 s = 4700 hops.",
+        "segments": [
+          {
+            "asset": "tone_hold_fadein4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "3 s linear fade-in, then steady"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_loud4",
+            "from_sample": 0,
+            "to_sample": 3840,
+            "label": "0.3 s burst, max_raw about 1,150"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 51200,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          },
+          {
+            "asset": "tone_hold4",
+            "from_sample": 0,
+            "to_sample": 37760,
+            "label": "steady 1 kHz tone, max_raw about 154-173"
+          }
+        ],
+        "samples": 451200,
+        "sha256": "260e917fbf84f8241b761ac7c16b524b03574f5975ec42966275e4fd09228479"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "d3ca2126910a4d7892bce088ace2c71b",
+      "argv": [
+        "--chip",
+        "esp32s31",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/h-hold-b/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench/_scratch/20261117-s31-qualify/laneA/runs/extra-bench-esp32s31/h-hold-b/firmware.elf",
+        "--psram-size",
+        "16M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 83.12,
+      "executed": {
+        "flash_sha256": "a1d20148b9e6449792198fbc9f5457ea8a275f0778aa444a0e5b691da19d8fca",
+        "app_region_matches_build": true,
+        "app_sha256": "057476102ccf66263d340414413b68ff3d6c032dfa269ce28e8afcce1eaf2ed3",
+        "scenario_blob_sha256": "b2de5cd7a5254719638a1c14672d531d6e82302e542467eefc6571b7f2ba7d0b",
+        "payload_crc32": "51bcfbf4",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 451200,
+        "tail_hops": 0,
+        "total_hops": 4700,
+        "capture": {
+          "start_hop": 2300,
+          "end_hop": 4300,
+          "every": 1,
+          "frames": 2000
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 2000,
+        "payload_sha256": "a825bc7e0ec6a298d4d47c52d0424b17781a07232195f810176177fc3399f38c",
+        "header": {
+          "frames": "2000",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "5925f658"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "d3ca2126910a4d7892bce088ace2c71b",
+          "admitted": "451200",
+          "processed": "451200",
+          "staged_hops": "4700",
+          "total_hops": "4700",
+          "published": "4700",
+          "last_generation": "4700",
+          "consumed": "4700",
+          "shown": "4700",
+          "last_shown": "4700",
+          "pre_audio_shows": "113",
+          "captured": "2000",
+          "commands": "0",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "1",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "36250000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "583005",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 2000,
+          "B": 1964
+        }
+      }
+    }
+  }
+}

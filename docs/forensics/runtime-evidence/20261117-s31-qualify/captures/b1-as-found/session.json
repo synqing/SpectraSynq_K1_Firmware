@@ -1,0 +1,102 @@
+{
+ "port": "/dev/cu.usbmodem112401",
+ "mac": "1C:29:04:D0:AF:FA",
+ "start_epoch": 1794919268.1617658,
+ "start_local": "2026-11-17 20:41:08",
+ "events": [
+  {
+   "t": 9.005,
+   "cmd": ":build"
+  },
+  {
+   "t": 10.005,
+   "cmd": ":image_id"
+  },
+  {
+   "t": 11.005,
+   "cmd": ":chip_id"
+  },
+  {
+   "t": 12.005,
+   "cmd": ":reset_reason"
+  },
+  {
+   "t": 13.005,
+   "cmd": ":get_mode"
+  },
+  {
+   "t": 14.002,
+   "cmd": ":secondary_status"
+  },
+  {
+   "t": 16.005,
+   "cmd": ":dump"
+  },
+  {
+   "t": 20.004,
+   "cmd": ":rtrace_status=1"
+  },
+  {
+   "t": 21.003,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 22.002,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 23.005,
+   "cmd": ":fps"
+  },
+  {
+   "t": 27.013,
+   "camera": "start"
+  },
+  {
+   "t": 30.003,
+   "mark": "quiet-1 (room as found)"
+  },
+  {
+   "t": 55.005,
+   "play": "tone1k_1s.wav"
+  },
+  {
+   "t": 56.004,
+   "mark": "quiet-2"
+  },
+  {
+   "t": 75.01,
+   "play": "tone1k_300ms.wav"
+  },
+  {
+   "t": 76.005,
+   "mark": "quiet-3"
+  },
+  {
+   "t": 100.013,
+   "play": "noise_2s.wav"
+  },
+  {
+   "t": 102.005,
+   "mark": "quiet-4"
+  },
+  {
+   "t": 122.012,
+   "play": "clicks120_8s.wav"
+  },
+  {
+   "t": 130.006,
+   "mark": "quiet-5"
+  },
+  {
+   "t": 147.407,
+   "camera": "end",
+   "frames": 2998
+  }
+ ],
+ "camera_frames": 2998,
+ "camera_first_last_s": [
+  27.401,
+  147.402
+ ]
+}

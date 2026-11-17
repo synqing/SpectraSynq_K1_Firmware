@@ -1,0 +1,42 @@
+{
+ "frames": 745,
+ "fps": 24.89,
+ "upper_box": [
+  190,
+  116,
+  790,
+  150
+ ],
+ "lower_box": [
+  190,
+  196,
+  790,
+  230
+ ],
+ "lit_level": 140.0,
+ "still_ratio": 0.1,
+ "lag_s": 0.2,
+ "min_hold_s": 0.3,
+ "lower_lit_seconds": 11.7,
+ "lower_still_seconds": 3.5,
+ "lower_moving_seconds": 5.8,
+ "steadiest_lit_ratio_p10": 0.028,
+ "held_runs": [
+  {
+   "start": 3.29,
+   "end": 4.71,
+   "seconds": 1.42,
+   "bright_columns_mean": 154.9,
+   "change_ratio_mean": 0.025,
+   "upper_edge_change_mean": 6.27
+  },
+  {
+   "start": 18.35,
+   "end": 18.67,
+   "seconds": 0.31,
+   "bright_columns_mean": 381.2,
+   "change_ratio_mean": 0.092,
+   "upper_edge_change_mean": 7.23
+  }
+ ]
+}

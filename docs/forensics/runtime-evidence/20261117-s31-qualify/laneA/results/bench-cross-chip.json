@@ -1,0 +1,148 @@
+{
+  "schema": "k1-emu-cross-chip/1",
+  "label": "simulated, not hardware",
+  "base": {
+    "run": "_scratch/20261117-s31-qualify/laneA/runs/bench-esp32s3",
+    "chip": "esp32s3",
+    "source": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+    "scenario_sha256": "6529e7190b08bfdebf532670439a7468b894987628656ff158d5c6df0ba7d958"
+  },
+  "other": {
+    "run": "_scratch/20261117-s31-qualify/laneA/runs/bench-esp32s31",
+    "chip": "esp32s31",
+    "source": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+    "scenario_sha256": "b3368a14a8e72b929d3b6d232da0ce8a5bc256eeccb4da8cbd0070fc03868d0a"
+  },
+  "only_in_base": [],
+  "only_in_other": [],
+  "cases": [
+    {
+      "case": "a-silence",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 1080,
+      "frames_other": 1080,
+      "payload_sha256_base": "11283ef755895422e6f28b93f3d78cad7539891cf2893c9fdccefb923c5bf70b",
+      "payload_sha256_other": "11283ef755895422e6f28b93f3d78cad7539891cf2893c9fdccefb923c5bf70b",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "b-rest",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 1600,
+      "frames_other": 1600,
+      "payload_sha256_base": "7707823ce095a29ed0d5dee45b642214b53db096fc7cf33a0d71466e0259307e",
+      "payload_sha256_other": "7707823ce095a29ed0d5dee45b642214b53db096fc7cf33a0d71466e0259307e",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "c-tone-loud",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "c45c595ab23b7a901acf9bbe3d75a34256d8b7a538fde0a7e17ec09711c25a84",
+      "payload_sha256_other": "c45c595ab23b7a901acf9bbe3d75a34256d8b7a538fde0a7e17ec09711c25a84",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "c2-tone-soft",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "c8fe66bb0d51177d8bfa991464b6d10bd76af0fa4483af528131da8b363a1f41",
+      "payload_sha256_other": "c8fe66bb0d51177d8bfa991464b6d10bd76af0fa4483af528131da8b363a1f41",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "d-music",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 1334,
+      "frames_other": 1334,
+      "payload_sha256_base": "4f8b43f6a099a55c4be8da6c5fe0cb361e85073adf458ef1d294fe903133437a",
+      "payload_sha256_other": "4f8b43f6a099a55c4be8da6c5fe0cb361e85073adf458ef1d294fe903133437a",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "e-music-gap",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "7932eb00c4a5dfc55559b6a8f9efd6d75f89dcfdc723a400ea62361508714fb1",
+      "payload_sha256_other": "85a8a8024e8941319db6c8a1a7160787ab902e137b82a5dfbd61ad0b89621b70",
+      "metadata_frames_differing": 0,
+      "equal": false,
+      "result": "DIFFER",
+      "difference": {
+        "A": {
+          "frames_differing": 0,
+          "pixels_differing": 0,
+          "max_channel_diff_rgb16": 0
+        },
+        "B": {
+          "frames_differing": 3,
+          "pixels_differing": 3,
+          "max_channel_diff_rgb16": 257
+        }
+      },
+      "first_divergence": {
+        "side": "producer",
+        "first_pixel_frame": 392,
+        "first_pixel_hop": 526,
+        "pixels_A": [],
+        "pixels_B": [
+          143
+        ],
+        "first_producer_divergence_hop": 4,
+        "first_meaning_divergence_frame": null,
+        "first_render_state_frame": 156,
+        "render_state_fields": [
+          "audio_vu_level"
+        ]
+      }
+    },
+    {
+      "case": "f-floor-above-ssl",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "73be722ee10f9e327d7435d1122f7a18581bb34ba821e6827f2588f162f7478d",
+      "payload_sha256_other": "73be722ee10f9e327d7435d1122f7a18581bb34ba821e6827f2588f162f7478d",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    },
+    {
+      "case": "g-steady-noise",
+      "base_status": "PASS",
+      "other_status": "PASS",
+      "frames_base": 2000,
+      "frames_other": 2000,
+      "payload_sha256_base": "167cbde33eb091e0d9e6bfaca906a46dada58bccb540e954047e41473016a06f",
+      "payload_sha256_other": "167cbde33eb091e0d9e6bfaca906a46dada58bccb540e954047e41473016a06f",
+      "metadata_frames_differing": 0,
+      "equal": true,
+      "result": "MATCH"
+    }
+  ],
+  "summary": {
+    "MATCH": 7,
+    "DIFFER": 1,
+    "NOT_COMPARED": 0
+  }
+}

@@ -1,0 +1,18 @@
+{
+ "purpose": "Is the audio loop stalled when nothing reads the serial port? Camera and sound only; the serial port is NOT opened. A 1 kHz tone swinging in loudness 5 times a second plays for 24 s.",
+ "seconds": 34,
+ "camera": {
+  "start": 1,
+  "seconds": 30
+ },
+ "actions": [
+  {
+   "t": 4,
+   "play": "tremolo5hz_24s.wav"
+  },
+  {
+   "t": 28,
+   "mark": "tone ended"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "purpose": "Control for b8: the same sound and camera capture with the serial port open and read continuously.",
+ "seconds": 34,
+ "camera": {
+  "start": 1,
+  "seconds": 30
+ },
+ "actions": [
+  {
+   "t": 0.5,
+   "cmd": ":build"
+  },
+  {
+   "t": 4,
+   "play": "tremolo5hz_24s.wav"
+  },
+  {
+   "t": 28,
+   "mark": "tone ended"
+  },
+  {
+   "t": 31,
+   "cmd": ":fps"
+  }
+ ]
+}

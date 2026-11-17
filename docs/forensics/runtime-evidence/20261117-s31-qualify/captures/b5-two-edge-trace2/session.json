@@ -1,0 +1,75 @@
+{
+ "port": "/dev/cu.usbmodem112401",
+ "mac": "1C:29:04:D0:AF:FA",
+ "start_epoch": 1794923910.6522748,
+ "start_local": "2026-11-17 21:58:30",
+ "events": [
+  {
+   "t": 2.005,
+   "cmd": ":build"
+  },
+  {
+   "t": 3.004,
+   "cmd": ":secondary_status"
+  },
+  {
+   "t": 4.006,
+   "cmd": ":get_mode"
+  },
+  {
+   "t": 10.009,
+   "camera": "start"
+  },
+  {
+   "t": 12.01,
+   "cmd": ":rtrace_arm=39,4"
+  },
+  {
+   "t": 13.006,
+   "play": "tone1k_quiet_34s.wav"
+  },
+  {
+   "t": 29.01,
+   "play": "tone1k_300ms.wav"
+  },
+  {
+   "t": 48.009,
+   "mark": "quiet tone ended"
+  },
+  {
+   "t": 52.01,
+   "cmd": ":rtrace_status=1"
+  },
+  {
+   "t": 53.007,
+   "cmd": ":ap_stream=off"
+  },
+  {
+   "t": 54.006,
+   "cmd": ":rtrace_dump=1"
+  },
+  {
+   "t": 54.355,
+   "camera": "end",
+   "frames": 1098
+  },
+  {
+   "t": 64.088,
+   "wait_for": "[RTRACE-END]",
+   "seen": true
+  },
+  {
+   "t": 65.098,
+   "cmd": ":ap_stream=on"
+  },
+  {
+   "t": 67.094,
+   "cmd": ":get_mode"
+  }
+ ],
+ "camera_frames": 1098,
+ "camera_first_last_s": [
+  10.439,
+  54.35
+ ]
+}

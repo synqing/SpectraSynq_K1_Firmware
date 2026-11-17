@@ -1,0 +1,3 @@
+== source identity for builds that are not S31: unifdef -UK1_PLATFORM_S31 <file> against git show HEAD:<file> (HEAD = 0bd3a282)
+IDENTICAL for every chip except the S31: SPECTRASYNQ_K1_FIRMWARE/system/system.h
+IDENTICAL for every chip except the S31: SPECTRASYNQ_K1_FIRMWARE/audio/i2s_audio.h

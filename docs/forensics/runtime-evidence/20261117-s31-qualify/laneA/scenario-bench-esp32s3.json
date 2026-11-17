@@ -1,0 +1,500 @@
+{
+ "schema": "k1-emu-scenario/2",
+ "name": "s31-qualify-lane-a-bench-esp32s3",
+ "description": "Lane A of the ESP32-S31 qualification (17 Nov 2026): the same cases on both chips, secondary on its default mode 18 (Waveform Tempo), both LED edges captured every hop. Simulated, not hardware. Chip esp32s3, profile bench (emulator env k1_fe_bench_b489_emu).",
+ "profile": {
+  "env": "k1_fe_bench_b489_emu",
+  "product_env": "k1_fe_bench_b489",
+  "adapter_flags": [
+   "K1_RTRACE_DUAL_WS2812_V1",
+   "K1_EMU_FIXTURE",
+   "K1_EMU_SKIP_EMIT",
+   "K1_EMU_UART0",
+   "K1_EMU_FE_MIC_ONLY"
+  ],
+  "forbidden_in_product": [
+   "K1_B489_WS2816_V1",
+   "K1_EMU_FE_MIC_ONLY",
+   "K1_EMU_FIXTURE",
+   "K1_EMU_SKIP_EMIT",
+   "K1_EMU_UART0",
+   "K1_RTRACE_DUAL_WS2812_V1"
+  ],
+  "trace": {
+   "edges": [
+    "A",
+    "B"
+   ],
+   "px": 160,
+   "bpp": 16,
+   "fmt": "rgb16hex",
+   "native_order": "bench single-wire WS2812 path: final 8-bit leds_out / leds_out_secondary bytes (after gamma, quantisation and temporal dithering), each widened x257 to 16 bits and laid out G16BE R16BE B16BE; the rgb16hex dump is R16 G16 B16",
+   "boundary": "leds_out and leds_out_secondary immediately before FastLED.show() (K1_RTRACE_DUAL_WS2812_V1; submission suppressed by K1_EMU_SKIP_EMIT)"
+  },
+  "limiter": "Bench WS2812 path: FastLED's own brightness and power limit apply inside show(), after the captured bytes; the fixture records the scale FastLED would apply per frame (limit_scale).",
+  "emulator": {
+   "chip": "esp32s3",
+   "psram": "8M",
+   "batch_size": 2000000,
+   "timeout_s": 600
+  }
+ },
+ "tool_lock": "../../../../../tools/esp_emulator/tool-lock.json",
+ "time": {
+  "rate_hz": 12800,
+  "hop_samples": 96,
+  "convention": "hop_end",
+  "coordinate": "replay sample index; a command at hop h applies at sample h*96, before hop h is processed",
+  "elapsed_formula": "app_us = epoch_us + processed_samples * 1000000 / 12800 (64-bit); one full hop = 7500 us"
+ },
+ "assets": {
+  "low4": {
+   "kind": "c_array_inc",
+   "path": "docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/assets/lane_a_low4.inc",
+   "sha256": "26ad7e2b32d2a50f5ce80c74ecc4a457ee2619758ad0620693c00b50e0b4ae1d",
+   "samples": 51200,
+   "qualification": "synthetic_diagnostic",
+   "origin": "Lane A synthetic PCM, fixed seed 20261117, raw IM69D int16 counts."
+  },
+  "tone_loud4": {
+   "kind": "c_array_inc",
+   "path": "docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/assets/lane_a_tone_loud4.inc",
+   "sha256": "6c74161bf28cd4154a8f5c38bf410176f6212683f281cc640de2c1e4513301f3",
+   "samples": 51200,
+   "qualification": "synthetic_diagnostic",
+   "origin": "Lane A synthetic PCM, fixed seed 20261117, raw IM69D int16 counts."
+  },
+  "tone_soft4": {
+   "kind": "c_array_inc",
+   "path": "docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/assets/lane_a_tone_soft4.inc",
+   "sha256": "134335eebbfaea893690e3edbaee6e1b22d33a753a7065350e83a3d856ee6586",
+   "samples": 51200,
+   "qualification": "synthetic_diagnostic",
+   "origin": "Lane A synthetic PCM, fixed seed 20261117, raw IM69D int16 counts."
+  },
+  "straddle4": {
+   "kind": "c_array_inc",
+   "path": "docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/assets/lane_a_straddle4.inc",
+   "sha256": "cc115a2354dda10d5e2fae52c0104dbe369e1cfd7d57927c869b20b831ecb67e",
+   "samples": 51200,
+   "qualification": "synthetic_diagnostic",
+   "origin": "Lane A synthetic PCM, fixed seed 20261117, raw IM69D int16 counts."
+  },
+  "rest4": {
+   "kind": "c_array_inc",
+   "path": "docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/assets/lane_a_rest4.inc",
+   "sha256": "6e003b7aaa7f241360e4ad308e0cb4d0907c3b4180ff3fef707d40d296e784dd",
+   "samples": 51200,
+   "qualification": "synthetic_diagnostic",
+   "origin": "Lane A synthetic PCM, fixed seed 20261117, raw IM69D int16 counts."
+  },
+  "tone_sil4": {
+   "kind": "c_array_inc",
+   "path": "docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/assets/lane_a_tone_sil4.inc",
+   "sha256": "48659fc219f7626827fb5078c6c22efd1e8c0dceafe2708d68e22c26fd5c77df",
+   "samples": 51200,
+   "qualification": "synthetic_diagnostic",
+   "origin": "Lane A synthetic PCM, fixed seed 20261117, raw IM69D int16 counts."
+  },
+  "silence": {
+   "kind": "concat",
+   "qualification": "synthetic_diagnostic",
+   "segments": [
+    {
+     "zeros_ms": 8100,
+     "label": "digital silence"
+    }
+   ],
+   "origin": "8.100 s of zeros = 1080 hops."
+  },
+  "rest12": {
+   "kind": "concat",
+   "qualification": "synthetic_diagnostic",
+   "segments": [
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    }
+   ],
+   "origin": "12.000 s = 1600 hops of the 4 s rest-level floor, three times."
+  },
+  "tone_loud_seq": {
+   "kind": "concat",
+   "qualification": "synthetic_diagnostic",
+   "segments": [
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 2000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "tone_loud4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "1 kHz tone, raw amplitude 60 (max_raw about 1150)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    }
+   ],
+   "origin": "6 s rest level, 4 s tone above SSL, 12 s rest level = 22.000 s = 2933.33 hops."
+  },
+  "tone_soft_seq": {
+   "kind": "concat",
+   "qualification": "synthetic_diagnostic",
+   "segments": [
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 2000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "tone_sil4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "1 kHz tone at the silicon laptop-speaker level (below SSL)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    },
+    {
+     "asset": "rest4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "rest level (silicon rest numbers)"
+    }
+   ],
+   "origin": "6 s rest level, 4 s tone below SSL, 12 s rest level = 22.000 s."
+  },
+  "floor_above_ssl_seq": {
+   "kind": "concat",
+   "qualification": "synthetic_diagnostic",
+   "segments": [
+    {
+     "asset": "low4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "floor about 2.4x rest: raw peak straddles SSL"
+    },
+    {
+     "asset": "low4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "floor about 2.4x rest: raw peak straddles SSL"
+    },
+    {
+     "asset": "low4",
+     "from_ms": 0,
+     "to_ms": 1000,
+     "label": "floor about 2.4x rest: raw peak straddles SSL"
+    },
+    {
+     "asset": "tone_loud4",
+     "from_ms": 0,
+     "to_ms": 300,
+     "label": "0.3 s burst: 'a sound arrives'"
+    },
+    {
+     "asset": "low4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "floor about 2.4x rest: raw peak straddles SSL"
+    },
+    {
+     "asset": "low4",
+     "from_ms": 0,
+     "to_ms": 2900,
+     "label": "floor about 2.4x rest: raw peak straddles SSL"
+    }
+   ],
+   "origin": "9.0 s floor straddling SSL, 0.3 s burst, 6.9 s floor = 16.200 s = 2160 hops."
+  },
+  "steady_noise_seq": {
+   "kind": "concat",
+   "qualification": "synthetic_diagnostic",
+   "segments": [
+    {
+     "asset": "straddle4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "steady noise, raw peak about 2-4x SSL"
+    },
+    {
+     "asset": "straddle4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "steady noise, raw peak about 2-4x SSL"
+    },
+    {
+     "asset": "straddle4",
+     "from_ms": 0,
+     "to_ms": 1000,
+     "label": "steady noise, raw peak about 2-4x SSL"
+    },
+    {
+     "asset": "tone_loud4",
+     "from_ms": 0,
+     "to_ms": 300,
+     "label": "0.3 s burst: 'a sound arrives'"
+    },
+    {
+     "asset": "straddle4",
+     "from_ms": 0,
+     "to_ms": 4000,
+     "label": "steady noise, raw peak about 2-4x SSL"
+    },
+    {
+     "asset": "straddle4",
+     "from_ms": 0,
+     "to_ms": 2900,
+     "label": "steady noise, raw peak about 2-4x SSL"
+    }
+   ],
+   "origin": "9.0 s steady noise above SSL, 0.3 s burst, 6.9 s noise = 16.200 s = 2160 hops."
+  },
+  "loreen_src": {
+   "kind": "inventory_excerpt",
+   "inventory": "docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/lane_a_music_inventory.json",
+   "fixture_id": "loreen_127",
+   "source_sha256": "a62e1f095de9c3e06563b40d0842acf64ca1bf6fece341a15190cb1c11ab9b0f",
+   "excerpt": {
+    "start_ms": 56000,
+    "duration_ms": 99000
+   },
+   "conversion": {
+    "tool": "ffmpeg",
+    "rate_hz": 12800,
+    "channels": 1,
+    "downmix": "ffmpeg -ac 1 (mean of L/R)",
+    "resampler": "ffmpeg default (swr)",
+    "gain": {
+     "peak": 4096,
+     "rule": "one uniform gain so the excerpt peak is 4096 (-18 dBFS), the level of the smoke diagnostic and of loud playback on the device microphone"
+    }
+   },
+   "qualification": "real_music",
+   "origin": "Inventory fixture loreen_127 (status active, required, known_real_music, expected 127 BPM): Loreen, My Heart Is Refusing Me. Private local file; never published. Original-file coordinates = excerpt.start_ms + offset.",
+   "note": "Excerpt chosen from the per-second loudness profile: 56-60 s build, 60-75 s sustained chorus, 137-148 s breakdown, 149-155 s return."
+  },
+  "music_chorus": {
+   "kind": "concat",
+   "qualification": "real_music",
+   "segments": [
+    {
+     "asset": "loreen_src",
+     "from_ms": 0,
+     "to_ms": 22000,
+     "label": "original 56.0-78.0 s: build into sustained chorus"
+    }
+   ],
+   "origin": "Real music passage: 22.000 s = 281600 samples = 2933.33 hops (final partial hop zero-padded and labelled)."
+  },
+  "startup_quiet_return": {
+   "kind": "concat",
+   "qualification": "diagnostic_composite",
+   "segments": [
+    {
+     "asset": "loreen_src",
+     "from_ms": 74000,
+     "to_ms": 81000,
+     "label": "active: original 130.0-137.0 s"
+    },
+    {
+     "zeros_ms": 3000,
+     "label": "declared diagnostic zero section (not natural musical quiet)"
+    },
+    {
+     "asset": "loreen_src",
+     "from_ms": 93000,
+     "to_ms": 99000,
+     "label": "return: original 149.0-155.0 s"
+    }
+   ],
+   "origin": "Diagnostic composite of real music around a declared zero section: 16.000 s = 2133.33 hops (final partial hop zero-padded and labelled)."
+  }
+ },
+ "compositions": {},
+ "cases": {
+  "a-silence": {
+   "purpose": "(a) Digital silence, 8.1 s. Secondary on its default mode 18.",
+   "pcm": "silence",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "trace_novelty": true
+  },
+  "b-rest": {
+   "purpose": "(b) Very low level matching the silicon rest numbers, 12 s.",
+   "pcm": "rest12",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "trace_novelty": true
+  },
+  "c-tone-loud": {
+   "purpose": "(c) 6 s rest level, 4 s 1 kHz tone above SSL, 12 s rest level. Captured from 1.5 s before the tone to 9.5 s after it (2000 frames, every hop).",
+   "pcm": "tone_loud_seq",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "capture": {
+    "start_hop": 600,
+    "end_hop": 2600,
+    "every": 1
+   }
+  },
+  "c2-tone-soft": {
+   "purpose": "(c2) Same sequence with the tone at the level the silicon read (below SSL).",
+   "pcm": "tone_soft_seq",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "capture": {
+    "start_hop": 600,
+    "end_hop": 2600,
+    "every": 1
+   }
+  },
+  "d-music": {
+   "purpose": "(d) Maintained real-music passage (music_chorus), 12 s preroll then 10 s captured, as music-a.",
+   "pcm": "music_chorus",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   }
+  },
+  "e-music-gap": {
+   "purpose": "(e) Maintained music / 3 s zero section / music composite (startup_quiet_return) on the declared 1.0 s epoch; hops 134-2133 captured, every hop.",
+   "pcm": "startup_quiet_return",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "capture": {
+    "start_hop": 134,
+    "end_hop": 2134,
+    "every": 1
+   }
+  },
+  "f-floor-above-ssl": {
+   "purpose": "(f) Floor about 2.4x the rest level, raw peak straddling SSL (max_raw about 58-211), RMS far below the silence threshold: 9 s, a 0.3 s burst, then 6.9 s more. Tests the halt state of mode 18. Hops 160-2159 captured.",
+   "pcm": "floor_above_ssl_seq",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "trace_novelty": true,
+   "capture": {
+    "start_hop": 160,
+    "end_hop": 2160,
+    "every": 1
+   }
+  },
+  "g-steady-noise": {
+   "purpose": "(g) Steady noise with raw peak about 2-4x SSL (max_raw about 250-480) and a low peak-to-mean ratio: 9 s, a 0.3 s burst, then 6.9 s more. Hops 160-2159 captured.",
+   "pcm": "steady_noise_seq",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "trace_novelty": true,
+   "capture": {
+    "start_hop": 160,
+    "end_hop": 2160,
+    "every": 1
+   }
+  }
+ },
+ "comparisons": [],
+ "suites": {
+  "default": [
+   "a-silence",
+   "b-rest",
+   "c-tone-loud",
+   "c2-tone-soft",
+   "d-music",
+   "e-music-gap",
+   "f-floor-above-ssl",
+   "g-steady-noise"
+  ]
+ },
+ "host_checks": {
+  "pytest": [
+   "tests/test_esp_emulator_acceptance.py"
+  ],
+  "builds": []
+ },
+ "fields_doc": {
+  "readme": "tools/esp_emulator/README.md",
+  "deferred": []
+ }
+}

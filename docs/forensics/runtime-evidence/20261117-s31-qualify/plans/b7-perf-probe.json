@@ -1,0 +1,66 @@
+{
+ "purpose": "Render-stage timers on the perf-probe image: start the timers, play clicks, tone and noise, read the totals. Also the audio and LED rates. Read-only commands apart from starting and reading the timers.",
+ "seconds": 75,
+ "actions": [
+  {
+   "t": 2,
+   "cmd": ":build"
+  },
+  {
+   "t": 4,
+   "cmd": ":vp_perf=start"
+  },
+  {
+   "t": 8,
+   "play": "clicks120_8s.wav"
+  },
+  {
+   "t": 18,
+   "play": "tone1k_4s.wav"
+  },
+  {
+   "t": 24,
+   "play": "noise_2s.wav"
+  },
+  {
+   "t": 28,
+   "play": "clicks120_8s.wav"
+  },
+  {
+   "t": 40,
+   "cmd": ":vp_perf=status"
+  },
+  {
+   "t": 42,
+   "cmd": ":fps"
+  },
+  {
+   "t": 43,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 44,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 60,
+   "cmd": ":vp_perf=status"
+  },
+  {
+   "t": 62,
+   "cmd": ":fps"
+  },
+  {
+   "t": 63,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 64,
+   "cmd": ":vp_perf=stop"
+  },
+  {
+   "t": 66,
+   "cmd": ":dump"
+  }
+ ]
+}
