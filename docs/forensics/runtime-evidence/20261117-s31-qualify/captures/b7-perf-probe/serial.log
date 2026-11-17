@@ -1,0 +1,239 @@
+    0.228	---------------------------
+    0.228	K1 | VER: 40103
+    0.228	---------------------------
+    0.228	
+    0.228	INIT_SERIAL: PASS
+    0.228	INIT FILESYSTEM: PASS
+    0.228	INIT_LEDS: PASS
+    0.228	INIT I2S (channel): PASS
+    0.228	I2S PDM RX INIT: PASS slot=RIGHT
+    0.228	I2S ENABLE: PASS
+    0.338	[PCMCLK] lrck_hz=0.0
+    0.338	[PCMCLK] bclk_hz=0.0
+    0.338	[PCMCLK] ratio=0.000
+    0.338	[PCMCLK] mode=UNKNOWN
+    0.338	[PCMCLK] gate=FAIL
+    0.338	[PCMCLK] reason=NO_CLOCK
+    0.338	[PCMCLK] MCLK=UNMEASURED logic=UNMEASURED_EXTERNALLY jitter=UNMEASURED
+    0.338	[PCM1808] canonical source NOT armed
+    0.338	[FEBOARD] stusb4500=absent fe_board=0 outputs=passive (LED_ENABLE/POWER_PERMIT/heartbeat not driven) jack=ignored source=mic
+    0.338	[FEAUD] source=mic reason=auto_no_fe_board jack=n/a
+    0.338	GENERATING A-WEIGHTS: DONE IN 0.437 MS
+    0.338	GENERATING HANN WINDOW LOOKUP TABLE: DONE IN 2.238 MS
+    0.338	INITIALIZING COCHLEAR AGC: DONE IN 0.058 MS
+    0.338	SYSTEM INIT COMPLETE!
+    0.338	BOOT_LOOP_GUARD: reset_reason=1 fail_count=0 safe_mode=0
+    0.338	WAVEFORM_HISTORY: OK @ 0x50000A1C
+    0.338	INIT_SECONDARY_LEDS: PASS
+    0.338	RUNTIME_TIMING_GUARD: timing_ok=INTRO: vp_core1 sample_rate=12800
+    0.338	 samples_per_chunk=96 tempo_decim=3 declared_ap_hz=133.333 declared_nov_hz=44.444 response_gain=1.000 dma_desc=3 ap_core=0 vp_core=1 core_ok=1 vp_task_created=1
+    0.338	RMT_ALLOC: first_show core=1
+    0.338	SUBSONIC HPF: note_offset=12 fc=110.0Hz a=0.94877
+    2.003	#CMD :build
+    2.051	sbr{{
+    2.051	BUILD: version=40103 git=9eb0f3aa epoch=1794924675 env=k1_s31_zero_bench_perf_probe@esp32s31
+    2.051	}}
+    4.003	#CMD :vp_perf=start
+    4.027	sbr{{
+    4.027	[VPF_HW] flash_raw_id=0xC84019 flash_id_rc=0 flash_physical_bytes=33554432 flash_size_rc=0 cpu_mhz=320 psram_initialised=1 psram_bytes=16777216
+    4.027	}}
+    4.027	sbr{{
+    4.027	VP_PERF: start budget_us=8333 render_budget_us=2000
+    4.027	}}
+    4.027	VPF,ver=1,seq=1,mode=3,smode=18,sec=1,acq_us=2861/2861,vu_us=94/94,gdft_us=1373/1373,smooth_us=269/269,pri_render_us=696/696,sec_render_us=755/755,pri_prep_us=290/290,sec_prep_us=205/205,quant_pri_us=115/129,quant_sec_us=97/97,pack_us=0/0,show_us=465/465,interval_us=0/0,frame_us=3711/3711,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4948
+    5.027	VPF,ver=1,seq=2,mode=3,smode=18,sec=1,acq_us=4656/5169,vu_us=24/100,gdft_us=1331/1395,smooth_us=272/405,pri_render_us=609/805,sec_render_us=765/925,pri_prep_us=297/389,sec_prep_us=211/278,quant_pri_us=116/149,quant_sec_us=101/136,pack_us=0/0,show_us=1124/2394,interval_us=4893/5505,frame_us=3809/4855,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4948
+    6.046	VPF,ver=1,seq=3,mode=3,smode=18,sec=1,acq_us=4674/5179,vu_us=24/100,gdft_us=1331/1396,smooth_us=272/405,pri_render_us=608/816,sec_render_us=757/925,pri_prep_us=298/389,sec_prep_us=211/278,quant_pri_us=116/149,quant_sec_us=100/137,pack_us=0/0,show_us=1151/2394,interval_us=4885/5534,frame_us=3827/4872,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4948
+    7.058	VPF,ver=1,seq=4,mode=3,smode=18,sec=1,acq_us=4716/5665,vu_us=24/100,gdft_us=1329/1409,smooth_us=270/406,pri_render_us=606/816,sec_render_us=752/925,pri_prep_us=297/390,sec_prep_us=211/293,quant_pri_us=116/149,quant_sec_us=100/137,pack_us=0/0,show_us=1157/2394,interval_us=4884/5534,frame_us=3821/4872,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4948
+    8.010	#PLAY clicks120_8s.wav
+    8.091	VPF,ver=1,seq=5,mode=3,smode=18,sec=1,acq_us=4794/5692,vu_us=23/100,gdft_us=1328/1409,smooth_us=269/424,pri_render_us=602/816,sec_render_us=750/925,pri_prep_us=296/390,sec_prep_us=210/293,quant_pri_us=116/164,quant_sec_us=100/137,pack_us=0/0,show_us=1169/2394,interval_us=4883/5534,frame_us=3823/4877,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4948
+    9.047	VPF,ver=1,seq=6,mode=3,smode=18,sec=1,acq_us=4791/5692,vu_us=23/100,gdft_us=1330/1429,smooth_us=272/430,pri_render_us=605/859,sec_render_us=786/1611,pri_prep_us=295/390,sec_prep_us=211/296,quant_pri_us=115/164,quant_sec_us=100/137,pack_us=0/0,show_us=1115/2394,interval_us=4894/5534,frame_us=3811/4877,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   10.086	VPF,ver=1,seq=7,mode=3,smode=18,sec=1,acq_us=4769/5692,vu_us=23/100,gdft_us=1329/1429,smooth_us=276/460,pri_render_us=606/859,sec_render_us=820/1611,pri_prep_us=296/398,sec_prep_us=213/296,quant_pri_us=114/164,quant_sec_us=100/137,pack_us=0/0,show_us=1061/2394,interval_us=4904/6475,frame_us=3800/4885,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   10.201	BOOT_LOOP_GUARD: stable_clear=1
+   11.058	VPF,ver=1,seq=8,mode=3,smode=18,sec=1,acq_us=4752/5692,vu_us=23/100,gdft_us=1330/1429,smooth_us=279/489,pri_render_us=607/859,sec_render_us=844/1611,pri_prep_us=296/402,sec_prep_us=213/299,quant_pri_us=114/164,quant_sec_us=100/137,pack_us=0/0,show_us=1028/2394,interval_us=4912/6475,frame_us=3798/4885,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   12.074	VPF,ver=1,seq=9,mode=3,smode=18,sec=1,acq_us=4743/5692,vu_us=23/100,gdft_us=1329/1429,smooth_us=280/489,pri_render_us=607/859,sec_render_us=862/1611,pri_prep_us=297/402,sec_prep_us=214/299,quant_pri_us=113/164,quant_sec_us=100/137,pack_us=0/0,show_us=998/2394,interval_us=4919/6475,frame_us=3791/4885,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   13.109	VPF,ver=1,seq=10,mode=3,smode=18,sec=1,acq_us=4735/5692,vu_us=23/100,gdft_us=1329/1429,smooth_us=282/506,pri_render_us=607/859,sec_render_us=877/1611,pri_prep_us=297/403,sec_prep_us=215/300,quant_pri_us=113/164,quant_sec_us=100/142,pack_us=0/0,show_us=981/2394,interval_us=4922/6475,frame_us=3791/4885,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   14.083	VPF,ver=1,seq=11,mode=3,smode=18,sec=1,acq_us=4726/5692,vu_us=23/102,gdft_us=1329/1429,smooth_us=283/506,pri_render_us=608/859,sec_render_us=888/1611,pri_prep_us=297/408,sec_prep_us=215/300,quant_pri_us=113/164,quant_sec_us=100/142,pack_us=0/0,show_us=967/2394,interval_us=4926/6475,frame_us=3794/4885,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   15.112	VPF,ver=1,seq=12,mode=3,smode=18,sec=1,acq_us=4723/5692,vu_us=23/102,gdft_us=1329/1429,smooth_us=284/506,pri_render_us=608/859,sec_render_us=898/1611,pri_prep_us=297/408,sec_prep_us=216/300,quant_pri_us=113/164,quant_sec_us=100/143,pack_us=0/0,show_us=956/2394,interval_us=4928/6475,frame_us=3795/4885,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   16.129	VPF,ver=1,seq=13,mode=3,smode=18,sec=1,acq_us=4717/5692,vu_us=24/102,gdft_us=1329/1429,smooth_us=285/506,pri_render_us=608/859,sec_render_us=906/1611,pri_prep_us=297/408,sec_prep_us=216/300,quant_pri_us=113/164,quant_sec_us=100/143,pack_us=0/0,show_us=946/2394,interval_us=4930/6475,frame_us=3794/4885,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   17.119	VPF,ver=1,seq=14,mode=3,smode=18,sec=1,acq_us=4714/5692,vu_us=24/102,gdft_us=1329/1429,smooth_us=284/506,pri_render_us=608/859,sec_render_us=900/1611,pri_prep_us=297/408,sec_prep_us=216/300,quant_pri_us=113/164,quant_sec_us=100/143,pack_us=0/0,show_us=957/2394,interval_us=4928/6475,frame_us=3798/4885,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   18.006	#PLAY tone1k_4s.wav
+   18.136	VPF,ver=1,seq=15,mode=3,smode=18,sec=1,acq_us=4710/5692,vu_us=24/102,gdft_us=1329/1429,smooth_us=283/506,pri_render_us=608/859,sec_render_us=892/1611,pri_prep_us=297/408,sec_prep_us=216/300,quant_pri_us=113/164,quant_sec_us=100/143,pack_us=0/0,show_us=968/2394,interval_us=4926/6499,frame_us=3801/4921,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   19.111	VPF,ver=1,seq=16,mode=3,smode=18,sec=1,acq_us=4705/5692,vu_us=24/102,gdft_us=1330/1429,smooth_us=284/506,pri_render_us=608/859,sec_render_us=897/1611,pri_prep_us=297/408,sec_prep_us=216/300,quant_pri_us=113/164,quant_sec_us=101/143,pack_us=0/0,show_us=956/2394,interval_us=4929/6499,frame_us=3797/4921,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   20.138	VPF,ver=1,seq=17,mode=3,smode=18,sec=1,acq_us=4703/5692,vu_us=24/102,gdft_us=1330/1429,smooth_us=286/506,pri_render_us=610/859,sec_render_us=906/1611,pri_prep_us=296/408,sec_prep_us=217/300,quant_pri_us=113/164,quant_sec_us=101/143,pack_us=0/0,show_us=937/2394,interval_us=4934/6499,frame_us=3793/4921,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   21.151	VPF,ver=1,seq=18,mode=3,smode=18,sec=1,acq_us=4703/5692,vu_us=24/102,gdft_us=1331/1429,smooth_us=289/506,pri_render_us=613/859,sec_render_us=912/1611,pri_prep_us=296/408,sec_prep_us=217/300,quant_pri_us=113/164,quant_sec_us=101/143,pack_us=0/0,show_us=922/2394,interval_us=4937/6499,frame_us=3791/4921,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   22.107	VPF,ver=1,seq=19,mode=3,smode=18,sec=1,acq_us=4701/5692,vu_us=24/102,gdft_us=1331/1429,smooth_us=291/506,pri_render_us=615/859,sec_render_us=916/1611,pri_prep_us=296/408,sec_prep_us=218/300,quant_pri_us=113/164,quant_sec_us=101/143,pack_us=0/0,show_us=911/2394,interval_us=4941/6499,frame_us=3790/4921,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   23.139	VPF,ver=1,seq=20,mode=3,smode=18,sec=1,acq_us=4700/5692,vu_us=24/102,gdft_us=1331/1429,smooth_us=291/506,pri_render_us=614/859,sec_render_us=912/1611,pri_prep_us=295/408,sec_prep_us=217/300,quant_pri_us=113/164,quant_sec_us=101/143,pack_us=0/0,show_us=919/2533,interval_us=4942/6509,frame_us=3792/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   24.007	#PLAY noise_2s.wav
+   24.156	VPF,ver=1,seq=21,mode=3,smode=18,sec=1,acq_us=4699/5692,vu_us=24/102,gdft_us=1331/1429,smooth_us=290/506,pri_render_us=614/859,sec_render_us=904/1611,pri_prep_us=295/408,sec_prep_us=217/300,quant_pri_us=113/164,quant_sec_us=101/143,pack_us=0/0,show_us=933/2533,interval_us=4940/6509,frame_us=3795/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   25.124	VPF,ver=1,seq=22,mode=3,smode=18,sec=1,acq_us=4697/5692,vu_us=24/102,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=614/859,sec_render_us=907/1611,pri_prep_us=295/408,sec_prep_us=218/300,quant_pri_us=113/164,quant_sec_us=101/143,pack_us=0/0,show_us=926/2533,interval_us=4941/6509,frame_us=3793/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   26.131	VPF,ver=1,seq=23,mode=3,smode=18,sec=1,acq_us=4693/5692,vu_us=24/102,gdft_us=1332/1451,smooth_us=292/506,pri_render_us=616/862,sec_render_us=914/1611,pri_prep_us=294/408,sec_prep_us=218/300,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=914/2533,interval_us=4944/6509,frame_us=3792/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   27.163	VPF,ver=1,seq=24,mode=3,smode=18,sec=1,acq_us=4692/5692,vu_us=24/102,gdft_us=1332/1451,smooth_us=292/506,pri_render_us=614/862,sec_render_us=912/1611,pri_prep_us=294/408,sec_prep_us=218/300,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=917/2533,interval_us=4943/6509,frame_us=3790/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   28.004	#PLAY clicks120_8s.wav
+   28.183	VPF,ver=1,seq=25,mode=3,smode=18,sec=1,acq_us=4690/5692,vu_us=24/122,gdft_us=1333/1451,smooth_us=291/506,pri_render_us=614/862,sec_render_us=905/1611,pri_prep_us=294/408,sec_prep_us=218/300,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=927/2533,interval_us=4943/6509,frame_us=3791/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   29.141	VPF,ver=1,seq=26,mode=3,smode=18,sec=1,acq_us=4690/5692,vu_us=24/122,gdft_us=1333/1451,smooth_us=291/506,pri_render_us=614/862,sec_render_us=907/1611,pri_prep_us=294/408,sec_prep_us=217/300,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=922/2533,interval_us=4943/6509,frame_us=3787/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   30.152	VPF,ver=1,seq=27,mode=3,smode=18,sec=1,acq_us=4690/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=613/862,sec_render_us=910/1611,pri_prep_us=294/408,sec_prep_us=217/300,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=918/2533,interval_us=4943/6509,frame_us=3787/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   31.185	VPF,ver=1,seq=28,mode=3,smode=18,sec=1,acq_us=4689/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=613/862,sec_render_us=914/1611,pri_prep_us=294/408,sec_prep_us=217/300,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=915/2533,interval_us=4944/6509,frame_us=3787/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   32.161	VPF,ver=1,seq=29,mode=3,smode=18,sec=1,acq_us=4687/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=613/862,sec_render_us=917/1611,pri_prep_us=294/408,sec_prep_us=218/300,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=911/2533,interval_us=4944/6509,frame_us=3787/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   33.165	VPF,ver=1,seq=30,mode=3,smode=18,sec=1,acq_us=4688/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=613/862,sec_render_us=920/1611,pri_prep_us=294/412,sec_prep_us=218/300,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=907/2533,interval_us=4944/6509,frame_us=3786/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   34.166	VPF,ver=1,seq=31,mode=3,smode=18,sec=1,acq_us=4688/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=613/862,sec_render_us=922/1611,pri_prep_us=295/412,sec_prep_us=218/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=903/2533,interval_us=4945/6509,frame_us=3784/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   35.203	VPF,ver=1,seq=32,mode=3,smode=18,sec=1,acq_us=4688/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=613/862,sec_render_us=924/1611,pri_prep_us=294/412,sec_prep_us=218/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=902/2533,interval_us=4945/6509,frame_us=3786/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   36.218	VPF,ver=1,seq=33,mode=3,smode=18,sec=1,acq_us=4687/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=614/867,sec_render_us=927/1611,pri_prep_us=294/412,sec_prep_us=218/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=898/2533,interval_us=4946/6509,frame_us=3785/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   37.222	VPF,ver=1,seq=34,mode=3,smode=18,sec=1,acq_us=4687/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=291/506,pri_render_us=613/867,sec_render_us=923/1611,pri_prep_us=294/412,sec_prep_us=218/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=905/2533,interval_us=4944/6509,frame_us=3786/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   38.242	VPF,ver=1,seq=35,mode=3,smode=18,sec=1,acq_us=4687/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=290/506,pri_render_us=613/867,sec_render_us=920/1611,pri_prep_us=294/412,sec_prep_us=217/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=911/2533,interval_us=4942/6509,frame_us=3788/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   39.243	VPF,ver=1,seq=36,mode=3,smode=18,sec=1,acq_us=4686/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=290/506,pri_render_us=613/867,sec_render_us=916/1611,pri_prep_us=294/413,sec_prep_us=217/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=917/2533,interval_us=4941/6509,frame_us=3789/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   40.002	#CMD :vp_perf=status
+   40.034	sbr{{
+   40.034	VP_PERF: running
+   40.034	VP_PERF_SEQ: 36
+   40.034	VP_PERF_FRAME: avg=3790 max=4970 over=0 dropped=0
+   40.034	VP_PERF_INTERVAL: avg=4940 max=6509
+   40.034	VP_PERF_PACK: avg=0 max=0
+   40.034	VP_PERF_SHOW: avg=921 max=2533
+   40.034	VP_PERF_STACK_HWM_WORDS: ap=4328 vp=4508
+   40.034	VP_PERF_HEAP: 172016
+   40.034	}}
+   40.204	VPF,ver=1,seq=37,mode=3,smode=18,sec=1,acq_us=4685/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=289/506,pri_render_us=613/867,sec_render_us=913/1611,pri_prep_us=295/413,sec_prep_us=217/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=922/2533,interval_us=4940/6509,frame_us=3790/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   41.226	VPF,ver=1,seq=38,mode=3,smode=18,sec=1,acq_us=4685/5692,vu_us=24/122,gdft_us=1332/1451,smooth_us=289/506,pri_render_us=613/867,sec_render_us=911/1611,pri_prep_us=295/413,sec_prep_us=217/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=927/2533,interval_us=4939/6509,frame_us=3792/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   42.009	#CMD :fps
+   42.018	sbr{{
+   42.018	SYSTEM_FPS: 132.18
+   42.018	}}
+   42.242	VPF,ver=1,seq=39,mode=3,smode=18,sec=1,acq_us=4686/5694,vu_us=24/122,gdft_us=1332/1451,smooth_us=288/506,pri_render_us=613/867,sec_render_us=908/1611,pri_prep_us=295/413,sec_prep_us=217/302,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=931/2533,interval_us=4937/6509,frame_us=3791/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   43.002	#CMD :led_fps
+   43.013	sbr{{
+   43.013	LED_FPS: 206.08
+   43.013	}}
+   43.239	VPF,ver=1,seq=40,mode=3,smode=18,sec=1,acq_us=4695/5702,vu_us=24/122,gdft_us=1332/1451,smooth_us=288/506,pri_render_us=612/867,sec_render_us=905/1611,pri_prep_us=295/413,sec_prep_us=217/305,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=937/2533,interval_us=4935/6509,frame_us=3793/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   44.009	#CMD :vp_status
+   44.017	sbr{{
+   44.017	VP_PROFILE: candidate
+   44.017	VP_FIXES: agc_soft=on chroma_gate=on prism_off=on bloom_decay=off hsv_source_sat=on secondary_clean=on
+   44.017	VP_STREAM: off
+   44.017	AP_STREAM: off
+   44.017	VP_BLOOM: alpha=0.9900 shift=1.0000 force_sat=on
+   44.017	VP_WAVEFORM: idle_fade=0.9850 raw_margin=1.1000 peak_floor=0.0800 active_fade=0.0400 blend_gain=2.0000 fallback=1.0000 vu_floor=0.0200 shift_rate=120.0000
+   44.017	VP_CHROMA: seq=8639 range=60 profile=0 gate_gain=0.1741 pre_max=0.2166 pre_mean=0.1809 norm_max=0.6968 norm_mean=0.5820 flatness=0.1148 final_max=0.1039 final_mean=0.0839
+   44.017	VP_AGC: gain=3.2578 envelope=0.0000 floor=0.0010 gated=true
+   44.017	VP_RENDER_US: last=1831 avg=1868 max=3074
+   44.017	}}
+   44.241	VPF,ver=1,seq=41,mode=3,smode=18,sec=1,acq_us=4703/5702,vu_us=24/122,gdft_us=1331/1451,smooth_us=287/506,pri_render_us=612/867,sec_render_us=902/1611,pri_prep_us=295/413,sec_prep_us=217/305,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=942/2533,interval_us=4934/6509,frame_us=3793/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   45.222	VPF,ver=1,seq=42,mode=3,smode=18,sec=1,acq_us=4709/5702,vu_us=24/122,gdft_us=1331/1451,smooth_us=287/506,pri_render_us=611/867,sec_render_us=899/1611,pri_prep_us=295/413,sec_prep_us=217/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=946/2533,interval_us=4933/6509,frame_us=3793/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   46.237	VPF,ver=1,seq=43,mode=3,smode=18,sec=1,acq_us=4718/5705,vu_us=24/122,gdft_us=1331/1451,smooth_us=286/506,pri_render_us=611/867,sec_render_us=896/1611,pri_prep_us=295/413,sec_prep_us=217/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=951/2533,interval_us=4931/6509,frame_us=3794/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   47.252	VPF,ver=1,seq=44,mode=3,smode=18,sec=1,acq_us=4724/5705,vu_us=24/122,gdft_us=1331/1451,smooth_us=286/506,pri_render_us=610/867,sec_render_us=894/1611,pri_prep_us=295/413,sec_prep_us=217/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=956/2533,interval_us=4930/6509,frame_us=3795/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   48.261	VPF,ver=1,seq=45,mode=3,smode=18,sec=1,acq_us=4731/5715,vu_us=24/122,gdft_us=1331/1451,smooth_us=286/506,pri_render_us=610/867,sec_render_us=891/1611,pri_prep_us=295/413,sec_prep_us=217/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=960/2533,interval_us=4929/6509,frame_us=3796/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   49.291	VPF,ver=1,seq=46,mode=3,smode=18,sec=1,acq_us=4738/5715,vu_us=24/122,gdft_us=1331/1451,smooth_us=285/506,pri_render_us=610/867,sec_render_us=889/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=964/2533,interval_us=4928/6509,frame_us=3797/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   50.261	VPF,ver=1,seq=47,mode=3,smode=18,sec=1,acq_us=4743/5715,vu_us=24/122,gdft_us=1331/1451,smooth_us=285/506,pri_render_us=610/867,sec_render_us=887/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=968/2533,interval_us=4927/6509,frame_us=3798/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   51.262	VPF,ver=1,seq=48,mode=3,smode=18,sec=1,acq_us=4749/5715,vu_us=23/122,gdft_us=1331/1451,smooth_us=285/506,pri_render_us=610/867,sec_render_us=885/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=971/2533,interval_us=4926/6509,frame_us=3797/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   52.298	VPF,ver=1,seq=49,mode=3,smode=18,sec=1,acq_us=4754/5715,vu_us=23/122,gdft_us=1331/1451,smooth_us=284/506,pri_render_us=609/867,sec_render_us=883/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=973/2533,interval_us=4925/6509,frame_us=3797/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   53.311	VPF,ver=1,seq=50,mode=3,smode=18,sec=1,acq_us=4760/5715,vu_us=23/122,gdft_us=1331/1451,smooth_us=284/506,pri_render_us=609/867,sec_render_us=881/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=977/2533,interval_us=4924/6509,frame_us=3797/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   54.270	VPF,ver=1,seq=51,mode=3,smode=18,sec=1,acq_us=4766/5715,vu_us=23/122,gdft_us=1331/1451,smooth_us=284/506,pri_render_us=609/867,sec_render_us=879/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=980/2533,interval_us=4923/6509,frame_us=3797/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   55.280	VPF,ver=1,seq=52,mode=3,smode=18,sec=1,acq_us=4772/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=283/506,pri_render_us=608/867,sec_render_us=877/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=983/2533,interval_us=4921/6509,frame_us=3797/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   56.306	VPF,ver=1,seq=53,mode=3,smode=18,sec=1,acq_us=4777/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=283/506,pri_render_us=608/867,sec_render_us=875/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=986/2533,interval_us=4921/6509,frame_us=3798/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   57.293	VPF,ver=1,seq=54,mode=3,smode=18,sec=1,acq_us=4781/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=283/506,pri_render_us=608/867,sec_render_us=874/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=988/2533,interval_us=4920/6509,frame_us=3798/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   58.295	VPF,ver=1,seq=55,mode=3,smode=18,sec=1,acq_us=4785/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=282/506,pri_render_us=608/867,sec_render_us=872/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=990/2533,interval_us=4919/6509,frame_us=3798/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   59.298	VPF,ver=1,seq=56,mode=3,smode=18,sec=1,acq_us=4790/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=282/506,pri_render_us=608/867,sec_render_us=871/1611,pri_prep_us=295/413,sec_prep_us=216/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=993/2533,interval_us=4918/6509,frame_us=3798/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   60.001	#CMD :vp_perf=status
+   60.044	sbr{{
+   60.044	VP_PERF: running
+   60.044	VP_PERF_SEQ: 56
+   60.044	VP_PERF_FRAME: avg=3798 max=4970 over=0 dropped=0
+   60.044	VP_PERF_INTERVAL: avg=4918 max=6509
+   60.044	VP_PERF_PACK: avg=0 max=0
+   60.044	VP_PERF_SHOW: avg=995 max=2533
+   60.044	VP_PERF_STACK_HWM_WORDS: ap=4328 vp=4508
+   60.044	VP_PERF_HEAP: 172016
+   60.044	}}
+   60.322	VPF,ver=1,seq=57,mode=3,smode=18,sec=1,acq_us=4793/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=282/506,pri_render_us=607/867,sec_render_us=869/1611,pri_prep_us=295/413,sec_prep_us=215/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=996/2533,interval_us=4918/6509,frame_us=3799/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   61.348	VPF,ver=1,seq=58,mode=3,smode=18,sec=1,acq_us=4797/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=282/506,pri_render_us=607/867,sec_render_us=868/1611,pri_prep_us=295/413,sec_prep_us=215/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=998/2533,interval_us=4917/6509,frame_us=3799/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   62.003	#CMD :fps
+   62.028	sbr{{
+   62.028	SYSTEM_FPS: 132.19
+   62.028	}}
+   62.309	VPF,ver=1,seq=59,mode=3,smode=18,sec=1,acq_us=4801/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=281/506,pri_render_us=607/867,sec_render_us=866/1611,pri_prep_us=295/413,sec_prep_us=215/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=1000/2533,interval_us=4916/6509,frame_us=3799/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   63.007	#CMD :led_fps
+   63.050	sbr{{
+   63.050	LED_FPS: 206.64
+   63.050	}}
+   63.340	VPF,ver=1,seq=60,mode=3,smode=18,sec=1,acq_us=4804/5715,vu_us=23/122,gdft_us=1330/1451,smooth_us=281/506,pri_render_us=607/867,sec_render_us=865/1611,pri_prep_us=295/413,sec_prep_us=215/309,quant_pri_us=113/164,quant_sec_us=101/144,pack_us=0/0,show_us=1003/2533,interval_us=4915/6509,frame_us=3799/4970,over=0,dropped=0,heap=172016,ap_stack_hwm_words=4328,vp_stack_hwm_words=4508
+   64.007	#CMD :vp_perf=stop
+   64.043	sbr{{
+   64.043	VP_PERF: stopped
+   64.043	VP_PERF_SEQ: 60
+   64.043	VP_PERF_FRAME: avg=3800 max=4970 over=0 dropped=0
+   64.043	VP_PERF_INTERVAL: avg=4915 max=6509
+   64.043	VP_PERF_PACK: avg=0 max=0
+   64.043	VP_PERF_SHOW: avg=1005 max=2533
+   64.043	VP_PERF_STACK_HWM_WORDS: ap=4328 vp=4508
+   64.043	VP_PERF_HEAP: 172016
+   64.043	}}
+   66.007	#CMD :dump
+   66.009	sbr{{
+   66.067	FIRMWARE_VERSION: 40103
+   66.067	CHIP ID: D0FEFF00
+   66.067	LOOK: slot=0 type=IDENTITY sec=inherit
+   66.067	noise_button.pressed: 0
+   66.067	noise_button.last_down: 0
+   66.067	noise_button.last_up: 0
+   66.067	noise_button.pin: 255
+   66.067	mode_button.pressed: 0
+   66.067	mode_button.last_down: 0
+   66.067	mode_button.last_up: 0
+   66.067	mode_button.pin: 255
+   66.067	CONFIG.PHOTONS: 1.000000
+   66.067	CONFIG.CHROMA: 0.000000
+   66.067	CONFIG.MOOD: 0.050000
+   66.067	CONFIG.LIGHTSHOW_MODE: 3
+   66.067	CONFIG.MIRROR_ENABLED: 1
+   66.067	CONFIG.CHROMAGRAM_RANGE: 60
+   66.067	CONFIG.SAMPLE_RATE: 12800
+   66.067	CONFIG.NOTE_OFFSET: 12
+   66.067	CONFIG.SQUARE_ITER: 1.00
+   66.067	CONFIG.LED_TYPE: 0
+   66.067	CONFIG.LED_COUNT: 160
+   66.067	CONFIG.LED_COLOR_ORDER: 66
+   66.067	CONFIG.SAMPLES_PER_CHUNK: 96
+   66.067	CONFIG.SENSITIVITY: 2.400000
+   66.067	AUDIO_RESPONSE_GAIN: 1.000000
+   66.067	CONFIG.BOOT_ANIMATION: 1
+   66.067	CONFIG.SWEET_SPOT_MIN_LEVEL: 120
+   66.067	CONFIG.SWEET_SPOT_MAX_LEVEL: 30000
+   66.067	CONFIG.DC_OFFSET: 0
+   66.067	CAL_SOURCE: default_invalid
+   66.067	CAL_VALID: 0
+   66.067	CAL_PROFILE_LOADED: 0
+   66.067	NOISE_CAL_REASON: none
+   66.067	NOISE_CAL_DC_SAMPLES: 0
+   66.067	NOISE_CAL_SSL_P50: 0.0
+   66.067	NOISE_CAL_SSL_P90: 0.0
+   66.067	CONFIG.STANDBY_DIMMING: 0
+   66.067	CONFIG.REVERSE_ORDER: 0
+   66.067	CONFIG.MAX_CURRENT_MA: 2500
+   66.067	CONFIG.TEMPORAL_DITHERING: 1
+   66.067	CONFIG.AUTO_COLOR_SHIFT: 1
+   66.067	CONFIG.INCANDESCENT_FILTER: 0.00
+   66.067	CONFIG.INCANDESCENT_MODE: 0
+   66.067	CONFIG.BULB_OPACITY: 0.00
+   66.067	CONFIG.SATURATION: 1.00
+   66.067	CONFIG.PRISM_COUNT: 1.00
+   66.067	CONFIG.BASE_COAT: 0
+   66.067	CONFIG.BASE_COAT_INTENSITY: 0.000
+   66.067	MASTER_BRIGHTNESS: 1.00
+   66.067	stream_audio: 0
+   66.067	stream_fps: 0
+   66.067	stream_max_mags: 0
+   66.067	stream_max_mags_followers: 0
+   66.067	stream_magnitudes: 0
+   66.067	stream_spectrogram: 0
+   66.067	stream_chromagram: 0
+   66.067	debug_mode: 0
+   66.067	noise_complete: 1
+   66.067	noise_iterations: 0
+   66.067	next_save_time: 0
+   66.067	settings_updated: 0
+   66.067	I2S_PORT: 0
+   66.067	SAMPLE_HISTORY_LENGTH: 4096
+   66.067	silence: 1
+   66.067	mode_destination: -1
+   66.067	SYSTEM_FPS: 133.94
+   66.067	LED_FPS: 205.38
+   66.067	}}

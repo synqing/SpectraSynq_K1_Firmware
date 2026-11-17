@@ -55,12 +55,22 @@ ring is 4,096 bytes; the line is 524 bytes on the bench image). With nobody read
 is skipped and nothing waits; it resumes by itself when a program reads the port. For every other chip the file is
 unchanged: `unifdef -UK1_PLATFORM_S31` equals the previous commit byte for byte. `system/system.h` is not changed.
 
-## Tried and withdrawn the same evening (do not repeat)
+## Tried and withdrawn the same evening
 First version (commit `b4aa4ae1`): also set the S31's TX timeout to 1 ms, so that any single print could wait at most
-20 x 1 = 20 ms. It removed the stall, but a large download then lost data whenever the host paused for more than
-20 ms: in capture b14, 30 of 1,982 render-trace lines arrived damaged (a 39 s download in b5 happened to arrive
-whole). The timeout is back at 20 ms. The lesson: on this core the timeout is also the download's tolerance for a
-slow reader, so it cannot be used as the stall bound.
+20 x 1 = 20 ms. It was withdrawn in `edfc026b` and the timeout is back at 20 ms for every chip. The room check alone
+removes the stall (captures b15 and b18 on the final commit: 0 % still on both edges).
+
+Reason that stands (INFERENCE from the vendor code): on this core the timeout is also how long a download tolerates a
+host that pauses reading. `HWCDC::write` gives up after 20 timeouts in a row, so 1 ms means data is dropped after a
+20 ms pause where 20 ms allows 400 ms.
+
+CORRECTION of what `edfc026b` and the first version of this section said. They stated as fact that the 1 ms timeout
+had damaged a render-trace download (capture b14, 30 of 1,982 lines). That is not established. Two later downloads on
+the image WITH the 20 ms timeout were damaged too (b16: 24 of 1,989 lines; b17: 1 of 1,977), and one download on the
+1 ms image arrived whole (b5). What the five downloads have in common is the Mac, not the timeout: the two that
+arrived whole (b3, b5) were taken with no build running on the Mac, the three damaged ones while a build was running.
+Cause of the damage: NOT ESTABLISHED. HYPOTHESIS: under load the reading program is starved and the Mac's serial
+input buffer overflows. Every dump carries a CRC, so a damaged download is detected, not silently used.
 
 ## Gates
 1. `tests/test_s31_serial_stall_static.py`:
@@ -91,4 +101,5 @@ slow reader, so it cannot be used as the stall bound.
 |---|---|---|
 | 2026-11-17 | OPEN, mechanism proven on silicon | `docs/forensics/runtime-evidence/20261117-s31-qualify/` b8, b9, b10, b11 |
 | 2026-11-17 | FIX-IN-LANE (first version, `b4aa4ae1`) | port-closed capture b12: lower edge still 0 % (was 59.6 %) |
-| 2026-11-17 | first version partly withdrawn | 1 ms timeout damaged a download (b14: 30 of 1,982 lines); guard kept, timeout restored |
+| 2026-11-17 | first version partly withdrawn (`edfc026b`) | room check kept, 1 ms timeout removed; the stated reason was later corrected (see above) |
+| 2026-11-17 | FIX VERIFIED ON THE BOARD at `9eb0f3aa` | port closed after an open, `[AP]` on: lower edge still 0 % (b15 trace image, b18 bench image); was 59.6 % |

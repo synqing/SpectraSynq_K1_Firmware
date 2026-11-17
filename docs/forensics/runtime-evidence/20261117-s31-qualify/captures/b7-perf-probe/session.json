@@ -1,0 +1,69 @@
+{
+ "port": "/dev/cu.usbmodem112401",
+ "mac": "1C:29:04:D0:AF:FA",
+ "start_epoch": 1794925070.04959,
+ "start_local": "2026-11-17 22:17:50",
+ "events": [
+  {
+   "t": 2.003,
+   "cmd": ":build"
+  },
+  {
+   "t": 4.003,
+   "cmd": ":vp_perf=start"
+  },
+  {
+   "t": 8.01,
+   "play": "clicks120_8s.wav"
+  },
+  {
+   "t": 18.006,
+   "play": "tone1k_4s.wav"
+  },
+  {
+   "t": 24.007,
+   "play": "noise_2s.wav"
+  },
+  {
+   "t": 28.004,
+   "play": "clicks120_8s.wav"
+  },
+  {
+   "t": 40.002,
+   "cmd": ":vp_perf=status"
+  },
+  {
+   "t": 42.009,
+   "cmd": ":fps"
+  },
+  {
+   "t": 43.002,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 44.009,
+   "cmd": ":vp_status"
+  },
+  {
+   "t": 60.001,
+   "cmd": ":vp_perf=status"
+  },
+  {
+   "t": 62.003,
+   "cmd": ":fps"
+  },
+  {
+   "t": 63.007,
+   "cmd": ":led_fps"
+  },
+  {
+   "t": 64.007,
+   "cmd": ":vp_perf=stop"
+  },
+  {
+   "t": 66.007,
+   "cmd": ":dump"
+  }
+ ],
+ "camera_frames": 0
+}

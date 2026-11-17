@@ -30,6 +30,7 @@ PX = 160
 
 def load(session, edge):
     frames, ms, mode = [], [], []
+    damaged = 0
     begin = None
     arm_host = None
     ap, events = [], []
@@ -41,6 +42,10 @@ def load(session, edge):
             begin = dict(re.findall(r"(\w+)=(\w+)", txt))
         elif txt.startswith("F,") and begin is not None:
             parts = txt.split(",")
+            want = int(begin.get("edges", "1")) * [PX * (12 if begin.get("bpp") == "16" else 6)]
+            if [len(h) for h in parts[4:]] != want or not all(x.isdigit() for x in parts[1:4]):
+                damaged += 1          # a line that lost bytes on the way to the host: left out
+                continue
             frames.append([bytes.fromhex(h) for h in parts[4:]])
             ms.append(int(parts[2]))
             mode.append(int(parts[3]))
@@ -58,6 +63,7 @@ def load(session, edge):
         for e in f:
             crc = zlib.crc32(dump_to_stored(e, bpp), crc)
     ok = (crc & 0xFFFFFFFF) == int(begin["crc32"], 16) and len(frames) == int(begin["frames"])
+    lost = int(begin["frames"]) - len(frames)
     if bpp == 16:
         arr = np.array([np.frombuffer(f[edge], dtype=">u2").reshape(PX, 3) for f in frames], dtype=np.float32) / 257.0
     else:
@@ -65,7 +71,8 @@ def load(session, edge):
     ms = np.array(ms, dtype=np.float64)
     host = arm_host + (ms - ms[0]) / 1000.0
     return {"frames": arr, "host": host, "ms": ms, "mode": mode, "begin": begin, "edges": edges, "bpp": bpp,
-            "crc_ok": bool(ok), "ap": np.array(ap), "events": events}
+            "crc_ok": bool(ok), "frames_announced": int(begin["frames"]), "frames_damaged_or_lost": lost,
+            "ap": np.array(ap), "events": events}
 
 
 def dump_to_stored(edge_bytes, bpp):
@@ -169,7 +176,8 @@ def main():
                                         "share_zero": round(float((v == 0).mean()), 3),
                                         "px_per_s_mean": round(float(v.mean() / a.lag), 1)}
 
-    res = {"crc_ok": d["crc_ok"], "frames": n, "fps_captured": round(float(fps), 2), "bpp": d["bpp"], "edges": d["edges"],
+    res = {"crc_ok": d["crc_ok"], "frames_announced": d["frames_announced"],
+           "frames_damaged_or_lost_in_transit": d["frames_damaged_or_lost"], "frames": n, "fps_captured": round(float(fps), 2), "bpp": d["bpp"], "edges": d["edges"],
            "edge_analysed": a.edge, "modes_seen": sorted(set(d["mode"])), "lag_s": a.lag, "lit_level": a.lit,
            "host_span": [round(float(host[0]), 2), round(float(host[-1]), 2)],
            "lit_frames": int(lit.sum()),
@@ -183,7 +191,8 @@ def main():
     fig, ax = plt.subplots(1, 4, figsize=(15, 11), gridspec_kw={"width_ratios": [4, 1.1, 1.1, 1.1]}, sharey=True)
     img = np.clip(fr / max(1.0, float(np.percentile(fr, 99.9))) * 255, 0, 255).astype(np.uint8)
     ax[0].imshow(img, aspect="auto", extent=[0, PX, host[-1], host[0]], interpolation="nearest")
-    ax[0].set_title(f"Frames the unit sent to the strip (edge {a.edge}, mode {res['modes_seen']})")
+    which = "primary edge, mode %s" % res["modes_seen"] if a.edge == 0 else "secondary edge"
+    ax[0].set_title(f"Frames the unit sent to the strip ({which})")
     ax[0].set_xlabel("LED number (80 = centre)")
     ax[0].set_ylabel("seconds since the port was opened")
     ax[1].plot(tr / a.lag, host, ".", ms=2, color="tab:green")
@@ -202,7 +211,8 @@ def main():
                 x.axhline(t, color="white" if x is ax[0] else "red", lw=0.6, ls="--")
             ax[0].text(PX - 1, t, txt[:40], color="white", fontsize=7, ha="right", va="bottom")
     ax[0].set_ylim(host[-1], host[0])
-    fig.suptitle(f"{os.path.basename(os.path.abspath(a.session))}: render trace (CRC {'verified' if d['crc_ok'] else 'FAILED'})")
+    state = "CRC verified" if d["crc_ok"] else f"{d['frames_damaged_or_lost']} of {d['frames_announced']} frames damaged in transit and left out; CRC not checkable"
+    fig.suptitle(f"{os.path.basename(os.path.abspath(a.session))}: render trace ({state})")
     fig.tight_layout()
     fig.savefig(os.path.join(out, f"rtrace-edge{a.edge}.png"), dpi=105)
     brief = {k: v for k, v in res.items() if k != "per_second"}

@@ -1,0 +1,39 @@
+{
+ "note": "30 of 1,982 dump lines were damaged in transit (the withdrawn 1 ms timeout); gaps use only pairs of consecutive frame numbers whose index and time fields arrived intact",
+ "frames_with_time": 1982,
+ "consecutive_pairs": 1970,
+ "span_s": 9.865,
+ "gap_ms_histogram": {
+  "4": 142,
+  "5": 1818,
+  "6": 9,
+  "9": 1
+ },
+ "five_longest_gaps (frame, ms after first frame, gap ms)": [
+  [
+   1135,
+   5606,
+   9
+  ],
+  [
+   598,
+   2956,
+   6
+  ],
+  [
+   1423,
+   7031,
+   6
+  ],
+  [
+   120,
+   598,
+   6
+  ],
+  [
+   813,
+   4016,
+   6
+  ]
+ ]
+}

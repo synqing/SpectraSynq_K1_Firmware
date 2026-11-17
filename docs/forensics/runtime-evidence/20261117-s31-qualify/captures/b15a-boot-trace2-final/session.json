@@ -1,0 +1,25 @@
+{
+ "port": "/dev/cu.usbmodem112401",
+ "mac": "1C:29:04:D0:AF:FA",
+ "start_epoch": 1794924759.605313,
+ "start_local": "2026-11-17 22:12:39",
+ "events": [
+  {
+   "t": 9.01,
+   "cmd": ":build"
+  },
+  {
+   "t": 10.01,
+   "cmd": ":image_id"
+  },
+  {
+   "t": 11.01,
+   "cmd": ":get_mode"
+  },
+  {
+   "t": 12.01,
+   "cmd": ":secondary_status"
+  }
+ ],
+ "camera_frames": 0
+}

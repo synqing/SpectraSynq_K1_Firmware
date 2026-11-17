@@ -20,8 +20,10 @@ What is pinned here, each read from the code:
   4. the status-line condition for every other chip is exactly as before.
 
 Not done, on purpose: shortening the TX timeout. A 1 ms timeout was tried on 17 Nov 2026 and
-withdrawn the same evening: it bounded every print to 20 ms but large downloads then lost data
-whenever the host paused for 20 ms (30 of 1,982 render-trace lines arrived damaged).
+withdrawn the same evening. The room check alone removes the stall, and on this core the timeout
+is also how long a download tolerates a host that pauses reading (the write gives up after 20
+timeouts in a row), so it is left at the K1's 20 ms for every chip. See DEF-004 for the record,
+including a correction: a damaged download first blamed on the 1 ms timeout was not caused by it.
 """
 from __future__ import annotations
 
@@ -100,5 +102,5 @@ def test_the_pinned_arduino_core_is_the_one_whose_write_path_was_read():
 def test_the_serial_set_up_is_the_same_for_every_chip():
     text = SYSTEM_H.read_text()
     assert "K1_PLATFORM_S31" not in text[text.index("USBSerial.setTxBufferSize"):text.index("USBSerial.begin(SERIAL_BAUD)")], (
-        "the S31 has its own serial TX timeout again; a 1 ms timeout damaged large downloads (DEF-004)")
+        "the S31 has its own serial TX timeout again; read DEF-004 before changing it")
     assert re.search(r"#ifndef K1_PLATFORM_P4\n\s*USBSerial\.setTxTimeoutMs\(20\);\n#endif", text)

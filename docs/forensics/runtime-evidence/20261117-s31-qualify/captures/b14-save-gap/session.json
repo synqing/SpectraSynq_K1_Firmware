@@ -1,0 +1,46 @@
+{
+ "port": "/dev/cu.usbmodem112401",
+ "mac": "1C:29:04:D0:AF:FA",
+ "start_epoch": 1794924150.562996,
+ "start_local": "2026-11-17 22:02:30",
+ "events": [
+  {
+   "t": 1.01,
+   "cmd": ":build"
+  },
+  {
+   "t": 2.01,
+   "cmd": ":rtrace_arm=10,1"
+  },
+  {
+   "t": 2.608,
+   "cmd": ":photons=1.0"
+  },
+  {
+   "t": 13.005,
+   "cmd": ":rtrace_status=1"
+  },
+  {
+   "t": 14.01,
+   "cmd": ":ap_stream=off"
+  },
+  {
+   "t": 15.008,
+   "cmd": ":rtrace_dump=1"
+  },
+  {
+   "t": 25.267,
+   "wait_for": "[RTRACE-END]",
+   "seen": true
+  },
+  {
+   "t": 26.274,
+   "cmd": ":ap_stream=on"
+  },
+  {
+   "t": 27.272,
+   "cmd": ":dump"
+  }
+ ],
+ "camera_frames": 0
+}

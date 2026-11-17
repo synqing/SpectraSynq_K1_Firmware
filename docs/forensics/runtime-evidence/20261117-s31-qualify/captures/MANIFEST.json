@@ -146,6 +146,101 @@
   },
   "trace_frame_lines_removed": 0
  },
+ "b14-save-gap": {
+  "raw_not_kept": {
+   "serial.raw": {
+    "bytes": 7629367,
+    "sha256": "fa1d8ac57b830ab8a4f5e43a2bebbdd10568a15854fa477583beb24a8643822a"
+   },
+   "serial.log": {
+    "bytes": 7648385,
+    "sha256": "6ba95ed33e96d823c9c9e1cd6508fa6d1c865453e391cb70d90cb1a9c4e0342a"
+   }
+  },
+  "trace_frame_lines_removed": 1982
+ },
+ "b15-port-closed-FIXED-final": {
+  "raw_not_kept": {
+   "movie.mjpg": {
+    "bytes": 22075065,
+    "sha256": "c0aa66912243e7dac60e5d347d1aa5dc5e343ae22933a607a34decf306bfa1d5"
+   },
+   "serial.log": {
+    "bytes": 62,
+    "sha256": "1cc7a54c7f93e19362cf7803035ccf58bbe1445469f9ef6394095f50c70ac2e0"
+   }
+  },
+  "trace_frame_lines_removed": 0
+ },
+ "b15a-boot-trace2-final": {
+  "raw_not_kept": {
+   "serial.raw": {
+    "bytes": 9293,
+    "sha256": "a0efa96701da7d4d4e50948c6e3656e7d85476350333a85cecdce069f0d4296e"
+   },
+   "serial.log": {
+    "bytes": 10045,
+    "sha256": "bfd441c046cc8d7fd3b5f778932465e6ed1f7090eb214a01ed54a59abc3db81d"
+   }
+  },
+  "trace_frame_lines_removed": 0
+ },
+ "b16-save-gap-final": {
+  "raw_not_kept": {
+   "serial.raw": {
+    "bytes": 7661468,
+    "sha256": "1547a4b7edce1953fc7048148d1f51b3556cac275f2b06d921b48e4fb02f6c98"
+   },
+   "serial.log": {
+    "bytes": 7680632,
+    "sha256": "4f21860f29dd72638491a51afe67b0e6988188202877001f07a3db31102acbfe"
+   }
+  },
+  "trace_frame_lines_removed": 1989
+ },
+ "b17-two-edge-final": {
+  "raw_not_kept": {
+   "movie.mjpg": {
+    "bytes": 26660035,
+    "sha256": "feb7835044691cdb097f0ed09b24fb094f31be7c14a8451925ea3a000590de23"
+   },
+   "serial.raw": {
+    "bytes": 7657853,
+    "sha256": "94c6f8a8d77c7d8ecb0f2435ad3161ed1a942b4eb1c6976605e14de09858e914"
+   },
+   "serial.log": {
+    "bytes": 7676883,
+    "sha256": "086be61486f4bcaecfcb0ab5c89863ad1c386f99b3843d3acde0e9433593e9ff"
+   }
+  },
+  "trace_frame_lines_removed": 1977
+ },
+ "b18-port-closed-bench-final": {
+  "raw_not_kept": {
+   "movie.mjpg": {
+    "bytes": 21721499,
+    "sha256": "84bdf9f35424bddb1fd99065e3e4ae3bcf15c578e22bb47f2d274b666cb422dc"
+   },
+   "serial.log": {
+    "bytes": 62,
+    "sha256": "87147ddb56cecdb25d4d616ab896943b6260d5e02685186cb8d8334951bee44e"
+   }
+  },
+  "trace_frame_lines_removed": 0
+ },
+ "b18a-boot-bench-final": {
+  "raw_not_kept": {
+   "serial.raw": {
+    "bytes": 9302,
+    "sha256": "42221cd3124ba8c33ad556c9e265c854fd5b2e59c96088f8c089219b4bd7c7ed"
+   },
+   "serial.log": {
+    "bytes": 10054,
+    "sha256": "71456cf16f09789619a993d35f02dcd9b29321c81244240cc9a12f408d6ed35d"
+   }
+  },
+  "trace_frame_lines_removed": 0
+ },
  "b2-quiet-tone": {
   "raw_not_kept": {
    "movie.mjpg": {
@@ -222,6 +317,19 @@
    }
   },
   "trace_frame_lines_removed": 1981
+ },
+ "b7-perf-probe": {
+  "raw_not_kept": {
+   "serial.raw": {
+    "bytes": 27590,
+    "sha256": "6d8e5f8ca0285539f34bf9233b35fc68b9f73b23182436fccbe81cf1fb82489f"
+   },
+   "serial.log": {
+    "bytes": 30018,
+    "sha256": "c659e986a496b9ca959b9778d0edc0587d1395289840e868d41d306ab3d85234"
+   }
+  },
+  "trace_frame_lines_removed": 0
  },
  "b8-port-closed": {
   "raw_not_kept": {

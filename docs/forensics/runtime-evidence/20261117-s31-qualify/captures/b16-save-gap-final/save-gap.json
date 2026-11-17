@@ -1,0 +1,34 @@
+{
+ "note": "gaps between consecutive frame numbers whose index and time arrived intact (24 of 1,989 dump lines were damaged in transit)",
+ "pairs": 1982,
+ "span_s": 9.876,
+ "gap_ms_histogram": {
+  "3": 1,
+  "4": 147,
+  "5": 1807,
+  "6": 26,
+  "10": 1
+ },
+ "longest_gaps (frame, ms after first frame, gap ms)": [
+  [
+   1133,
+   5604,
+   10
+  ],
+  [
+   1749,
+   8647,
+   6
+  ],
+  [
+   1776,
+   8782,
+   6
+  ],
+  [
+   1605,
+   7934,
+   6
+  ]
+ ]
+}
