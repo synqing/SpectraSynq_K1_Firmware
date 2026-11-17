@@ -30,13 +30,19 @@
 #  if defined(ARDUINO) && !defined(CONFIG_IDF_TARGET_ESP32S31)
 #    error "K1_PLATFORM_S31 requires CONFIG_IDF_TARGET_ESP32S31 (targets/esp32s31)."
 #  endif
-#  if !defined(K1_FE_BOARD_GX)
+#  if !defined(K1_FE_BOARD_GX) && !defined(K1_S31_ZERO_BENCH_EDGE_V1)
 #    error "K1_PLATFORM_S31 is the K1-FE-S31-Gx2 carrier: build it from the k1_fe profile."
+#  endif
+#  if defined(K1_S31_ZERO_BENCH_EDGE_V1) && (defined(K1_FE_BOARD_GX) || !defined(K1_FE_BENCH_B489_V1))
+#    error "K1_S31_ZERO_BENCH_EDGE_V1 is the bare S31-Zero bench loom: build k1_s31_zero_bench_ws2812."
 #  endif
 #  if defined(K1_WIRELESS_ENABLED)
 #    error "No Wi-Fi control on K1 (Captain 2026-10-22); BLE-MIDI is not ported to the S31 yet."
 #  endif
 #else
+#  if defined(K1_S31_ZERO_BENCH_EDGE_V1)
+#    error "K1_S31_ZERO_BENCH_EDGE_V1 is ESP32-S31 only (targets/esp32s31)."
+#  endif
 #  if defined(CONFIG_IDF_TARGET_ESP32S31)
 #    error "ESP32-S31 must be built from targets/esp32s31 with K1_PLATFORM_S31."
 #  endif

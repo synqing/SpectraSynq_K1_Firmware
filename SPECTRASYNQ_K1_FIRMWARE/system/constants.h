@@ -555,8 +555,15 @@ static inline uint8_t k1_gdft_clamp_bin_hi_to_nyquist(uint8_t lo, uint8_t hi,
     #define LED_DATA_PIN 39
     #define LED_CLOCK_PIN 40
     #else
-    #define LED_DATA_PIN 4
-    #define LED_CLOCK_PIN 5
+      #if defined(K1_S31_ZERO_BENCH_EDGE_V1)
+      // Bare ESP32-S31-Zero, castellated edge pads only (Captain, 17 Nov 2026).
+      // Top/primary WS2812 DATA = GPIO46, bottom/secondary DATA = GPIO48.
+      #define LED_DATA_PIN 46
+      #define LED_CLOCK_PIN 48
+      #else
+      #define LED_DATA_PIN 4
+      #define LED_CLOCK_PIN 5
+      #endif
     #endif
 
     #ifdef K1_MIC_IM73D_PDM_V1
@@ -588,6 +595,12 @@ static inline uint8_t k1_gdft_clamp_bin_hi_to_nyquist(uint8_t lo, uint8_t hi,
       #define K1_PDM_CLK_PIN 13
       #define K1_PDM_DIN_PIN 14
       #define K1_IM69_PDM_SEL_PIN 12
+      #elif defined(K1_S31_ZERO_BENCH_EDGE_V1)
+      // Bare ESP32-S31-Zero edge pads: IM69D130 CLK = GPIO50, DATA = GPIO51.
+      // SELECT is strapped on the mic board; no S31 pin drives it.
+      #define K1_PDM_CLK_PIN 50
+      #define K1_PDM_DIN_PIN 51
+      #define K1_IM69_PDM_SEL_PIN (-1)
       #elif !defined(K1_UNIT2_IM69D_V1)
       // IM69D130 dual-mic PCB3 on SPH pads (bench eval, 2026-08-05).
       // CLK=GPIO14 / DATA=GPIO13. SELECT is hard-strapped on-board (IM1 HIGH /

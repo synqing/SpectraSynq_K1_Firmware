@@ -628,7 +628,13 @@ void k1_fe_board_begin() {
   k1_fe_source_poll(millis());
 #else
   s_board = false;
+#if defined(K1_S31_ZERO_BENCH_EDGE_V1)
+  // Bare S31-Zero: no STUSB4500, and the legacy PD pins (GPIO41/42) are not S31 edge
+  // pads (GPIO41 does not exist on the S31). Never start I2C; report the board absent.
+  if (false) {
+#else
   if (Wire.begin(K1_FE_PD_SDA_PIN, K1_FE_PD_SCL_PIN, 100000)) {
+#endif
     for (int attempt = 0; attempt < 3 && !s_board; attempt++) {
       Wire.beginTransmission((uint8_t)K1_FE_STUSB4500_ADDR);
       s_board = (Wire.endTransmission() == 0);

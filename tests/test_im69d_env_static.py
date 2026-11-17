@@ -429,4 +429,5 @@ def test_b489_bench_only_flags_stay_in_their_bench_envs():
         "k1_fe_bench_b489_perf_probe",
         "k1_fe_bench_b489_scalar_probe",
         "k1_fe_bench_b489_trace_dev",
+        "k1_s31_zero_bench_ws2812",  # bare S31-Zero bench loom (17 Nov 2026), ESP-IDF build only
     }

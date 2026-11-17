@@ -1,0 +1,74 @@
+16_rms=1.0 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.218 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=40 follower=120 peak_scaled=0.001 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=51 rms_raw=0.0007 pky=2.96 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=115.0 conf=0.18 lock=0 phase=0.61 beat=0 bstr=0.08 | onset=0 bass=1 ostr=0.12 | raw_i16_abs_peak=3 raw_i16_rms=2.0 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=1.634 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=38 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=50 rms_raw=0.0005 pky=2.05 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=115.0 conf=0.18 lock=0 phase=0.55 beat=0 bstr=0.07 | onset=0 bass=1 ostr=0.30 | raw_i16_abs_peak=8 raw_i16_rms=6.7 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=1.906 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+BOOT_LOOP_GUARD: stable_clear=1
+[AP] SSL=120 DC=0 max_raw=41 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=38 rms_raw=0.0005 pky=1.50 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=115.0 conf=0.17 lock=0 phase=0.45 beat=0 bstr=0.06 | onset=0 bass=1 ostr=0.07 | raw_i16_abs_peak=4 raw_i16_rms=2.3 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.287 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=52 follower=120 ESP-ROM:esp32s31-20251218
+Build:Dec 18 2025
+rst:0x17 (CHIP_USB_UART_RESET),boot:0x58 (SPI_FAST_FLASH_BOOT)
+Core0 Saved PC:0x40012c60
+Core1 Saved PC:0x2f00404e
+SPI mode:DIO, clock div:1
+load:0x2f0740c0,len:0x1530
+load:0x2f06a2b0,len:0xc4c
+load:0x2f06cfb0,len:0x2fe8
+entry 0x2f06a2ba
+I (205) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (206) boot: compile time Nov 17 2026 19:18:59
+I (208) boot: chip revision: v0.0
+I (208) boot.esp32s31: SPI Speed      : 80MHz
+I (210) boot.esp32s31: SPI Mode       : DIO
+I (214) boot.esp32s31: SPI Flash Size : 16MB
+I (218) boot: Partition Table:
+I (220) boot: ## Label            Usage          Type ST Offset   Length
+I (227) boot:  0 nvs              WiFi data        01 02 00009000 00005000
+I (233) boot:  1 otadata          OTA data         01 00 0000e000 00002000
+I (240) boot:  2 app0             OTA app          00 10 00010000 00640000
+I (247) boot:  3 app1             OTA app          00 11 00650000 00640000
+I (253) boot:  4 spiffs           Unknown data     01 82 00c90000 00360000
+I (260) boot:  5 coredump         Unknown data     01 03 00ff0000 00010000
+I (269) esp_image: segment 0: paddr=00010020 vaddr=400c0020 size=33334h (209716) map
+I (310) esp_image: segment 1: paddr=0004335c vaddr=2f000000 size=0ccbch ( 52412) load
+I (321) esp_image: segment 2: paddr=00050020 vaddr=40000020 size=b1ff8h (729080) map
+I (442) esp_image: segment 3: paddr=00102020 vaddr=2f00ccbc size=028ach ( 10412) load
+I (446) esp_image: segment 4: paddr=001048d4 vaddr=2f00f580 size=04234h ( 16948) load
+I (455) boot: Loaded app from partition at offset 0x10000
+---------------------------
+K1 | VER: 40103
+---------------------------
+
+INIT_SERIAL: PASS
+INIT FILESYSTEM: PASS
+INIT_LEDS: PASS
+INIT I2S (channel): PASS
+I2S PDM RX INIT: PASS slot=RIGHT
+I2S ENABLE: PASS
+[PCMCLK] lrck_hz=0.0
+[PCMCLK] bclk_hz=0.0
+[PCMCLK] ratio=0.000
+[PCMCLK] mode=UNKNOWN
+[PCMCLK] gate=FAIL
+[PCMCLK] reason=NO_CLOCK
+[PCMCLK] MCLK=UNMEASURED logic=UNMEASURED_EXTERNALLY jitter=UNMEASURED
+[PCM1808] canonical source NOT armed
+[FEBOARD] stusb4500=absent fe_board=0 outputs=passive (LED_ENABLE/POWER_PERMIT/heartbeat not driven) jack=ignored source=mic
+[FEAUD] source=mic reason=auto_no_fe_board jack=n/a
+GENERATING A-WEIGHTS: DONE IN 0.434 MS
+GENERATING HANN WINDOW LOOKUP TABLE: DONE IN 2.268 MS
+INITIALIZING COCHLEAR AGC: DONE IN 0.049 MS
+SYSTEM INIT COMPLETE!
+BOOT_LOOP_GUARD: reset_reason=11 fail_count=0 safe_mode=0
+WAVEFORM_HISTORY: OK @ 0x50000A1C
+INIT_SECONDARY_LEDS: PASS
+RUNTIME_TIMING_GUARD: timing_ok=1INTRO: vp_core
+ sample_rate=12800 samples_per_chunk=96 tempo_decim=3 declared_ap_hz=133.333 declared_nov_hz=44.444 response_gain=1.000 dma_desc=3 ap_core=0 vp_core=1 core_ok=1 vp_task_created=1
+RMT_ALLOC: first_show core=1
+SUBSONIC HPF: note_offset=12 fc=110.0Hz a=0.94877
+[AP] SSL=120 DC=0 max_raw=34 follower=160 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=35 rms_raw=0.0003 pky=1.48 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=82.0 conf=0.00 lock=0 phase=0.19 beat=0 bstr=0.50 | onset=0 bass=1 ostr=0.07 | raw_i16_abs_peak=1 raw_i16_rms=0.5 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=1.842 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.014 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=34 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=38 rms_raw=0.0007 pky=2.10 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=147.0 conf=0.39 lock=0 phase=0.53 beat=0 bstr=0.11 | onset=1 bass=0 ostr=0.00 | raw_i16_abs_peak=2 raw_i16_rms=1.0 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.989 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.002 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=58 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=44 rms_raw=0.0005 pky=2.00 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=113.0 conf=0.29 lock=0 phase=0.88 beat=0 bstr=0.10 | onset=1 bass=0 ostr=0.00 | raw_i16_abs_peak=5 raw_i16_rms=2.9 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.561 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=62 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=60 rms_raw=0.0010 pky=2.18 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=113.0 conf=0.21 lock=0 phase=0.80 beat=0 bstr=0.09 | onset=1 bass=0 ostr=0.00 | raw_i16_abs_peak=3 raw_i16_rms=1.7 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.453 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.013 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=60 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=62 rms_raw=0.0008 pky=1.44 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=113.0 conf=0.19 lock=0 phase=0.70 beat=0 bstr=0.08 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=5 raw_i16_rms=2.5 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.966 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.013 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=53 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=60 rms_raw=0.0009 pky=1.59 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=113.0 conf=0.19 lock=0 phase=0.57 beat=0 bstr=0.06 | onset=0 bass=1 ostr=0.08 | raw_i16_abs_peak=4 raw_i16_rms=1.7 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.969 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=65 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=62 rms_raw=0.0008 pky=2.07 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=113.0 conf=0.29 lock=0 phase=0.47 beat=0 bstr=0.06 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=6 raw_i16_rms=3.6 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=2.454 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
+[AP] SSL=120 DC=0 max_raw=37 follower=120 peak_scaled=0.000 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=41 rms_raw=0.0006 pky=1.43 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=113.0 conf=0.28 lock=0 phase=0.38 beat=0 bstr=0.04 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=3 raw_i16_rms=1.8 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=3.249 agc_env=0.0000 clip_pct=0.000 near_pct=0.000 peak_pin=0.000 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3
