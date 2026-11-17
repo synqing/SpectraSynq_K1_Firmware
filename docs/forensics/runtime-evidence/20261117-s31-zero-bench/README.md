@@ -1,5 +1,5 @@
 ---
-abstract: "17 Nov 2026, AWST. First K1 firmware on ESP32-S31 silicon: a bare Waveshare ESP32-S31-Zero (MAC 1c:29:04:d0:af:fa, 32 MB flash), hand-wired by the Captain on its castellated edge pads only. New bench env k1_s31_zero_bench_ws2812. Boot passes every init; the IM69D130 gives live data and rose under a test tone; LED output not yet confirmed by eye. Not a product image."
+abstract: "17 Nov 2026, AWST. First K1 firmware on ESP32-S31 silicon: a bare Waveshare ESP32-S31-Zero (MAC 1c:29:04:d0:af:fa, 32 MB flash), hand-wired by the Captain on its castellated edge pads only. New bench env k1_s31_zero_bench_ws2812. Boot passes every init; the IM69D130 gives live data; both LED edges are lit and follow sound weakly (camera evidence). Not a product image."
 ---
 
 # Bare S31-Zero bench bring-up (edge pads)
@@ -29,8 +29,15 @@ Strips: two single-wire WS2812, 160 px each (Captain, 17 Nov). Mic power from th
 - `[PCMCLK] gate=FAIL reason=NO_CLOCK` and `[FEBOARD] stusb4500=absent ... source=mic`: expected, no line-in board and no carrier.
 - Mic: `[AP] max_raw` 24-89 at rest and changing (not a stuck value). With a 1 kHz tone from the MacBook speakers at the Captain's set volume (31), `max_raw` read 62, 60, 53, 65 against 34-41 before and 37 after.
 
+## LED output, seen by camera (19:59-20:03 AWST)
+The Captain reported the lights on at 19:51 and pointed the Sony A7S III at both units: this S31-Zero (top of frame) and the Main RPL (bottom of frame, different firmware, calibrated mic). Live-view frames only, read with `gphoto2` (no shutter, nothing written to the card).
+- Both edges of the S31 unit are lit, with smooth colour that changes from frame to frame (`camera-quiet.jpg`, `camera-tone.jpg`). No scrambled pixels seen at live-view resolution (1024 x 576).
+- Sound response (`cammovie.py`, one 10 s live-view session, 249 frames, 1 kHz tone from the MacBook speakers during seconds 4-8): mean brightness of the S31 unit 28.3 quiet, 38.0 during the tone, 28.9 after. Main RPL in the same frames: 33.4, 76.1, 38.2. The S31 unit follows sound, but far more weakly than the calibrated Main RPL.
+- One bright violet point sits at the left end of the S31 unit's bottom edge in every frame. Not identified (first pixel, or light leaking at the strip end).
+
 ## Not proven
-- LED output on the strips (needs the Captain's eyes), including whether 3.3 V data is enough for the 5 V strips and which edge is top.
+- Whether the weak sound response is the uncalibrated mic, the mode in use, or the wiring.
+- Which physical edge is the firmware's primary. Whether 3.3 V data holds on the 5 V strips over time (clean so far).
 - Mic response beyond that one small rise. Opening the port reset the chip, so the "quiet" window overlaps boot.
 - Noise calibration (not run; `cal_source=default_invalid`). Timing, core load, PSRAM.
 
