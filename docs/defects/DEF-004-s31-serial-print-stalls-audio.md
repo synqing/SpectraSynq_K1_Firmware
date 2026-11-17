@@ -50,34 +50,45 @@ b8 against b10 is the paired control: same unit, same sound, same closed port; o
   on the new one. Nothing checked what the number does on the new core.
 
 ## Fix (S31 code path only)
-1. `system/system.h`: on the S31 the TX timeout is 1 ms, so the longest a single print can wait is 20 x 1 = 20 ms,
-   the bound the K1 always intended. This covers every print, present and future.
-2. `audio/i2s_audio.h`: on the S31 the `[AP]` line is printed only when the TX ring has at least 2,048 bytes free.
-   With nobody reading, the ring stays full and the line is skipped; it resumes when a program reads the port.
-For every other chip both files are unchanged: `unifdef -UK1_PLATFORM_S31` of each equals the previous commit byte
-for byte.
+`audio/i2s_audio.h`: on the S31 the `[AP]` line is printed only when the TX ring has at least 2,048 bytes free (the
+ring is 4,096 bytes; the line is 524 bytes on the bench image). With nobody reading, the ring stops emptying, the line
+is skipped and nothing waits; it resumes by itself when a program reads the port. For every other chip the file is
+unchanged: `unifdef -UK1_PLATFORM_S31` equals the previous commit byte for byte. `system/system.h` is not changed.
+
+## Tried and withdrawn the same evening (do not repeat)
+First version (commit `b4aa4ae1`): also set the S31's TX timeout to 1 ms, so that any single print could wait at most
+20 x 1 = 20 ms. It removed the stall, but a large download then lost data whenever the host paused for more than
+20 ms: in capture b14, 30 of 1,982 render-trace lines arrived damaged (a 39 s download in b5 happened to arrive
+whole). The timeout is back at 20 ms. The lesson: on this core the timeout is also the download's tolerance for a
+slow reader, so it cannot be used as the stall bound.
 
 ## Gates
-1. `tests/test_s31_serial_stall_static.py` (red before the fix: 3 failed; green after: 4 passed):
-   - the longest wait of one write on the S31 = vendor cap x the K1's timeout must be 20 ms or less. The cap is read
-     from the vendored core when it is on disk;
+1. `tests/test_s31_serial_stall_static.py`:
+   - the `[AP]` line must check TX room on the S31, and the condition for every other chip must be exactly as before;
+   - `[AP]` must stay the only status stream that is on by default. A second default-on stream fails the test until
+     it has the same room check;
    - the pinned arduino-esp32 component hash in `targets/esp32s31/dependencies.lock` must be the one whose write path
-     was read. A core upgrade fails the test until `HWCDC::write` has been read again;
-   - the `[AP]` line must check TX room on the S31; the S3 lines must be exactly as before.
-2. On the real board: the port-closed camera capture (plan `b8-port-closed-tremolo.json`,
-   `tools/stall_scan.py`) must show no stop of 0.3 s or more on either edge.
+     was read (and the wait cap in the vendored file, when it is on disk, must be 20). A core upgrade fails the test
+     until `HWCDC::write` has been read again;
+   - the serial set-up must be the same for every chip (the withdrawn 1 ms timeout cannot come back unseen).
+   On the source before the fix the first of these fails ("the [AP] status line has no S31 room check").
+2. On the real board: the port-closed camera capture (plan `b8-port-closed-tremolo.json`, `tools/stall_scan.py`)
+   must show no stop of 0.3 s or more on either edge, and a full render-trace download must pass its CRC.
 
 ## Still open
 - Upstream: the wait-and-stay-connected behaviour came in with arduino-esp32 pull request 12606, "fix(hwcdc): fix
   glitches in writing", merged 22 May 2026 (its diff adds `max_consec_timeouts = 20` and the "host backpressure"
   branch; read 17 Nov 2026). It is commented there as intended. One search of that repository's issues for a report
   of prints blocking a task found none. Not reported upstream by us.
-- Other prints from real-time tasks still wait up to 20 ms each when nobody reads the port. None is periodic in the
-  bench image (the `[AP]` line was the only unsolicited print in a 2-minute idle log).
+- Any other print from a real-time task can still wait up to 0.4 s once the TX ring is full and nobody is reading.
+  The guard keeps the `[AP]` line from filling more than half the ring, and that line was the only unsolicited print
+  in a 2-minute idle log, so this needs more than 2,000 bytes of other prints with no reader. Not removed.
+- A status stream switched on by a tool that then stops reading (tempo, render or spectrum streams) is not guarded.
 - The prepared-show stream and any host tool that pauses reading have not been tested against this.
 
 ## Status log
 | Date | Status | Evidence |
 |---|---|---|
 | 2026-11-17 | OPEN, mechanism proven on silicon | `docs/forensics/runtime-evidence/20261117-s31-qualify/` b8, b9, b10, b11 |
-| 2026-11-17 | FIX-IN-LANE | static gate red then green; other chips' source identical |
+| 2026-11-17 | FIX-IN-LANE (first version, `b4aa4ae1`) | port-closed capture b12: lower edge still 0 % (was 59.6 %) |
+| 2026-11-17 | first version partly withdrawn | 1 ms timeout damaged a download (b14: 30 of 1,982 lines); guard kept, timeout restored |

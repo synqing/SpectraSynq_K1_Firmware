@@ -197,16 +197,8 @@ void init_usb() {
 
 #if defined(K1_HARDWARE)
   USBSerial.setTxBufferSize(4096);
-#if defined(K1_PLATFORM_S31)
-  // DEF-004: on arduino-esp32 4.0 a write waits up to 20 x this timeout PER CALL whenever
-  // the host is plugged in but not reading, and goes on waiting on every later call (the
-  // port stays marked connected; HWCDC.cpp "host backpressure"). With 20 ms each print
-  // stalled its task for 0.4 s. 1 ms keeps the K1's intended bound of about 20 ms.
-  USBSerial.setTxTimeoutMs(1);
-#else
 #ifndef K1_PLATFORM_P4
   USBSerial.setTxTimeoutMs(20);
-#endif
 #endif
   USBSerial.begin(SERIAL_BAUD);
 #else

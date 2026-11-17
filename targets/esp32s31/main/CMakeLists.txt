@@ -1,6 +1,7 @@
 # The K1 firmware sources, exactly the PlatformIO env's build_src_filter (k1_profile.cmake),
 # plus the sketch converted to C++ the way PlatformIO does it (tools/k1_ino_to_cpp.py).
-set(k1_requires arduino-esp32 fastled fixedpoints m5rotate8 esp_driver_pcnt)
+# esp_psram: serial_menu.cpp includes esp_psram.h when ENABLE_VP_PERF_AUDIT is set (the timing-probe envs).
+set(k1_requires arduino-esp32 fastled fixedpoints m5rotate8 esp_driver_pcnt esp_psram)
 if(CMAKE_BUILD_EARLY_EXPANSION)
     idf_component_register(REQUIRES ${k1_requires})
     return()
