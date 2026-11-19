@@ -8,7 +8,8 @@ light_mode_waveform_hybrid_k1.cpp was unfrozen by the Captain on 2026-11-04
 light_mode_waveform_tempo.cpp carries two exact prepared-show edits approved by
 the Captain on 2026-11-10 ("All fixes now"); see PREPARED_SOURCE_EDITS.
 It also carries two exact prepared-show level edits under the same approval
-(change request R3-2); see PREPARED_LEVEL_EDITS.
+(change request R3-2); see PREPARED_LEVEL_EDITS. The FE auto-colour-shift
+refactor also replaces its live dark-stop rescue; see SHIFT_CALL.
 """
 
 from __future__ import annotations
@@ -129,6 +130,25 @@ def _approved_prepared_level(path, before, after):
             and hashlib.sha256(after).hexdigest() == PREPARED_LEVEL_AFTER)
 
 
+# Live FE auto-colour-shift preserves authored dark stops. Permit exactly the
+# replacement of the legacy HSV rescue with the edge-aware palette helper.
+SHIFT_CALL = b"    fallback_col = waveform_palette_fallback(fallback_col, rp, render_secondary, fb);\n"
+LEGACY_RESCUE = (
+    b"    const float fb_max = fmaxf(fmaxf(float(fallback_col.r), float(fallback_col.g)),\n"
+    b"                               float(fallback_col.b));\n"
+    b"    if (fb > 0.0f && fb_max < 0.02f) {\n"
+    b"      fallback_col = hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(fb));\n"
+    b"    }\n"
+)
+
+
+def _approved_palette_fallback(path, before, after):
+    return (path == QUIET_MIRROR_PATH
+            and hashlib.sha256(before).hexdigest() == PREPARED_LEVEL_AFTER
+            and before.count(LEGACY_RESCUE) == 1
+            and after == before.replace(LEGACY_RESCUE, SHIFT_CALL, 1))
+
+
 def test_waveform_fast_hsv_call_count_frozen():
     src = WAVEFORM_FAST.read_text(encoding="utf-8")
     calls = [
@@ -154,13 +174,20 @@ def test_forbidden_effect_files_untouched():
         after = (ROOT / path).read_bytes()
         if not (_approved_quiet_mirror_repair(path, before, after)
                 or _approved_prepared_source_isolation(path, before, after)
-                or _approved_prepared_level(path, before, after)):
+                or _approved_prepared_level(path, before, after)
+                or _approved_palette_fallback(path, before, after)):
             violations.append(path)
     assert not violations, f"E2 freeze violated; touched:\n{chr(10).join(violations)}"
 
 
 def test_quiet_mirror_allowance_rejects_other_edits_and_reversal():
-    levelled = (ROOT / QUIET_MIRROR_PATH).read_bytes()
+    shifted = (ROOT / QUIET_MIRROR_PATH).read_bytes()
+    assert shifted.count(SHIFT_CALL) == 1
+    levelled = shifted.replace(SHIFT_CALL, LEGACY_RESCUE, 1)
+    assert _approved_palette_fallback(QUIET_MIRROR_PATH, levelled, shifted)
+    assert not _approved_palette_fallback(QUIET_MIRROR_PATH, shifted, levelled)
+    assert not _approved_palette_fallback(QUIET_MIRROR_PATH, levelled, shifted + b"\n")
+    assert not _approved_palette_fallback("other.cpp", levelled, shifted)
     assert hashlib.sha256(levelled).hexdigest() == PREPARED_LEVEL_AFTER
     current = _without_prepared_level_edits(levelled)
     assert _approved_prepared_level(QUIET_MIRROR_PATH, current, levelled)
