@@ -124,6 +124,10 @@ static void k1_af_copy_frame(K1AudioFrame* dst, const K1AudioFrame* src) {
   dst->dropped_event_records = src->dropped_event_records;
   K1_AF_COPY_SEGMENT();
   dst->prepared = src->prepared;
+#ifdef K1_FE_BOARD_V1
+  memcpy(dst->palette_travel, src->palette_travel, sizeof(dst->palette_travel));
+  memcpy(dst->palette_mix, src->palette_mix, sizeof(dst->palette_mix));
+#endif
   K1_AF_COPY_SEGMENT();
 
 #if !defined(MUTANT_EARLY_GENERATION)

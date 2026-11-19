@@ -2424,6 +2424,40 @@ inline void clear_leds() {
   memset(leds_16, 0, sizeof(CRGB16) * NATIVE_RESOLUTION);
 }
 
+#ifdef K1_FE_BOARD_V1
+#include "k1_palette_phase.h"
+#include "k1_audio_frame.h"
+
+inline void k1_fe_palette_phase_publish(K1AudioFrame& frame, bool prepared) {
+  static K1PaletteDrive drive;
+  static K1PaletteEdgePhase edges[2];
+  if (!prepared) {
+    const unsigned index = (spectral_history_index + SPECTRAL_HISTORY_LENGTH - 1)
+                           % SPECTRAL_HISTORY_LENGTH;
+    const float distance = drive.advance(float(novelty_curve[index]), silence);
+    edges[0].step(CONFIG.AUTO_COLOR_SHIFT, distance);
+    edges[1].step(SECONDARY_AUTO_COLOR_SHIFT, distance);
+  }
+  for (unsigned edge = 0; edge < 2; ++edge) {
+    frame.palette_travel[edge] = prepared ? 0.0f : edges[edge].travel;
+    frame.palette_mix[edge] = prepared ? -0.35f : edges[edge].mix;
+  }
+}
+
+// The render thread owns its frame copy and compatibility globals.
+inline float k1_palette_travel_phase() {
+  return k1_vp_audio_frame().palette_travel[vp_render_secondary_channel ? 1 : 0];
+}
+
+inline void k1_fe_load_colour_phase(bool secondary) {
+  const K1AudioFrame& frame = k1_vp_audio_frame();
+  const unsigned edge = secondary ? 1 : 0;
+  const float travel = frame.palette_travel[edge];
+  hue_position = SQ15x16(travel >= 1.0f ? travel - 1.0f : travel);
+  hue_shifting_mix = k1_vp_audio_frame_valid() ? SQ15x16(frame.palette_mix[edge]) : SQ15x16(-0.35);
+}
+#endif
+
 inline void process_color_shift() {
   int16_t rounded_index = spectral_history_index - 1;
   while (rounded_index < 0) {

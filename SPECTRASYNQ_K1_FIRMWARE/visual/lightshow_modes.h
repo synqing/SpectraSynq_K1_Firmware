@@ -159,6 +159,9 @@ inline void finalize_additive_frame(CRGB16* leds, CRGB16* leds_prev_buffer, bool
 
 struct PaletteStopsHD {
   uint16_t count = 0;
+#ifdef K1_FE_BOARD_V1
+  bool closed = false;
+#endif
   float    pos[PAL_HD_MAX_STOPS];
   float    r[PAL_HD_MAX_STOPS];
   float    g[PAL_HD_MAX_STOPS];
@@ -191,6 +194,10 @@ inline void palette_hd_unpack(uint8_t palette_index, PaletteStopsHD& out) {
     if (idx == 255) break;  // FastLED gradient terminator
   }
   out.count = n;
+#ifdef K1_FE_BOARD_V1
+  const uint8_t* end_rgb = p + 4 * (n - 1) + 1;
+  out.closed = p[1] == end_rgb[0] && p[2] == end_rgb[1] && p[3] == end_rgb[2];
+#endif
 #ifdef K1_PALETTE_BRIGHT_EXCURSION_V1
   // Switch-time only: locate the most luminous authored stop.
   float best = -1.0f;
@@ -289,6 +296,21 @@ inline CRGB16 palette_manual_colour(const CRGBPalette16& pal, SQ15x16 hue, SQ15x
   // what the per-channel HD cache mirrors.
   float h = float(hue);
   if (!isfinite(h)) h = 0.0f;
+  const PaletteStopsHD& hd = palette_hd_for_channel(vp_render_secondary_channel);
+#ifdef K1_FE_BOARD_V1
+  // Start at the exact manual sample, including wrapped spatial offsets.
+  h -= floorf(h);
+  if (render_params_auto_colour_shift(active_render_params(), vp_render_secondary_channel)) {
+    h += k1_palette_travel_phase();
+    if (hd.closed) {
+      h -= floorf(h);
+    } else {
+      // One outbound and one return leg. Retain direction across each turn.
+      h -= 2.0f * floorf(h * 0.5f);
+      if (h > 1.0f) h = 2.0f - h;
+    }
+  }
+#else
   {
     const RenderParams* rp_phase = active_render_params();
     if (render_params_auto_colour_shift(rp_phase, vp_render_secondary_channel)) {
@@ -297,8 +319,8 @@ inline CRGB16 palette_manual_colour(const CRGBPalette16& pal, SQ15x16 hue, SQ15x
   }
   h -= floorf(h);
   if (h < 0.0f) h += 1.0f;
+#endif
 
-  const PaletteStopsHD& hd = palette_hd_for_channel(vp_render_secondary_channel);
   CRGB16 color;
   if (hd.count == 0) {
     // Cold cache (no cached_gradient_palette call yet this boot): legacy path.

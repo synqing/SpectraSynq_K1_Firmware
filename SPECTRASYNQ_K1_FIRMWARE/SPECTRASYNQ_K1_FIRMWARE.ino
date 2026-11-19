@@ -906,6 +906,7 @@ static void k1_ap_cadence_capture_frame(uint32_t t_now,
 // stays, on the same palette phase whatever the room did before. Called on the
 // audio core at the point the snapshot writer is chosen, before this hop's
 // frame is published, so the first prepared frame is already rendered parked.
+#ifndef K1_FE_BOARD_V1
 static void k1_prepared_colour_phase_hold(bool prepared) {
   static bool parked = false;
   static SQ15x16 live_hue_position = 0;
@@ -924,6 +925,8 @@ static void k1_prepared_colour_phase_hold(bool prepared) {
     parked = false;
   }
 }
+
+#endif
 
 void loop() {
 #ifdef K1_AUDIO_FREEZE_GUARD_V1
@@ -1168,7 +1171,9 @@ void loop() {
     }
 #endif
     k1_authored_tick(t_now);
+#ifndef K1_FE_BOARD_V1
     k1_prepared_colour_phase_hold(k1_authored_suppresses_live_update());
+#endif
     if (k1_authored_suppresses_live_update()) {
       k1_authored_intent_t authored;
       if (k1_authored_intent(&authored)) {
@@ -1291,6 +1296,9 @@ void loop() {
           producer_next.prepared.hz = prepared_status.applied_hz;
         }
       }
+#ifdef K1_FE_BOARD_V1
+      k1_fe_palette_phase_publish(producer_next, producer_next.prepared.active != 0);
+#endif
       producer_next.ap_publish_us = (uint32_t)esp_timer_get_time();
 #ifdef K1_EMU_FIXTURE
       k1_emu_fixture_note_publication(producer_next);
@@ -1328,6 +1336,7 @@ void loop() {
 #endif
   }
 
+#ifndef K1_FE_BOARD_V1
   if (!k1_authored_suppresses_live_update()) {
     if (CONFIG.AUTO_COLOR_SHIFT == true) {  // Automatically cycle colour or palette phase based on spectral changes
       // Use the "novelty" findings of the above function to affect colour shifting when auto-colour shifts are enabled
@@ -1337,6 +1346,8 @@ void loop() {
       hue_shifting_mix = -0.35;
     }
   }
+
+#endif
 
   function_id = 8;
   //lookahead_smoothing();  // (GDFT.h)
@@ -1680,6 +1691,9 @@ void led_thread(void* arg) {
 
       // Render primary channel through the shared channel dispatcher.
       vp_render_secondary_channel = false;
+#ifdef K1_FE_BOARD_V1
+      k1_fe_load_colour_phase(false);
+#endif
 #if ENABLE_VP_PERF_AUDIT || FEATURE_TRACE_RENDER
       vp_perf_stage_start_us = 0;
 #if FEATURE_TRACE_RENDER
@@ -1815,6 +1829,9 @@ void led_thread(void* arg) {
           // params stack instead of mutating global CONFIG. The modes pull the
           // 9 SECONDARY_* overrides (and primary values for everything else) from
           // active_render_params().
+#ifdef K1_FE_BOARD_V1
+          k1_fe_load_colour_phase(true);
+#endif
           sp = build_secondary_render_params();
           push_render_params(&sp);
           vp_render_secondary_channel = true;
