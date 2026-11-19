@@ -286,6 +286,11 @@ inline uint8_t palette_index_with_phase(uint8_t palette_index, const RenderParam
   return palette_index_with_phase(palette_index, render_params_auto_colour_shift(rp, render_secondary));
 }
 
+#if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
+// Written only while the diagnostic owns the parked renderer.
+inline bool vp_probe_uses_injected_phase = false;
+#endif
+
 inline CRGB16 palette_manual_colour(const CRGBPalette16& pal, SQ15x16 hue, SQ15x16 brightness) {
   // HD PALETTE SAMPLING (2026-06-11): evaluate the true gradient stops in float
   // (full stop list, native CRGB16 out) instead of the 16-entry CRGBPalette16 +
@@ -301,7 +306,11 @@ inline CRGB16 palette_manual_colour(const CRGBPalette16& pal, SQ15x16 hue, SQ15x
   // Start at the exact manual sample, including wrapped spatial offsets.
   h -= floorf(h);
   if (render_params_auto_colour_shift(active_render_params(), vp_render_secondary_channel)) {
+#ifdef ENABLE_VP_PROBE_CMD
+    h += vp_probe_uses_injected_phase ? float(hue_position) : k1_palette_travel_phase();
+#else
     h += k1_palette_travel_phase();
+#endif
     if (hd.closed) {
       h -= floorf(h);
     } else {
@@ -1071,6 +1080,10 @@ inline void vp_probe_prepare_render(bool palette_mode, float chroma, float satur
 // PURE RELOCATION: the switch body, mode order, energy and hash are identical to
 // what vp_probe_render_hash() ran inline before — :vp_probe=all stays byte-identical.
 inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
+#if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
+  const bool previous_override = vp_probe_uses_injected_phase;
+  vp_probe_uses_injected_phase = true;
+#endif
   if (mode == LIGHT_MODE_GDFT) {
     light_mode_gdft();
   } else if (mode == LIGHT_MODE_GDFT_CHROMAGRAM) {
@@ -1163,6 +1176,9 @@ inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
     light_mode_wfhyb_k1_step(leds_16_prev, effect_state_primary);
   }
 
+#if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
+  vp_probe_uses_injected_phase = previous_override;
+#endif
   energy = vp_probe_energy(leds_16);
   return vp_probe_hash_leds(leds_16);
 }

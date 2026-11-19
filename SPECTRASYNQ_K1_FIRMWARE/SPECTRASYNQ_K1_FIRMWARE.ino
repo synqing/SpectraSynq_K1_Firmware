@@ -744,6 +744,9 @@ void setup() {
   g_rotate8_available = false;
 #endif
 
+#ifdef K1_FE_BOARD_V1
+  k1_fe_publish_shift_switches(CONFIG.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#endif
   init_secondary_leds();
 #ifdef K1_PLATFORM_P4
   ENABLE_SECONDARY_LEDS = true;  // Two separate 160-px WS2812 strips (GPIO4/5)
@@ -1730,6 +1733,9 @@ void led_thread(void* arg) {
 		        uint8_t bad_primary_mode = bad_director_tick(bad_now_ms);
 		        vpab_primary_render_mode = bad_primary_mode;
 		        RenderParams bad_pp = build_primary_render_params();
+#ifdef K1_FE_BOARD_V1
+		        k1_fe_publish_shift_switches(bad_pp.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#endif
 		        push_render_params(&bad_pp);
 		        render_channel_via_framework(bad_primary_mode, primary_channel);
 		        pop_render_params();
@@ -1764,6 +1770,9 @@ void led_thread(void* arg) {
 	        RenderParams pp = build_primary_render_params();
         k1_smart_director_apply_render_params(smart_output, &pp);
         k1_visual_hooks_apply_render_params(visual_hook_output, &pp);
+#ifdef K1_FE_BOARD_V1
+        k1_fe_publish_shift_switches(pp.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#endif
         push_render_params(&pp);
 #ifdef K1_EFFECT_FRAMEWORK_V1
         render_channel_via_framework(smart_primary_mode, primary_channel);
@@ -1773,6 +1782,9 @@ void led_thread(void* arg) {
         pop_render_params();
       } else {
         RenderParams primary_params = build_primary_render_params();
+#ifdef K1_FE_BOARD_V1
+        k1_fe_publish_shift_switches(primary_params.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#endif
         push_render_params(&primary_params);
 #ifdef K1_EFFECT_FRAMEWORK_V1
         render_channel_via_framework(CONFIG.LIGHTSHOW_MODE, primary_channel);

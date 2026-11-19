@@ -1,6 +1,17 @@
 #pragma once
 
 #include <stdint.h>
+#include <atomic>
+
+// Written at boot and by the outgoing render pass. Both edges reach the
+// audio owner together. Temporary crossfade settings never enter this mailbox.
+inline std::atomic<unsigned> k1_fe_shift_switches{0};
+static_assert(std::atomic<unsigned>::is_always_lock_free, "FE shift mailbox must be lock free");
+
+inline void k1_fe_publish_shift_switches(bool primary, bool secondary) {
+  k1_fe_shift_switches.store(unsigned(primary) | (unsigned(secondary) << 1),
+                             std::memory_order_release);
+}
 
 // FE audio owner. The rank follows the bench controller's mid-rank rule;
 // ties at the current novelty count half, excluding the current hop.

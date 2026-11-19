@@ -36,8 +36,13 @@ int main() {
     // Interleave manual, music and prepared, including a reset after active motion.
     CONFIG.AUTO_COLOR_SHIFT = hop % 1300 < 50;
     SECONDARY_AUTO_COLOR_SHIFT = true;
+    k1_fe_publish_shift_switches(CONFIG.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+    // An incoming crossfade can temporarily invert both globals during this hop.
+    CONFIG.AUTO_COLOR_SHIFT = !CONFIG.AUTO_COLOR_SHIFT;
+    SECONDARY_AUTO_COLOR_SHIFT = false;
     const bool prepared = hop % 7000 >= 6950;
     const auto frame = tick(hop, prepared);
+    CONFIG.AUTO_COLOR_SHIFT = !CONFIG.AUTO_COLOR_SHIFT;
     if (prepared) {
       for (unsigned edge = 0; edge < 2; ++edge) {
         assert(frame.palette_travel[edge] == 0.0f);

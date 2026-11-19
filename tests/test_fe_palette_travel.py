@@ -22,9 +22,26 @@ MAIN = r'''
 static K1AudioFrame test_frame;
 const K1AudioFrame& k1_vp_audio_frame() { return test_frame; }
 #endif
+#ifdef ENABLE_VP_PROBE_CMD
+#include "effects/light_mode_gdft.cpp"
+static void check_probe_phase() {
+  uint32_t energy;
+  test_frame.palette_travel[0] = 0.125f;
+  const uint32_t a = vp_probe_render_hash(LIGHT_MODE_GDFT, true, .2f, .25f, SQ15x16(0), energy);
+  test_frame.palette_travel[0] = 0.875f;
+  const uint32_t b = vp_probe_render_hash(LIGHT_MODE_GDFT, true, .2f, .25f, SQ15x16(0), energy);
+  const uint32_t c = vp_probe_render_hash(LIGHT_MODE_GDFT, true, .2f, .25f, SQ15x16(.37f), energy);
+  if (a != b || a == c || !energy || vp_probe_uses_injected_phase ||
+      test_frame.palette_travel[0] != .875f) std::exit(3);
+}
+#else
 #include "lightshow_modes.h"
+#endif
 
 int main() {
+#ifdef ENABLE_VP_PROBE_CMD
+  check_probe_phase();
+#endif
   if (gGradientPaletteCount != 44) return 1;
   const int bases[] = {-16384, 0, 1, 8192, 49152, 65535, 65536, 81920};
   unsigned long long manual_hash = 14695981039346656037ULL;
@@ -87,17 +104,19 @@ def test_direct_and_reflected_travel_matches_authored_rgb(tmp_path):
     replay = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(replay)
     checksums = []
-    for build in ("legacy", "fe"):
+    for build in ("legacy", "fe", "fe_probe"):
         # Only the harness TU includes the sampler, so its FE seam cannot be
         # replaced by an unrelated legacy inline definition at link time.
         replay.MODES = {"sampler": {"sources": []}}
         cpp = MAIN.replace("CLOSED_PALETTES", " || ".join(f"idx == {i}" for i in sorted(CLOSED)))
-        if build == "fe":
+        if build != "legacy":
             cpp = "#define TEST_FE_SAMPLER\n" + cpp
+        if build == "fe_probe":
+            cpp = "#define ENABLE_VP_PROBE_CMD 1\n" + cpp
         replay._render_cpp = lambda *args, **kwargs: cpp
         ok, exe, info = replay.build_binary(tmp_path / build, mode="sampler")
         assert ok, info["stderr"]
         result = subprocess.run([exe], capture_output=True, text=True, check=False)
         assert result.returncode == 0, result.stderr
         checksums.append(result.stdout.strip())
-    assert checksums[0] == checksums[1]
+    assert len(set(checksums)) == 1

@@ -2435,8 +2435,9 @@ inline void k1_fe_palette_phase_publish(K1AudioFrame& frame, bool prepared) {
     const unsigned index = (spectral_history_index + SPECTRAL_HISTORY_LENGTH - 1)
                            % SPECTRAL_HISTORY_LENGTH;
     const float distance = drive.advance(float(novelty_curve[index]), silence);
-    edges[0].step(CONFIG.AUTO_COLOR_SHIFT, distance);
-    edges[1].step(SECONDARY_AUTO_COLOR_SHIFT, distance);
+    const unsigned switches = k1_fe_shift_switches.load(std::memory_order_acquire);
+    edges[0].step((switches & 1u) != 0, distance);
+    edges[1].step((switches & 2u) != 0, distance);
   }
   for (unsigned edge = 0; edge < 2; ++edge) {
     frame.palette_travel[edge] = prepared ? 0.0f : edges[edge].travel;
