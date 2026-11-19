@@ -131,11 +131,7 @@ static CRGB16 tempo_peak_fallback_colour(const RenderParams* rp, bool render_sec
     fallback_col = clamp_crgb16(
         palette_manual_colour(pal, SQ15x16(rp->CHROMA), SQ15x16(fb)));
 #endif
-    const float fb_max = fmaxf(fmaxf(float(fallback_col.r), float(fallback_col.g)),
-                               float(fallback_col.b));
-    if (fb > 0.0f && fb_max < 0.02f) {
-      fallback_col = hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(fb));
-    }
+    fallback_col = waveform_palette_fallback(fallback_col, rp, render_secondary, fb);
     if (k1_vp_prepared_active()) {
       // Prepared show: the palette gives the hue, the show gives the level
       // (k1_prepared_level.h). Without this the level is multiplied by how

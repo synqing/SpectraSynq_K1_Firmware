@@ -269,6 +269,22 @@ inline bool render_params_auto_colour_shift(const RenderParams* rp, bool render_
   return render_secondary ? SECONDARY_AUTO_COLOR_SHIFT : (rp != nullptr ? rp->AUTO_COLOR_SHIFT : CONFIG.AUTO_COLOR_SHIFT);
 }
 
+// In live FE palette travel, darkness is part of the selected gradient.
+// Manual, prepared and non-FE playback retain their existing presence cue.
+inline CRGB16 waveform_palette_fallback(const CRGB16& sample, const RenderParams* rp,
+                                        bool secondary, float brightness) {
+  const float peak = fmaxf(fmaxf(float(sample.r), float(sample.g)), float(sample.b));
+  if (brightness > 0.0f && peak < 0.02f) {
+#ifdef K1_FE_BOARD_V1
+    if (render_params_auto_colour_shift(rp, secondary) && !k1_vp_prepared_active()) return sample;
+#else
+    (void)secondary;
+#endif
+    return hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(brightness));
+  }
+  return sample;
+}
+
 inline uint8_t palette_index_with_phase(uint8_t palette_index, bool auto_shift) {
   if (!auto_shift) {
     return palette_index;

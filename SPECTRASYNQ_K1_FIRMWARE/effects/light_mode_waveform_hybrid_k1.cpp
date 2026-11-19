@@ -214,13 +214,7 @@ void light_mode_waveform_hybrid_k1(CRGB16* leds_prev_buffer, ChannelEffectState&
     fallback_col = clamp_crgb16(
         palette_manual_colour(pal, SQ15x16(rp->CHROMA + hue_walk), SQ15x16(fallback_bright)));
 #endif
-    // A gradient stop can itself be black at this coordinate; HSV-synthesise
-    // rather than emit nothing while a real signal is present.
-    const float fb_max = fmaxf(fmaxf(float(fallback_col.r), float(fallback_col.g)),
-                               float(fallback_col.b));
-    if (fallback_bright > 0.0f && fb_max < 0.02f) {
-      fallback_col = hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(fallback_bright));
-    }
+    fallback_col = waveform_palette_fallback(fallback_col, rp, render_secondary, fallback_bright);
     if (k1_vp_prepared_active()) {
       // Prepared show: the palette gives the hue (CHROMA knob plus the
       // level-driven walk), the show gives the level (k1_prepared_level.h).
