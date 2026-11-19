@@ -20,6 +20,7 @@ MAIN = r'''
 #include "k1_audio_frame.h"
 #include "k1_authored_source.h"
 static K1AudioFrame test_frame;
+bool k1_vp_audio_frame_valid() { return true; }
 const K1AudioFrame& k1_vp_audio_frame() { return test_frame; }
 #endif
 #ifdef ENABLE_VP_PROBE_CMD
@@ -41,6 +42,34 @@ static void check_probe_phase() {
 int main() {
 #ifdef ENABLE_VP_PROBE_CMD
   check_probe_phase();
+#endif
+  // A palette-authored dark blue remains dark blue in FE live travel. Off
+  // and prepared playback still use the legacy red presence cue at this stop.
+  const CRGB16 dark = {SQ15x16(0), SQ15x16(0), SQ15x16(0.01)};
+  const CRGB16 black = {};
+  for (bool secondary : {false, true}) {
+    for (bool shift : {false, true}) {
+      RenderParams rp = build_primary_render_params();
+      rp.CHROMA = 0;
+      rp.SATURATION = 1;
+      rp.AUTO_COLOR_SHIFT = secondary ? !shift : shift;
+      SECONDARY_AUTO_COLOR_SHIFT = secondary ? shift : !shift;
+      for (bool prepared : {false, true}) {
+        bool keep = false;
+#ifdef TEST_FE_SAMPLER
+        test_frame.prepared.active = prepared;
+        keep = shift && !prepared;
+#endif
+        for (CRGB16 sample : {dark, black}) {
+          const auto got = waveform_palette_fallback(sample, &rp, secondary, 0.75f);
+          const auto expect = keep ? sample : hsv(SQ15x16(0), SQ15x16(1), SQ15x16(0.75));
+          if (got.r != expect.r || got.g != expect.g || got.b != expect.b) return 4;
+        }
+      }
+    }
+  }
+#ifdef TEST_FE_SAMPLER
+  test_frame.prepared.active = 0;
 #endif
   if (gGradientPaletteCount != 44) return 1;
   const int bases[] = {-16384, 0, 1, 8192, 49152, 65535, 65536, 81920};
