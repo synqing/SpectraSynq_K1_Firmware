@@ -1526,6 +1526,17 @@ void serial_toggle_target_palette_mode() {
 const char* serial_queue_channel_name(bool secondary) {
   return secondary ? "SECONDARY" : "PRIMARY";
 }
+// Zero is outside the user-facing range and denotes a malformed selector.
+static int parse_slot_number(const char* text) {
+  int value = 0;
+  for (; *text; ++text) {
+    if (*text < '0' || *text > '9') return 0;
+    value = value * 10 + (*text - '0');
+    if (value > K1_PRESET_SLOT_COUNT) return 0;
+  }
+  return value;
+}
+
 bool serial_queue_slot_arm(uint8_t slot_index, bool target_secondary) {
   K1ChannelPreset preset;
   if (!k1_preset_slot_get(slot_index, &preset)) {
@@ -3971,7 +3982,7 @@ void parse_command(char* command_buf) {
           channel_ok = false;
         }
       }
-      int slot_number = atoi(command_data);
+      const int slot_number = parse_slot_number(command_data);
       if (!channel_ok || slot_number < 1 || slot_number > K1_PRESET_SLOT_COUNT) {
         bad_command(command_type, command_data);
       } else {
@@ -3999,7 +4010,7 @@ void parse_command(char* command_buf) {
           channel_ok = false;
         }
       }
-      int slot_number = atoi(command_data);
+      const int slot_number = parse_slot_number(command_data);
       if (!channel_ok || slot_number < 1 || slot_number > K1_PRESET_SLOT_COUNT) {
         bad_command(command_type, command_data);
       } else {
