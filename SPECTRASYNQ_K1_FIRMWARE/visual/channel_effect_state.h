@@ -119,8 +119,13 @@ struct ChannelEffectState {
   float    prism_life[PRISM_RING_MAX];        // 1.0 -> 0.0
   float    prism_hue[PRISM_RING_MAX];         // palette/chroma offset per ring
   float    prism_bed_env;
+  uint32_t aurora_last_ms;
   uint32_t prism_last_ms;
   uint32_t prism_last_kick_id;
+  uint32_t prism_last_transient_id;
+  uint32_t prism_last_beat_sequence;
+  uint32_t prism_last_beat_epoch;
+  bool     prism_beat_tick_held;
 
   // light_mode_chroma_constellation() — 12 pitch-class stars (circle-of-fifths
   // positions) on an outward transport. All reset to 0 canonically.

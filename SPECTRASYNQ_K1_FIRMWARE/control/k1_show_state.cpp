@@ -23,7 +23,7 @@
 #include "EffectRegistry.h"
 #endif
 
-void save_config();  // persistence/bridge_fs.h (single-TU .ino header)
+bool save_config_checked();  // persistence/bridge_fs.h (single-TU .ino header)
 
 namespace {
 
@@ -259,6 +259,10 @@ bool k1_show_state_save() {
   if (n == 0) {
     return false;
   }
+  // Preserve the previous show if the primary CONFIG write is deferred or fails.
+  if (!save_config_checked()) {
+    return false;
+  }
   File file = LittleFS.open(K1_SHOW_STATE_FILE, FILE_WRITE);
   if (!file) {
     return false;
@@ -271,8 +275,6 @@ bool k1_show_state_save() {
 #ifdef K1_EMU_FIXTURE
   k1_emu_fixture_note_save("show", true);
 #endif
-  // Immediate primary CONFIG flush (not delayed) so reboot sees both blobs.
-  save_config();
   return true;
 }
 

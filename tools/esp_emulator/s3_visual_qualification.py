@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import run as replay
 import emu_capture as ec
+from emu_blob import MAX_COMMANDS
 
 
 def compiled_roster(out: Path) -> list[dict]:
@@ -41,14 +42,25 @@ def compiled_roster(out: Path) -> list[dict]:
 def scenario(roster: list[dict]) -> dict:
     sc = replay.select_profile(replay.load_scenario(HERE / "s3_music_regression.json"), "fe")
     modes = [r["mode"] for r in roster if r["enabled"]]
-    sc["assets"]["visual_music"] = {"kind": "concat", "qualification": "real_music", "segments": [{"asset": "loreen_src", "from_ms": 0, "to_ms": int(len(modes)*64*7.5), "label": "approved inventory Loreen excerpt; 64 hops per enabled effect"}]}
     base = ["secondary_enabled=true", "edge_enabled=false", "palette_mode=true", "secondary_palette_mode=true", "palette_index=12", "secondary_palette_index=27", "photons=0.70", "secondary_photons=0.55", "base_coat=false", "secondary_base_coat=false", "auto_color_shift=false", "secondary_auto_color_shift=false"]
-    commands = [{"hop":0,"text":s} for s in base if not s.startswith(("photons=", "secondary_photons=", "auto_color_shift=", "secondary_auto_color_shift="))]
-    for index, mode in enumerate(modes):
-        commands += [{"hop":index*64,"text":f"set_mode={mode}"}, {"hop":index*64,"text":f"secondary_mode={mode}"}]
-    sweep = {"purpose":"All enabled effects on BOTH edges; actual native paired output; no optical judgement.","pcm":"visual_music","epoch":{"policy":"declared","us":1000000},"capture":{"every":2},"commands":commands}
+    setup = [{"hop":0,"text":c} for c in base if not c.startswith(("photons=", "secondary_photons=", "auto_color_shift=", "secondary_auto_color_shift="))]
+    page_size = (MAX_COMMANDS - len(setup)) // 2
+    sc["cases"] = {}
+    for start in range(0, len(modes), page_size):
+        name = "all_modes" if start == 0 else f"all_modes_{start // page_size + 1}"
+        page = modes[start:start+page_size]
+        pcm = f"visual_music_{start}"
+        sc["assets"][pcm] = {"kind":"concat", "qualification":"real_music", "segments":[
+            {"asset":"loreen_src", "from_ms":start*480, "to_ms":(start+len(page))*480,
+             "label":"Approved Loreen excerpt; 64 hops per enabled effect"}]}
+        commands = list(setup)
+        for index, mode in enumerate(page):
+            commands += [{"hop":index*64,"text":f"set_mode={mode}"},
+                         {"hop":index*64,"text":f"secondary_mode={mode}"}]
+        sc["cases"][name] = {"purpose":"Enabled effects on both edges", "pcm":pcm,
+                             "epoch":{"policy":"declared","us":1000000},
+                             "capture":{"every":2}, "commands":commands}
     sc["assets"]["modifier_music"] = {"kind":"concat","qualification":"real_music","segments":[{"asset":"loreen_src","from_ms":0,"to_ms":1920,"label":"same approved inventory excerpt, 256 hops"}]}
-    sc["cases"] = {"all_modes": sweep}
     common = [{"hop":0,"text":s} for s in base + ["set_mode=32","secondary_mode=32","mirror_enabled=false","secondary_mirror_enabled=false"]]
     def case(extra):
         return {"purpose":"Mode32 modifier transfer at hop64 on identical real PCM; paired final buffers.","pcm":"modifier_music","epoch":{"policy":"declared","us":1000000},"capture":{"end_hop":256,"every":1},"commands":common+extra}
@@ -184,7 +196,9 @@ def select_cases(sc, requested):
     unknown=[cid for cid in cases if cid not in sc["cases"]]
     if unknown: raise ValueError(f"unknown or empty visual cases: {unknown}")
     if len(cases)!=len(set(cases)): raise ValueError("duplicate visual cases")
-    modifiers=[cid for cid in cases if cid not in ("all_modes","disabled_modes","modifier_base") and not cid.startswith("long_")]
+    if "all_modes" in cases:
+        cases += [cid for cid in sc["cases"] if cid.startswith("all_modes_") and cid not in cases]
+    modifiers=[cid for cid in cases if cid not in ("all_modes","disabled_modes","modifier_base") and not cid.startswith(("long_", "all_modes_"))]
     if modifiers:
         if "modifier_base" not in sc["cases"]: raise ValueError("modifier scenario has no baseline")
         cases=["modifier_base"]+[cid for cid in cases if cid!="modifier_base"]
@@ -229,7 +243,11 @@ def main():
         result=replay.run_case(sc,cid,out,emu,build,assets,results); results[cid]=result
         report["cases"][cid]={k:v for k,v in result.items() if not k.startswith("_")}
         if result.get("_capture"):
-            if cid=="all_modes": report["mode_coverage"]=sweep_metrics(result["_capture"],roster)
+            if cid=="all_modes" or cid.startswith("all_modes_"):
+                commands = sc["cases"][cid]["commands"]
+                page = {int(c["text"].split("=")[1]) for c in commands if c["text"].startswith("set_mode=")}
+                report.setdefault("mode_coverage", []).extend(
+                    sweep_metrics(result["_capture"], [row for row in roster if row["mode"] in page]))
             elif cid=="disabled_modes":
                 report["disabled_mode_checks"]=disabled_checks(result["_capture"],roster)
             elif cid.startswith("long_"):
@@ -242,6 +260,12 @@ def main():
         if cid.startswith("long_") and report.get("long_checks"):
             check=report["long_checks"][-1]
             print(cid,"semantic",check["status"],check["reasons"],flush=True)
+    if args.cases in ("all_modes", "all") and not args.long:
+        observed = [row["mode"] for row in report.get("mode_coverage", [])]
+        expected = [row["mode"] for row in roster if row["enabled"]]
+        if sorted(expected) != sorted(observed):
+            print(f"Incomplete mode coverage: expected={expected}, measured={observed}", file=sys.stderr)
+            return 1
     return 1 if report.get("comparison_errors") or any(c["status"]!="PASS" for c in report.get("long_checks",[])) or any(r["status"]!="PASS" for r in report["cases"].values()) or any(c["status"]!="PASS" for c in report["comparisons"]) or any(c["status"]!="PASS" for c in report.get("disabled_mode_checks",[])) or any(not c["dispatch_match"] or not c["secondary_readback_match"] or c["coverage"]!="OUTPUT_OBSERVED" for c in report.get("mode_coverage",[])) else 0
 
 if __name__=="__main__": raise SystemExit(main())

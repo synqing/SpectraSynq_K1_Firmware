@@ -42,7 +42,8 @@ bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool resp
 #endif
   bloom_advance(edge.bloom_motion, now, deposit);
   CRGB image[128];
-  const float prism = secondary ? SECONDARY_PRISM_COUNT : CONFIG.PRISM_COUNT;
+  const float prism = rp->xfade_incoming ? rp->xfade_prism_count
+                                        : (secondary ? SECONDARY_PRISM_COUNT : CONFIG.PRISM_COUNT);
   bloom_canvas(edge.bloom_motion, VP_FIX_PRISM_DEFAULT_OFF ? 0.0f : prism, image);
   constexpr unsigned half = NATIVE_RESOLUTION / 2;
   for (unsigned i = 0; i < half; ++i) {

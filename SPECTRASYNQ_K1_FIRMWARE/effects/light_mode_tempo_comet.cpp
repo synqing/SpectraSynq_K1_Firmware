@@ -114,7 +114,10 @@ void light_mode_tempo_comet(ChannelEffectState& fx) {
       fx.tcomet_locked_bpm = bpm;
     } else {
       const float ratio = bpm / fx.tcomet_locked_bpm;
-      if (ratio > 0.70f && ratio < 1.40f) {                 // same tempo octave -> track
+      // Reject octave aliases narrowly; track genuine tempo changes such as 90 → 150 BPM.
+      const bool octave_alias = (ratio >= 1.9f && ratio <= 2.1f) ||
+                                (ratio >= 1.0f / 2.1f && ratio <= 1.0f / 1.9f);
+      if (!octave_alias) {
         fx.tcomet_locked_bpm += (bpm - fx.tcomet_locked_bpm) * TC_BPM_EMA;
       }
       // else: octave flip / spurious -> hold the established tempo (flywheel inertia)

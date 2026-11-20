@@ -147,6 +147,9 @@ void k1_queue_disarm_all();
 // last saw it — latest commit wins per channel, including fields another
 // producer changed after this draft was seeded (as with any later commit).
 bool k1_queue_request_commit(bool cued, uint32_t now_ms);
+
+// Publish only this channel, leaving any draft on the other channel armed.
+bool k1_queue_request_immediate_commit(bool secondary, uint32_t now_ms);
 bool k1_queue_commit_pending();  // true while a commit request awaits Core 1
 
 // Transition configuration (RAM-only this slice; CONFIG layout untouched).
@@ -173,15 +176,11 @@ bool k1_preset_slot_valid(uint8_t slot_index);
 // dip swaps at black and finalises crossfades (scratch -> live copy).
 void k1_effect_queue_frame_tick(uint32_t now_ms);
 
-// Crossfade overlay hooks, called from the render loop after the outgoing
-// channel render. begin() returns false when the channel is not crossfading;
-// on true it temp-applies the incoming fields to the live param sources,
-// reports the equal-power gains + incoming mode/prism, and the caller renders
-// the incoming pass on the scratch block. end() restores the outgoing fields.
+// Read the incoming preset and equal-power gains for this render pass.
+// Live settings are written only at the frame-boundary commit.
 bool k1_queue_xfade_overlay_begin(bool secondary, uint32_t now_ms,
-                                  float* gain_out, float* gain_in,
-                                  uint8_t* incoming_mode, float* incoming_prism);
-void k1_queue_xfade_overlay_end(bool secondary);
+                                 float* gain_out, float* gain_in,
+                                 K1ChannelPreset* incoming);
 K1QueueXfadeScratch* k1_queue_xfade_scratch(bool secondary);
 
 // Shared outgoing-frame snapshot buffer for the crossfade blend. Safe to share

@@ -122,8 +122,8 @@ static const float    K1_BEAT_SHIFT_PERCENT = 0.08f;
 // Fix — "comb-plus-prior" (2026-06-04). Two principled, stacked terms, SELECTION-only:
 //   1. HARMONIC-COMB ACF salience (k1_compute_acf_salience): scores each candidate by the
 //      WEIGHTED ACF over its harmonic ladder (T,2T,3T,4T), so the fundamental beats its own
-//      sub-multiples by construction. This is the octave-doubling defence; it cannot halve a
-//      clean train (the fastest bin has the most in-band teeth). See that function's header.
+//      sub-multiples by rewarding early and in-band teeth. Lag quantisation can still favour
+//      the longer period, so k1_sel_score checks unusually strong contrary spectral evidence.
 //   2. Log-Gaussian TACTUS PRIOR (this constant): weights bins toward the perceptual tactus.
 //      Symmetric in log2 -> half/double penalised equally; the comb decides the octave, the
 //      prior just breaks residual ties and pulls scattered off-bins toward the tactus band.
@@ -932,7 +932,26 @@ static bool k1_compute_acf_salience_spread(bool start_refresh) {
 static inline float k1_sel_score(uint16_t i) {
   // Task #7: ACF salience is the winner signal once primed; fall back to the Goertzel
   // de-quartic score during warm-up (before the novelty ring has filled enough for a stable ACF).
-  if (k1_acf_valid) return k1_acf_salience[i] * k1_tempo_prior[i];
+  if (k1_acf_valid) {
+    float salience = k1_acf_salience[i];
+    const uint16_t double_bin = 2 * i + (uint16_t)K1_TEMPO_LOW;
+    if (double_bin < K1_NUM_TEMPI) {
+      const float point = k1_acf_point[i];
+      const float double_point = k1_acf_point[double_bin];
+      const float raw = k1_tempi[i].magnitude;
+      const float double_raw = k1_tempi[double_bin].magnitude;
+      // A genuine slow beat can carry a strong second harmonic. Intervene
+      // only when the double is near the spectral maximum and its linear
+      // magnitude is at least eight times the candidate's.
+      if (double_point >= K1_OCTAVE_POINT_MIN_RATIO * point &&
+          double_raw >= K1_OCTAVE_DOUBLED_MAG_MIN &&
+          raw < K1_OCTAVE_HALF_MAG_MAX_RATIO * double_raw) {
+        salience *= 1.0f - k1_t_clamp(double_point / (point + 1e-6f), 0.0f, 1.0f) *
+                             (1.0f - sqrtf(sqrtf(raw / double_raw)));
+      }
+    }
+    return salience * k1_tempo_prior[i];
+  }
   float m = k1_tempi_smooth[i];
   if (m < 0.0f) m = 0.0f;
   return sqrtf(sqrtf(m)) * k1_tempo_prior[i];

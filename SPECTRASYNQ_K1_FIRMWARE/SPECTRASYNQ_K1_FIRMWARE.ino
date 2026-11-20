@@ -356,7 +356,7 @@ void dispatch_legacy_lightshow(uint8_t mode, RenderChannelState& channel, bool h
   } else if (mode == LIGHT_MODE_VU) {
     light_mode_vu(*channel.vu_level_smooth, *channel.vu_max_level);
   } else if (mode == LIGHT_MODE_AURORA) {
-    light_mode_aurora(channel.history);
+    light_mode_aurora(channel.history, *channel.effect);
   } else if (mode == LIGHT_MODE_COMET) {
     if (!history_seeded) {
       memcpy(leds_16, channel.history, sizeof(CRGB16) * NATIVE_RESOLUTION);
@@ -561,11 +561,10 @@ void store_render_channel_output(RenderChannelState& channel) {
 void render_queue_xfade_overlay(bool secondary) {
   float gain_out = 1.0f;
   float gain_in = 0.0f;
-  uint8_t incoming_mode = 0;
-  float incoming_prism = 0.0f;
+  K1ChannelPreset incoming;
   const uint32_t now_ms = uint32_t(esp_timer_get_time() / 1000);
   if (!k1_queue_xfade_overlay_begin(secondary, now_ms, &gain_out, &gain_in,
-                                    &incoming_mode, &incoming_prism)) {
+                                    &incoming)) {
     return;
   }
 
@@ -593,21 +592,19 @@ void render_queue_xfade_overlay(bool secondary) {
   channel.vu_max_level = &scratch->vu_max_level;
   channel.effect = &scratch->effect;
 
-  // The incoming fields were temp-applied by overlay_begin(), so a freshly
-  // built params snapshot carries the TARGET configuration for this pass.
-  RenderParams xfade_params = secondary ? build_secondary_render_params()
-                                        : build_primary_render_params();
+  // Incoming controls belong to this render pass alone.
+  const RenderParams xfade_params = build_xfade_render_params(incoming);
   push_render_params(&xfade_params);
-  render_lightshow_for_channel(incoming_mode, channel);
-  if (!VP_FIX_PRISM_DEFAULT_OFF && incoming_prism > 0
+  render_lightshow_for_channel(incoming.lightshow_mode, channel);
+  if (!VP_FIX_PRISM_DEFAULT_OFF && incoming.prism_count > 0
 #ifdef K1_FE_BLOOM_PITCH_PULSE
           && !channel.effect->bloom_motion.active
 #endif
          ) {
-    apply_prism_effect(incoming_prism, 0.25);
+    apply_prism_effect(incoming.prism_count, 0.25,
+                       secondary ? CONFIG.SATURATION : incoming.saturation);
   }
   pop_render_params();
-  k1_queue_xfade_overlay_end(secondary);  // restore the outgoing live fields
 
 #ifdef K1_EFFECT_FRAMEWORK_V1
   // P4: centre-origin TransitionEngine drives the crossfade. Source = outgoing
@@ -718,6 +715,7 @@ void setup() {
     memset(waveform_history, 0, wh_bytes);
   }
 
+  ENABLE_SECONDARY_LEDS = true;  // Dual-channel default; a saved show can override it.
   init_system();  // (system.h) Initialize all hardware and arrays
   prepare_config_save_file();  // Open once before the render task starts.
 #ifdef K1_COLOUR_LAB_V1
@@ -773,8 +771,6 @@ void setup() {
   // almost empty while primary mode 3 fills ~145 px. Clone the live primary
   // so both SPI lanes carry the same occupancy on this lab board.
   SECONDARY_LIGHTSHOW_MODE = CONFIG.LIGHTSHOW_MODE;
-#else
-  ENABLE_SECONDARY_LEDS = true;   // Dual-channel (incl. K1_CUSTOM_LED_V1 dual-206)
 #endif
 #ifdef K1_SCHEDULING_TRACE_V1
   // Establish a non-zero trace epoch before the bootstrap show creates the two

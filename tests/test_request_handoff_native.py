@@ -38,13 +38,16 @@ DRIVER = r"""
 #include "globals.h"
 #include "serial_replay_host_stubs.h"
 #include "bridge_fs.h"
+#include "render_params.h"
 #include "k1_effect_queue.h"
+#include "k1_show_state.h"
 #include "k1_tempo.h"
 #include <stdio.h>
 
 K1TempoEvent k1_tempo_read() { K1TempoEvent e = {}; return e; }
 bool k1_persist_request_push(const K1PersistRequest&) { return true; }
 void reboot() {}
+bool k1_boot_safe_mode = false;
 
 #define CHECK(c, tag) do { if (!(c)) { printf("FAIL %s line %d\n", tag, __LINE__); return 1; } } while (0)
 
@@ -200,11 +203,125 @@ static int preset_requests() {
   return 0;
 }
 
+static int directed_control_cases() {
+  k1_queue_host_set_producer(0);
+  k1_queue_disarm_all();
+  k1_queue_set_commit_quantise(K1_QUEUE_QUANTISE_OFF);
+  k1_queue_set_dip_ms(K1_QUEUE_DIP_MS_MIN);
+  k1_queue_set_transition_style(K1_QUEUE_TRANSITION_DIP);
+
+  SECONDARY_PHOTONS = 0.75f;
+  K1ChannelPreset secondary = k1_queue_capture_live(true);
+  secondary.photons = 0.25f;
+  K1ChannelPreset primary = k1_queue_capture_live(false);
+  primary.photons = 0.50f;
+  k1_queue_arm_preset(true, secondary);
+  k1_queue_arm_preset(false, primary);
+  CHECK(k1_queue_request_immediate_commit(false, g_now), "publish_primary_only");
+  ticks(20);
+  CHECK(CONFIG.PHOTONS == 0.50f, "primary_landed");
+  CHECK(SECONDARY_PHOTONS == 0.75f, "secondary_draft_stayed_live");
+  CHECK(k1_queue_request_commit(true, g_now), "secondary_remained_armed");
+  ticks(20);
+  CHECK(SECONDARY_PHOTONS == 0.25f, "secondary_landed_on_explicit_commit");
+
+  k1_queue_set_transition_style(K1_QUEUE_TRANSITION_XFADE);
+  k1_queue_set_xfade_ms(K1_QUEUE_XFADE_MS_MIN);
+  SECONDARY_PHOTONS = 0.75f;
+  secondary.palette_index = 11;
+  secondary.palette_mode_enabled = true;
+  secondary.prism_count = 2.0f;
+  k1_queue_arm_preset(true, secondary);
+  CHECK(k1_queue_request_commit(true, g_now), "crossfade_committed");
+  ticks(1);
+  K1ChannelPreset incoming;
+  float out, in;
+  CHECK(!k1_queue_xfade_overlay_begin(false, g_now, &out, &in, &incoming), "no_primary_crossfade");
+  CHECK(k1_queue_xfade_overlay_begin(true, g_now + 50, &out, &in, &incoming), "crossfade_started");
+  CHECK(out > 0.70f && out < 0.71f && in > 0.70f && in < 0.71f, "equal_power_gains");
+  const RenderParams render_in = build_xfade_render_params(incoming);
+  push_render_params(&render_in);
+  const RenderParams* active = active_render_params();
+  CHECK(active->PHOTONS == 0.25f && active->PALETTE_INDEX == 11 &&
+        active->PALETTE_MODE_ENABLED && active->xfade_prism_count == 2.0f,
+        "incoming_render_controls");
+  CHECK(k1_queue_capture_live(true).photons == 0.75f, "capture_stayed_on_live");
+  CHECK(k1_show_state_capture_live().secondary.photons == 0.75f, "show_save_capture_stayed_on_live");
+  SECONDARY_PHOTONS = 0.50f;
+  pop_render_params();
+  CHECK(k1_queue_capture_live(true).photons == 0.50f, "interleaved_setter_kept");
+  ticks(20);
+  CHECK(SECONDARY_PHOTONS == 0.25f, "target_lands_at_real_commit");
+  puts("directed controls ok");
+  return 0;
+}
+
+static int checked_show_save_and_boot() {
+  config_save_file.close();
+  k1_host_fs_reset();
+  const uint8_t previous = 42;
+  CHECK(k1_host_fs_put(K1_SHOW_STATE_FILE, &previous, 1), "prior_show");
+  for (unsigned i = 1; i < K1_HOST_FS_FILES; ++i) {
+    char name[20];
+    snprintf(name, sizeof(name), "/occupied%u", i);
+    CHECK(k1_host_fs_put(name, &previous, 1), "fill_filesystem");
+  }
+  settings_updated = false;
+  CHECK(!k1_show_state_save(), "config_open_failure_reaches_show_caller");
+  CHECK(settings_updated, "failed_config_enqueues_retry");
+  const K1HostFsEntry* show = k1_host_fs_find(K1_SHOW_STATE_FILE);
+  CHECK(show && show->len == 1 && show->data[0] == previous, "old_show_preserved");
+
+  CHECK(LittleFS.remove("/occupied1"), "room_for_config");
+  CONFIG.PHOTONS = 0.625f;
+  SECONDARY_PHOTONS = 0.25f;
+  ENABLE_SECONDARY_LEDS = false;
+  CHECK(k1_show_state_save(), "both_records_saved");
+  const K1HostFsEntry* config = k1_host_fs_find(config_filename);
+  CHECK(config && bridge_fs_classify_config(config->data, config->len, sizeof(CONFIG)) == CFG_LOAD,
+        "primary_roundtrip_record");
+  show = k1_host_fs_find(K1_SHOW_STATE_FILE);
+  K1ShowState decoded {};
+  CHECK(show && k1_show_state_decode(show->data, show->len, &decoded), "show_roundtrip_record");
+  CHECK(!decoded.enable_secondary && decoded.primary.photons == 0.625f &&
+        decoded.secondary.photons == 0.25f, "saved_exact_live_state");
+
+  k1_boot_safe_mode = true;
+  CONFIG.PHOTONS = 0.9f;
+  ENABLE_SECONDARY_LEDS = true;
+  init_fs();
+  CHECK(CONFIG.PHOTONS == CONFIG_DEFAULTS.PHOTONS, "safe_mode_retains_primary_default");
+  CHECK(ENABLE_SECONDARY_LEDS, "safe_mode_retains_secondary_default");
+
+  k1_boot_safe_mode = false;
+  CONFIG.PHOTONS = 0.9f;
+  ENABLE_SECONDARY_LEDS = true;
+  init_fs();
+  CHECK(CONFIG.PHOTONS == 0.625f && !ENABLE_SECONDARY_LEDS, "normal_boot_restores_show");
+  CHECK(LittleFS.remove(K1_SHOW_STATE_FILE), "remove_show_for_config_only_boot");
+  CONFIG.PHOTONS = 0.9f;
+  ENABLE_SECONDARY_LEDS = true;
+  init_fs();
+  CHECK(CONFIG.PHOTONS == 0.625f && ENABLE_SECONDARY_LEDS, "legacy_config_only_boot");
+
+  config_save_file.close();
+  k1_host_fs_reset();
+  memcpy(&CONFIG, &CONFIG_DEFAULTS, sizeof(CONFIG));  // fresh boot starts from compiled defaults
+  ENABLE_SECONDARY_LEDS = true;
+  init_fs();
+  CHECK(CONFIG.PHOTONS == CONFIG_DEFAULTS.PHOTONS && ENABLE_SECONDARY_LEDS,
+        "fresh_boot_defaults");
+  puts("checked show save and boot ok");
+  return 0;
+}
+
 int main() {
   update_config_filename(FIRMWARE_VERSION);
   memcpy(&CONFIG, &CONFIG_DEFAULTS, sizeof(CONFIG));
   if (mode_requests() != 0) return 1;
   if (preset_requests() != 0) return 1;
+  if (directed_control_cases() != 0) return 1;
+  if (checked_show_save_and_boot() != 0) return 1;
   return 0;
 }
 """
@@ -227,7 +344,7 @@ def test_mode_and_preset_requests_transfer_complete_and_are_never_lost(tmp_path)
         FW / "control" / "k1_effect_queue.cpp",
         FW / "director" / "k1_edgemixer.cpp",
     ]
-    cmd = [cc, "-std=c++17", "-O1", "-g", "-fno-fast-math", "-w", "-pthread",
+    cmd = [cc, "-std=c++17", "-O1", "-g", "-fno-fast-math", "-w", "-pthread", "-DK1_BOOTLOOP_GUARD_V1",
            *(["-fsanitize=thread"] if tsan else []),
            *[f"-D{d}" for d in osr.DEFINES if d != "K1_SERIAL_REPLAY_HOST"],
            "-I", str(osr.STUBS), "-I", str(ROOT / "scripts" / "regression-harness" / "golden"),

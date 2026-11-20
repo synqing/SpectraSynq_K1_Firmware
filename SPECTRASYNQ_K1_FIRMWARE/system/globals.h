@@ -1247,7 +1247,7 @@ bool palette_owns_colour_source(bool secondary_channel);   // Row 3 → globals.
 bool palette_owns_render_colour_source();                  // Row 3 → globals.cpp
 
 // Add near the other configuration flags
-inline bool ENABLE_SECONDARY_LEDS = false; // NOTE: this default is dead — .ino:196 force-assigns =true at boot. Phase 1 2026-05-20: comment clarified (do NOT change source default to true: would have zero effect since runtime override always wins).
+inline bool ENABLE_SECONDARY_LEDS = false; // setup() enables dual-channel output before saved-show restore.
 
 // Add the secondary mode flag to control which channel is being modified
 inline bool secondaryMode = false; // Toggle for controlling primary vs secondary strip parameters

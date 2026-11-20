@@ -9,7 +9,7 @@
 #include "globals.h"
 
 RenderParams build_primary_render_params() {
-  RenderParams p;
+  RenderParams p = {};
 
   // Mutated-for-secondary fields (live CONFIG).
   p.LIGHTSHOW_MODE      = CONFIG.LIGHTSHOW_MODE;

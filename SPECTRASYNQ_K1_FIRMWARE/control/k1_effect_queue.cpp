@@ -15,6 +15,7 @@
 // ============================================================================
 
 #include "k1_effect_queue.h"
+#include "render_params.h"
 
 #include <Arduino.h>
 #include <math.h>
@@ -142,14 +143,9 @@ ChannelTransition g_transition[2] = {};
 
 K1QueueXfadeScratch g_xfade_scratch[2];
 
-// Crossfade overlay temp-apply bookkeeping (Core 1 render scope only).
-K1ChannelPreset g_xfade_saved_live[2];
-bool g_xfade_overlay_applied[2] = { false, false };
-
 // --- Field application helpers -------------------------------------------------
 
-// Write the 15 fields to the live channel WITHOUT persistence side effects
-// (used both by the frame-boundary commit and the crossfade temp-apply).
+// Write the 15 fields to the live channel WITHOUT persistence side effects.
 void apply_preset_fields(bool secondary, const K1ChannelPreset& p) {
   if (!secondary) {
     CONFIG.LIGHTSHOW_MODE       = p.lightshow_mode;
@@ -626,26 +622,34 @@ void k1_queue_disarm_all() {
   queue_unlock();
 }
 
-bool k1_queue_request_commit(bool cued, uint32_t now_ms) {
+static bool publish_armed_drafts(bool cued, uint32_t now_ms, uint8_t channel_mask) {
   ChannelDraft* drafts = g_draft[producer_slot()];
-  if (!drafts[K1Q_PRIMARY].armed && !drafts[K1Q_SECONDARY].armed) {
-    return false;  // nothing armed by this caller: nothing to publish
-  }
   queue_lock();
+  bool published = false;
   for (uint8_t ch = 0; ch < 2; ch++) {
-    if (drafts[ch].armed) {
+    if ((channel_mask & (1u << ch)) && drafts[ch].armed) {
       g_mailbox.preset[ch] = drafts[ch].preset;  // complete preset, latest wins
       g_mailbox.armed[ch] = true;
+      drafts[ch].armed = false;  // the next edit re-seeds this channel
+      published = true;
     }
   }
-  g_mailbox.cued = cued;
-  g_mailbox.request_ms = now_ms;
-  g_mailbox.seq = ++g_mailbox_seq;
-  g_mailbox.pending = true;
+  if (published) {
+    g_mailbox.cued = cued;
+    g_mailbox.request_ms = now_ms;
+    g_mailbox.seq = ++g_mailbox_seq;
+    g_mailbox.pending = true;
+  }
   queue_unlock();
-  drafts[K1Q_PRIMARY].armed = false;   // published: the next edit re-seeds
-  drafts[K1Q_SECONDARY].armed = false;
-  return true;
+  return published;
+}
+
+bool k1_queue_request_commit(bool cued, uint32_t now_ms) {
+  return publish_armed_drafts(cued, now_ms, (1u << K1Q_PRIMARY) | (1u << K1Q_SECONDARY));
+}
+
+bool k1_queue_request_immediate_commit(bool secondary, uint32_t now_ms) {
+  return publish_armed_drafts(false, now_ms, 1u << channel_index(secondary));
 }
 
 bool k1_queue_commit_pending() {
@@ -793,9 +797,27 @@ void k1_effect_queue_frame_tick(uint32_t now_ms) {
   queue_unlock();
 }
 
+RenderParams build_xfade_render_params(const K1ChannelPreset& incoming) {
+  RenderParams p = build_primary_render_params();
+  p.LIGHTSHOW_MODE      = incoming.lightshow_mode;
+  p.PHOTONS             = incoming.photons;
+  p.CHROMA              = incoming.chroma;
+  p.MOOD                = incoming.mood;
+  p.SATURATION          = incoming.saturation;
+  p.MIRROR_ENABLED      = incoming.mirror_enabled;
+  p.AUTO_COLOR_SHIFT    = incoming.auto_color_shift;
+  p.INCANDESCENT_FILTER = incoming.incandescent_filter;
+  p.INCANDESCENT_MODE   = incoming.incandescent_mode;
+  p.PALETTE_MODE_ENABLED = incoming.palette_mode_enabled;
+  p.PALETTE_INDEX        = incoming.palette_index;
+  p.xfade_incoming      = true;
+  p.xfade_prism_count   = incoming.prism_count;
+  return p;
+}
+
 bool k1_queue_xfade_overlay_begin(bool secondary, uint32_t now_ms,
                                   float* gain_out, float* gain_in,
-                                  uint8_t* incoming_mode, float* incoming_prism) {
+                                  K1ChannelPreset* incoming) {
   const uint8_t ch = channel_index(secondary);
   ChannelTransition& tr = g_transition[ch];
   if (tr.phase != K1Q_XFADE) {
@@ -808,25 +830,8 @@ bool k1_queue_xfade_overlay_begin(bool secondary, uint32_t now_ms,
   // Equal-power blend (spec §2): sqrt ramps keep perceived energy constant.
   *gain_out = sqrtf(1.0f - t);
   *gain_in = sqrtf(t);
-  *incoming_mode = tr.target.lightshow_mode;
-  *incoming_prism = tr.target.prism_count;
-
-  // Temp-apply the incoming fields to the live param sources so the incoming
-  // render pass (build_*_render_params + the SECONDARY_* global reads) sees
-  // the target configuration. Restored in k1_queue_xfade_overlay_end().
-  g_xfade_saved_live[ch] = k1_queue_capture_live(secondary);
-  apply_preset_fields(secondary, tr.target);
-  g_xfade_overlay_applied[ch] = true;
+  *incoming = tr.target;
   return true;
-}
-
-void k1_queue_xfade_overlay_end(bool secondary) {
-  const uint8_t ch = channel_index(secondary);
-  if (!g_xfade_overlay_applied[ch]) {
-    return;
-  }
-  apply_preset_fields(secondary, g_xfade_saved_live[ch]);
-  g_xfade_overlay_applied[ch] = false;
 }
 
 K1QueueXfadeScratch* k1_queue_xfade_scratch(bool secondary) {

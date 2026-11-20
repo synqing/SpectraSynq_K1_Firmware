@@ -88,12 +88,12 @@ void update_config_filename(uint32_t input) {
   // config_filename, so this one branch keeps the SPH /CONFIG_*.BIN unreachable
   // under the flag. Missing PDM file at boot -> compiled defaults (load_config
   // open-fail path), NEVER the SPH config.
-  snprintf(config_filename, 24, "/CONFIG_PDM_%05lu.BIN", input);
+  snprintf(config_filename, 24, "/CONFIG_PDM_%05lu.BIN", static_cast<unsigned long>(input));
 #elif defined(K1_MIC_IM69D_PDM_V1)
   // IM69 namespace — distinct from both SPH (/CONFIG_*.BIN) and IM73D (/CONFIG_PDM_*).
-  snprintf(config_filename, 24, "/CONFIG_IM69_%05lu.BIN", input);
+  snprintf(config_filename, 24, "/CONFIG_IM69_%05lu.BIN", static_cast<unsigned long>(input));
 #else
-  snprintf(config_filename, 24, "/CONFIG_%05lu.BIN", input);
+  snprintf(config_filename, 24, "/CONFIG_%05lu.BIN", static_cast<unsigned long>(input));
 #endif
 }
 
@@ -196,21 +196,21 @@ void restore_defaults() {
 // untouchable. The whole CONFIG struct is saved, including live PDM cal fields —
 // those on-disk cal fields are informational only: the boot force-invalidate in
 // system.h scrubs them and the cal profile file is the cal authority.
-void save_config() {
+bool save_config_checked() {
   // Crash-safety: never open the config file when internal RAM can't afford it
   // (would abort() inside fopen, before the failed-open guard). Re-arm the
   // check_settings() deferred-save so it retries once heap recovers.
   if (!bridge_fs_internal_heap_ok("save_config")) {
     next_save_time = millis() + 5000;
     settings_updated = true;
-    return;
+    return false;
   }
   // Build the unchanged record before parking rendering. No flash access here.
   uint8_t config_buffer[512] = {};
   ConfigBlobHeader header;
-  bridge_fs_fill_header(&header, reinterpret_cast<const uint8_t*>(&CONFIG), sizeof(CONFIG));
-  memcpy(config_buffer, &header, sizeof(header));
   memcpy(config_buffer + sizeof(header), &CONFIG, sizeof(CONFIG));
+  bridge_fs_fill_header(&header, config_buffer + sizeof(header), sizeof(CONFIG));
+  memcpy(config_buffer, &header, sizeof(header));
   {
     K1_TRACE_SCOPE("persist_park_wait");
     lock_leds();
@@ -233,14 +233,14 @@ void save_config() {
     unlock_leds();
     next_save_time = millis() + 5000;
     settings_updated = true;
-    return;
+    return false;
   } else {
     if (!file.seek(0)) {
       file.close();
       unlock_leds();
       next_save_time = millis() + 5000;
       settings_updated = true;
-      return;
+      return false;
     }
     // N1: write [ConfigBlobHeader][raw CONFIG bytes] zero-padded to 512. The
     // header (magic+version+length+crc32) lets load_config() detect a truncated
@@ -258,7 +258,7 @@ void save_config() {
       unlock_leds();
       next_save_time = millis() + 5000;
       settings_updated = true;
-      return;
+      return false;
     }
 
     if (debug_mode) {
@@ -275,6 +275,11 @@ void save_config() {
 #ifdef K1_EMU_FIXTURE
   k1_emu_fixture_note_save("config", true);
 #endif
+  return true;
+}
+
+void save_config() {
+  (void)save_config_checked();
 }
 
 // Save configuration to LittleFS a few seconds from now
@@ -725,7 +730,12 @@ void init_fs() {
   load_config();
   // Soft restore of secondary/edge/show overlay; missing or corrupt file is a
   // no-op (primary CONFIG from load_config() remains authoritative alone).
-  (void)k1_show_state_load();
+#ifdef K1_BOOTLOOP_GUARD_V1
+  if (!k1_boot_safe_mode)
+#endif
+  {
+    (void)k1_show_state_load();
+  }
   load_calibration_profile_if_config_invalid();
 #endif
   unlock_leds();

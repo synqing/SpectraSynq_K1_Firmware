@@ -135,6 +135,13 @@ struct K1OnsetBeatEvent {
   uint32_t kick_event_id;
   uint32_t snare_event_id;
   uint32_t hihat_event_id;
+  // Last hit payloads remain paired with each event id across audio hops.
+  float last_kick_strength;
+  float last_snare_strength;
+  float last_hihat_strength;
+  uint32_t last_kick_ms;
+  uint32_t last_snare_ms;
+  uint32_t last_hihat_ms;
 #endif
 };
 

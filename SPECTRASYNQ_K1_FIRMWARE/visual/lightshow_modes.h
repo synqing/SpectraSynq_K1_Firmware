@@ -258,14 +258,17 @@ inline const CRGBPalette16& cached_gradient_palette(uint8_t palette_index, bool 
 }
 
 inline bool render_params_palette_owns_colour(const RenderParams* rp, bool render_secondary) {
+  if (rp != nullptr && rp->xfade_incoming) return rp->PALETTE_MODE_ENABLED;
   return render_secondary ? SECONDARY_PALETTE_MODE_ENABLED : (rp != nullptr && rp->PALETTE_MODE_ENABLED);
 }
 
 inline uint8_t render_params_palette_index(const RenderParams* rp, bool render_secondary) {
+  if (rp != nullptr && rp->xfade_incoming) return rp->PALETTE_INDEX;
   return render_secondary ? SECONDARY_PALETTE_INDEX : (rp != nullptr ? rp->PALETTE_INDEX : CONFIG.PALETTE_INDEX);
 }
 
 inline bool render_params_auto_colour_shift(const RenderParams* rp, bool render_secondary) {
+  if (rp != nullptr && rp->xfade_incoming) return rp->AUTO_COLOR_SHIFT;
   return render_secondary ? SECONDARY_AUTO_COLOR_SHIFT : (rp != nullptr ? rp->AUTO_COLOR_SHIFT : CONFIG.AUTO_COLOR_SHIFT);
 }
 
@@ -456,7 +459,8 @@ inline CRGB16 palette_chroma_colour_with_offset(const CRGBPalette16& pal, SQ15x1
     k1_pin_palette_dominant_bin = dominant_bin;
     k1_pin_palette_index = vp_render_secondary_channel ? SECONDARY_PALETTE_INDEX : CONFIG.PALETTE_INDEX;
 #endif
-    return palette_manual_colour(pal, SQ15x16(held_centroid_hue), brightness);
+    const float shifted = held_centroid_hue + (isfinite(hue_offset) ? hue_offset : 0.0f);
+    return palette_manual_colour(pal, SQ15x16(shifted - floorf(shifted)), brightness);
   }
 
   float hue = atan2f(y, x) / TWO_PI_F;
@@ -792,7 +796,7 @@ void light_mode_quantum_collapse();
 
 void light_mode_bloom_fast(CRGB16* leds_prev_buffer);
 
-void light_mode_aurora(CRGB16* leds_prev_buffer);  // Aurora — colour-in-motion (BLOOM-family)
+void light_mode_aurora(CRGB16* leds_prev_buffer, ChannelEffectState& fx);  // Aurora — colour-in-motion (BLOOM-family)
 void light_mode_spectrum_river(CRGB16* leds_prev_buffer);  // Spectrum River — spectrum-as-space, flowed outward (WAVEFORM-family)
 void light_mode_spectrum_river_v2(CRGB16* leds_prev_buffer, ChannelEffectState& fx);  // SRv2 — bass-energy breathing tide
 void light_mode_ember(CRGB16* leds_prev_buffer, ChannelEffectState& fx);  // Ember Field — centre-anchored energy-bloom glow
@@ -1139,7 +1143,7 @@ inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
   } else if (mode == LIGHT_MODE_QUANTUM_COLLAPSE) {
     light_mode_quantum_collapse();   // mode 6 — non-deterministic; marked nondet=1, NOT Tier A
   } else if (mode == LIGHT_MODE_AURORA) {
-    light_mode_aurora(leds_16_prev);
+    light_mode_aurora(leds_16_prev, effect_state_primary);
   } else if (mode == LIGHT_MODE_COMET) {
     memcpy(leds_16, leds_16_prev, sizeof(CRGB16) * NATIVE_RESOLUTION);
     light_mode_comet(effect_state_primary);

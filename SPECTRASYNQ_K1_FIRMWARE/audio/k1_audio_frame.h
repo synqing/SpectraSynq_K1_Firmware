@@ -76,6 +76,7 @@ struct K1AudioFrame {
   // AP produces both edges in this generation; VP reads one coherent pair.
   float palette_travel[2];
   float palette_mix[2];
+  float afe2_brightness_scale = 1.0f;
 #endif
 };
 

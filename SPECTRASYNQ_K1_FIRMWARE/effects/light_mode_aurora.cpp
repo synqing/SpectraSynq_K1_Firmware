@@ -26,16 +26,22 @@ static const float    AURORA_PROP_MOOD   = 1.20f;     // + this * MOOD
 static const float    AURORA_TRAIL_ALPHA = 0.98f;     // long trail => fills full strip
 static const uint16_t AURORA_EDGE_FADE   = 6;         // only outer px softened
 
-void light_mode_aurora(CRGB16* leds_prev_buffer) {
+void light_mode_aurora(CRGB16* leds_prev_buffer, ChannelEffectState& fx) {
   const RenderParams* rp = active_render_params();
   const bool render_secondary = vp_render_secondary_channel;
+
+  const uint32_t now = millis();
+  const float dt = !fx.aurora_last_ms || led_thread_halt ? 1.0f / 120.0f :
+      fminf(0.05f, float(now - fx.aurora_last_ms) * 0.001f);
+  if (!led_thread_halt) fx.aurora_last_ms = now;
+  const float frames = dt * 120.0f;
 
   memset(leds_16, 0, sizeof(CRGB16) * NATIVE_RESOLUTION);
 
   // 1. Transport: re-inject per-channel history propagated outward, long trail.
   const float prop_scale = float(NATIVE_RESOLUTION) / 128.0f;
-  const float propagate  = (AURORA_PROP_BASE + AURORA_PROP_MOOD * float(rp->MOOD)) * prop_scale;
-  draw_sprite(leds_16, leds_prev_buffer, NATIVE_RESOLUTION, NATIVE_RESOLUTION, propagate, SQ15x16(AURORA_TRAIL_ALPHA));
+  const float propagate  = (AURORA_PROP_BASE + AURORA_PROP_MOOD * float(rp->MOOD)) * prop_scale * frames;
+  draw_sprite(leds_16, leds_prev_buffer, NATIVE_RESOLUTION, NATIVE_RESOLUTION, propagate, SQ15x16(powf(AURORA_TRAIL_ALPHA, frames)));
 
   // 2. Colour via the proven BLOOM colour authority (palette mode -> palette;
   //    chromatic default -> note-sum HSV + auto-shift). Full brightness.

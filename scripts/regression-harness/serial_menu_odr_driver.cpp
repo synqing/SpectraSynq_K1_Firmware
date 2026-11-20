@@ -25,6 +25,7 @@ bool k1_queue_any_armed() { return false; }
 K1ChannelPreset* k1_queue_arm_begin(bool) { return nullptr; }
 void k1_queue_arm_preset(bool, const K1ChannelPreset&) {}
 bool k1_queue_request_commit(bool, uint32_t) { return false; }
+bool k1_queue_request_immediate_commit(bool, uint32_t) { return false; }
 bool k1_queue_mode_enabled() { return false; }
 uint8_t k1_queue_transition_style() { return 0; }
 uint16_t k1_queue_dip_ms() { return 0; }

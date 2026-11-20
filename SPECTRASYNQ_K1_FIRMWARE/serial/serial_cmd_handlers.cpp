@@ -1380,7 +1380,7 @@ bool serial_cmd_dispatch_edge_mixer(const char* command_type, char* command_data
 // ---------------------------------------------------------------------------
 // serial_cmd_dispatch_preset — the "Set CONFIG preset" handler, lifted VERBATIM
 // from parse_command()'s ungated ladder (serial_menu.h "Set CONFIG preset"). The
-// single "preset" command validates command_data against 5 theme names, then calls
+// single "preset" command validates command_data against theme and pairing names, then calls
 // set_preset() (presets.h, forward-declared extern above) + save_config_delayed().
 // The `if (false) {}` opener keeps the branch a statement-identical
 // `else if (strcmp(command_type, "<name>") == 0)`. Returns true iff matched; false
@@ -1399,6 +1399,10 @@ bool serial_cmd_dispatch_preset(const char* command_type, char* command_data) {
       else if (strcmp(command_data, "incandescent") == 0) { good = true; }
       else if (strcmp(command_data, "white")        == 0) { good = true; }
       else if (strcmp(command_data, "classic")      == 0) { good = true; }
+      else if (strcmp(command_data, "harmony_rhythm") == 0) { good = true; }
+      else if (strcmp(command_data, "deep_flow")     == 0) { good = true; }
+      else if (strcmp(command_data, "beat_theatre")  == 0) { good = true; }
+      else if (strcmp(command_data, "club")          == 0) { good = true; }
 
       else { // Bad preset name
         bad_command(command_type, command_data);

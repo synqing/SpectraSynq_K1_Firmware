@@ -109,15 +109,14 @@ void light_mode_waveform_hybrid_k1(CRGB16* leds_prev_buffer, ChannelEffectState&
   if (dt > 0.05f)  dt = 0.05f;
 
   // ---- audio (value-copy snapshots) ----------------------------------------
-  // Snapshot is refreshed every AP frame via k1_audio_snapshot_update() in the
-  // main .ino (not STM-gated). Still OR with the live global peak so a torn or
-  // one-frame-stale snapshot cannot black the plate while AP peak_scaled is hot
-  // (Bench Unit 2 2026-08-09: silence cleared, peak~0.7, glass still looked dead).
   const K1AudioSnapshot snap = k1_vp_audio_snapshot_read();
-  // During prepared-show playback the snapshot is the only source: the live
-  // microphone peak must not move the dot or the colour walk.
+#ifdef K1_AUDIO_FRAME_V1
+  const float peak = wfhyb_clamp01(snap.peak_scaled);
+#else
+  // Legacy builds have no render-top audio frame.
   const float live_peak = k1_vp_prepared_active() ? 0.0f : float(waveform_peak_scaled);
   const float peak = wfhyb_clamp01(fmaxf(snap.peak_scaled, live_peak));
+#endif
   const bool  silence = snap.silence && (peak < WFHYB_PRESENCE_FLOOR);
 
   // Signal-presence envelope (audioConfidence analogue): fast rise, ~500 ms

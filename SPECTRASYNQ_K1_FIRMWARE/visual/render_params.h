@@ -45,6 +45,11 @@ struct RenderParams {
   SQ15x16  chroma_val;
   bool     chromatic_mode;
   SQ15x16  hue_shifting_mix;
+
+  // Incoming crossfade pass only. The secondary palette helpers normally read
+  // live globals, so mark the snapshot that carries its private palette.
+  bool     xfade_incoming;
+  float    xfade_prism_count;
 };
 
 // Build a snapshot of the live PRIMARY render params (global CONFIG + colour state).
@@ -53,6 +58,9 @@ RenderParams build_primary_render_params();
 // Build the SECONDARY render params: primary snapshot with the 9 SECONDARY_*
 // overrides applied; all other fields stay at their primary values.
 RenderParams build_secondary_render_params();
+
+struct K1ChannelPreset;
+RenderParams build_xfade_render_params(const K1ChannelPreset& incoming);
 
 // Fixed-depth, heap-free params stack (max depth 2). push() caps at the top
 // slot; pop() unwinds; active() returns the current top, or a freshly-built

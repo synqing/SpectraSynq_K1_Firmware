@@ -204,7 +204,8 @@ class ShowStateStaticContractTest(unittest.TestCase):
 
     def test_save_calls_immediate_save_config(self):
         save = function_body(self.show_cpp, "k1_show_state_save")
-        self.assertIn("save_config()", save)
+        self.assertIn("if (!save_config_checked())", save)
+        self.assertLess(save.index("save_config_checked()"), save.index("LittleFS.open("))
         self.assertNotIn("save_config_delayed()", save)
 
     def test_apply_uses_fields_without_delayed_save(self):

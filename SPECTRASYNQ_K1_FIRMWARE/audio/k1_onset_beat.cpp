@@ -158,10 +158,10 @@ uint8_t sbv2_clamp_hi_to_snapshot_nyquist(uint8_t lo, uint8_t hi, uint8_t safe_h
   return safe_hi < hi ? safe_hi : hi;
 }
 
-float sbv2_median(const float* ring, uint8_t n) {
+float sbv2_median(const float* ring, uint8_t first, uint8_t n) {
   if (n == 0) return 0.0f;
   float tmp[K1V2_FLUX_RING];
-  for (uint8_t i = 0; i < n; ++i) tmp[i] = ring[i];
+  for (uint8_t i = 0; i < n; ++i) tmp[i] = ring[(first + i) % K1V2_FLUX_RING];
   for (uint8_t i = 1; i < n; ++i) {  // insertion sort (n<=16)
     float key = tmp[i];
     int j = int(i) - 1;
@@ -178,7 +178,8 @@ float sbv2_threshold_env(float flux) {
   if (g_v2.flux_count < K1V2_FLUX_RING) ++g_v2.flux_count;
 
   uint8_t win = (g_v2.flux_count < K1V2_MEDIAN_WIN) ? g_v2.flux_count : K1V2_MEDIAN_WIN;
-  float median = sbv2_median(g_v2.flux_ring, win);
+  const uint8_t first = (g_v2.flux_widx + K1V2_FLUX_RING - win) % K1V2_FLUX_RING;
+  float median = sbv2_median(g_v2.flux_ring, first, win);
   float th = median * K1V2_THRESH_MUL + K1V2_THRESH_OFF;
   if (th < K1V2_THRESH_FLOOR) th = K1V2_THRESH_FLOOR;
   float env = flux - th;
@@ -284,16 +285,24 @@ bool sbv2_run(const K1AudioSnapshot& audio, K1OnsetBeatEvent& event) {
                                                        audio.nyquist_safe_bin_hi);
   uint8_t hihat_hi = sbv2_clamp_hi_to_snapshot_nyquist(K1V2_HIHAT_LO, K1V2_HIHAT_HI,
                                                        audio.nyquist_safe_bin_hi);
+  uint8_t hihat_lo = K1V2_HIHAT_LO;
+  // When a high note offset puts the entire nominal band above Nyquist, use
+  // the highest valid bin (still above the snare band).
+  if (audio.nyquist_safe_bin_hi > K1V2_SNARE_HI &&
+      audio.nyquist_safe_bin_hi <= K1V2_HIHAT_LO) {
+    hihat_hi = audio.nyquist_safe_bin_hi;
+    hihat_lo = hihat_hi - 1;
+  }
 
   float full_flux  = sbv2_band_flux(spec, g_v2.prev_spec, K1V2_TRANS_LO, trans_hi);
   float kick_flux  = sbv2_band_flux(spec, g_v2.prev_spec, K1V2_KICK_LO,  K1V2_KICK_HI);
   float snare_flux = sbv2_band_flux(spec, g_v2.prev_spec, K1V2_SNARE_LO, K1V2_SNARE_HI);
-  float hihat_flux = sbv2_band_flux(spec, g_v2.prev_spec, K1V2_HIHAT_LO, hihat_hi);
+  float hihat_flux = sbv2_band_flux(spec, g_v2.prev_spec, hihat_lo, hihat_hi);
 
   // normalise band flux by bin count so the EMA threshold is bin-count-agnostic
   float kick_n  = sbv2_band_normalise(kick_flux,  K1V2_KICK_LO,  K1V2_KICK_HI);
   float snare_n = sbv2_band_normalise(snare_flux, K1V2_SNARE_LO, K1V2_SNARE_HI);
-  float hihat_n = sbv2_band_normalise(hihat_flux, K1V2_HIHAT_LO, hihat_hi);
+  float hihat_n = sbv2_band_normalise(hihat_flux, hihat_lo, hihat_hi);
 
   // OUTPUT-PERMISSION-ONLY gate: warmup + activity floor. Decides emission only;
   // stats updates below run regardless. Activity keys on the spectral ENERGY
@@ -336,9 +345,21 @@ bool sbv2_run(const K1AudioSnapshot& audio, K1OnsetBeatEvent& event) {
   if (hihat_fired && hihat_str > g_v2.hihat_level) g_v2.hihat_level = hihat_str;
 
   if (fired)       g_v2.trans_id++;
-  if (kick_fired)  g_v2.kick_id++;
-  if (snare_fired) g_v2.snare_id++;
-  if (hihat_fired) g_v2.hihat_id++;
+  if (kick_fired) {
+    g_v2.kick_id++;
+    event.last_kick_strength = kick_str;
+    event.last_kick_ms = audio.frame_ms;
+  }
+  if (snare_fired) {
+    g_v2.snare_id++;
+    event.last_snare_strength = snare_str;
+    event.last_snare_ms = audio.frame_ms;
+  }
+  if (hihat_fired) {
+    g_v2.hihat_id++;
+    event.last_hihat_strength = hihat_str;
+    event.last_hihat_ms = audio.frame_ms;
+  }
 
   event.transient = fired;
   event.kick      = kick_fired;

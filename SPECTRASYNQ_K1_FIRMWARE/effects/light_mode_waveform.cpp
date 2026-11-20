@@ -4,9 +4,14 @@ void light_mode_waveform(CRGB16* leds_previous, CRGB16& last_color, float& wavef
                          float& shift_accum, uint32_t& last_frame_ms) {
   const RenderParams* rp = active_render_params();
   (void)leds_previous;
-  (void)shift_accum;
-  (void)last_frame_ms;
-  SQ15x16 smoothed_peak_fixed = SQ15x16(waveform_peak_scaled) * 0.08 + SQ15x16(waveform_peak_scaled_last) * 0.92;
+  const uint32_t now = millis();
+  const float dt = !last_frame_ms || led_thread_halt ? 1.0f / 120.0f :
+      fminf(0.05f, float(now - last_frame_ms) * 0.001f);
+  if (!led_thread_halt) last_frame_ms = now;
+  const float frames = dt * 120.0f;
+  const float peak_hold = powf(0.92f, frames);
+  SQ15x16 smoothed_peak_fixed = SQ15x16(waveform_peak_scaled) * (1.0f - peak_hold)
+                              + SQ15x16(waveform_peak_scaled_last) * peak_hold;
   waveform_peak_scaled_last = float(smoothed_peak_fixed);
 
   CRGB16 current_sum_color = {0,0,0};
@@ -73,7 +78,7 @@ void light_mode_waveform(CRGB16* leds_previous, CRGB16& last_color, float& wavef
 
   float abs_amp = fabsf(waveform_peak_scaled);
   if (abs_amp > 1.0f) abs_amp = 1.0f;
-  SQ15x16 dynamic_fade_amount = SQ15x16(1.0f - (0.10f * abs_amp));
+  SQ15x16 dynamic_fade_amount = SQ15x16(powf(1.0f - 0.10f * abs_amp, frames));
 
   for (uint16_t i = 0; i < NATIVE_RESOLUTION; i++) {
     leds_16[i].r *= dynamic_fade_amount;
@@ -89,10 +94,15 @@ void light_mode_waveform(CRGB16* leds_previous, CRGB16& last_color, float& wavef
   float safe_sensitivity = (rp->SENSITIVITY < 0.01f) ? 0.01f : rp->SENSITIVITY;
   amp *= 0.7f / safe_sensitivity;
 
-  if (rp->MIRROR_ENABLED) {
-    waveform_shift_upper_half_up(leds_16, 1);
-  } else {
-    shift_leds_up(leds_16, 1);
+  shift_accum += frames;
+  const uint16_t shift = uint16_t(shift_accum);
+  shift_accum -= float(shift);
+  if (shift > 0) {
+    if (rp->MIRROR_ENABLED) {
+      waveform_shift_upper_half_up(leds_16, shift);
+    } else {
+      shift_leds_up(leds_16, shift);
+    }
   }
 
   uint16_t pos = rp->MIRROR_ENABLED

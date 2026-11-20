@@ -1463,7 +1463,7 @@ void serial_adjust_target_mode(int8_t delta) {
     USBSerial.print(serial_mode_name(pending->lightshow_mode));
     USBSerial.println(") - press \\ to commit");
   } else {
-    k1_queue_request_commit(false, millis());
+    k1_queue_request_immediate_commit(target_secondary, millis());
     serial_print_mode_line(target_secondary ? "SECONDARY_MODE" : "MODE",
                            pending->lightshow_mode);
   }
@@ -1506,7 +1506,7 @@ void serial_adjust_target_palette(int8_t delta) {
     USBSerial.print(pending->palette_index);
     USBSerial.println(" - press \\ to commit");
   } else {
-    k1_queue_request_commit(false, millis());
+    k1_queue_request_immediate_commit(target_secondary, millis());
     serial_print_palette_line(target_secondary ? "SECONDARY_PALETTE" : "PALETTE",
                               pending->palette_index);
   }
@@ -1566,7 +1566,7 @@ void serial_queue_slot_load(uint8_t slot_index, bool target_secondary) {
     return;
   }
   k1_queue_arm_preset(target_secondary, preset);
-  k1_queue_request_commit(false, millis());
+  k1_queue_request_immediate_commit(target_secondary, millis());
   USBSerial.print("SLOT ");
   USBSerial.print(slot_index + 1);
   USBSerial.print(" -> ");
@@ -3943,7 +3943,7 @@ void parse_command(char* command_buf) {
 
     // Set CONFIG preset ----------------------------
     // Extracted VERBATIM to serial_cmd_dispatch_preset() in serial_cmd_handlers.cpp:
-    // the single "preset" command (5 theme names -> set_preset() + save_config_delayed()).
+    // the single "preset" command (theme or pairing name -> set_preset() + save_config_delayed()).
     // Returns true iff command_type == "preset" (the body ran); false to fall through to
     // the remaining ladder. UNGATED. Behaviour-preserving — proven byte-for-byte by the
     // serial_struct structural-contract gate (the function-call families the replay
