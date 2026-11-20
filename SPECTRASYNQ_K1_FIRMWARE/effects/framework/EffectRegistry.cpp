@@ -97,6 +97,10 @@ EffectEntry g_registry[] = {
     { legacy_id(LIGHT_MODE_WFHYB_K1_WIDE),        "wfhyb_k1_wide",        "WFHYB K1 WIDE",         nullptr, nullptr, false, false, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_WFHYB_K1_WIDE },
     { legacy_id(LIGHT_MODE_WFHYB_K1_SUM),         "wfhyb_k1_sum",         "WFHYB K1 SUM",          nullptr, nullptr, false, false, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_WFHYB_K1_SUM },
     { legacy_id(LIGHT_MODE_WFHYB_K1_STEP),        "wfhyb_k1_step",        "WFHYB K1 STEP",         nullptr, nullptr, false, false, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_WFHYB_K1_STEP },
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+    { legacy_id(LIGHT_MODE_RESERVED_SB320), "reserved_sb320", "RESERVED", nullptr, nullptr, false, false, AudioDeps::LEVEL, LIGHT_MODE_RESERVED_SB320 },
+    { legacy_id(LIGHT_MODE_BLOOM_RESPONSE), "bloom_response", "BLOOM RESPONSE", nullptr, nullptr, true, true, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_BLOOM_RESPONSE },
+#endif
 
     // ── Native family 0x10/0x11/0x12: the ported-but-dead IEffects go live here ──
     { 0x1001, "beat_pulse_resonant",   "Beat Pulse (Resonant)",  nullptr, nullptr, true, true, AudioDeps::BEAT | AudioDeps::LEVEL,  kNoLegacy },
@@ -160,6 +164,10 @@ constexpr RegId k_reg_ids[] = {
     { legacy_id(LIGHT_MODE_WFHYB_K1_WIDE),         LIGHT_MODE_WFHYB_K1_WIDE },
     { legacy_id(LIGHT_MODE_WFHYB_K1_SUM),          LIGHT_MODE_WFHYB_K1_SUM },
     { legacy_id(LIGHT_MODE_WFHYB_K1_STEP),         LIGHT_MODE_WFHYB_K1_STEP },
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+    { legacy_id(LIGHT_MODE_RESERVED_SB320), LIGHT_MODE_RESERVED_SB320 },
+    { legacy_id(LIGHT_MODE_BLOOM_RESPONSE), LIGHT_MODE_BLOOM_RESPONSE },
+#endif
     { 0x1001, kNoLegacy },
     { 0x1101, kNoLegacy },
     { 0x1201, kNoLegacy },

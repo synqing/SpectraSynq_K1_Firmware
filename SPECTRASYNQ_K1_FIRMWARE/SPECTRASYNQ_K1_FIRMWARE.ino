@@ -292,11 +292,19 @@ void restore_render_runtime(const RenderRuntimeSnapshot& snapshot) {
 // re-seed lazily if it has not). Behaviour is identical to the prior inline
 // chain; nothing about the per-mode orchestration changed.
 #ifdef K1_FE_BLOOM_PITCH_PULSE
-bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history);
+bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool response);
 #endif
 void dispatch_legacy_lightshow(uint8_t mode, RenderChannelState& channel, bool history_seeded) {
   #ifdef K1_FE_BLOOM_PITCH_PULSE
-  if (mode == LIGHT_MODE_BLOOM && render_fe_bloom_motion(*channel.effect, channel.history)) return;
+  if (mode == LIGHT_MODE_BLOOM || mode == LIGHT_MODE_BLOOM_RESPONSE) {
+    const bool response = mode == LIGHT_MODE_BLOOM_RESPONSE;
+    if (render_fe_bloom_motion(*channel.effect, channel.history, response)) return;
+    if (response) {
+      channel.effect->bloom_motion.active = false;
+      light_mode_bloom(channel.history, SQ15x16(1.0), true);
+      return;
+    }
+  }
   channel.effect->bloom_motion.active = false;
 #endif
   if (mode == LIGHT_MODE_GDFT) {

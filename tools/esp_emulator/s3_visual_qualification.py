@@ -22,12 +22,13 @@ def compiled_roster(out: Path) -> list[dict]:
     src = (replay.REPO / "SPECTRASYNQ_K1_FIRMWARE/system/config_types.h").read_text()
     enum = src[src.index("enum lightshow_modes {"):src.index("// Modes removed from the product")]
     fn = src[src.index("inline bool light_mode_is_enabled"):src.index("// Return `mode` if enabled")]
-    names = re.findall(r"^\s*(LIGHT_MODE_\w+)\s*,", enum, re.M)
+    names = re.findall(r"^\s*(LIGHT_MODE_\w+)(?:\s*=\s*\d+)?\s*,", enum, re.M)
     flags=replay.effective_env("k1_fe").get("build_flags",[])
     if isinstance(flags,str): flags=flags.split()
-    variant=any(str(f).startswith("-DK1_WFHYB_M32_VARIANTS_V1") for f in flags)
+    roster_flags = ("K1_WFHYB_M32_VARIANTS_V1", "K1_FE_BLOOM_PITCH_PULSE")
+    defines = "".join(f"#define {flag}\n" for flag in roster_flags if f"-D{flag}" in flags)
     (out/"effective_flags.json").write_text(json.dumps(flags,indent=2)+"\n")
-    code = "#include <cstdint>\n#include <cstdio>\n" + ("#define K1_WFHYB_M32_VARIANTS_V1\n" if variant else "") + enum + fn
+    code = "#include <cstdint>\n#include <cstdio>\n" + defines + enum + fn
     code += '\nint main(){ for(unsigned i=0;i<NUM_MODES;++i) printf("%u %u\\n",i,light_mode_is_enabled(i)); }\n'
     (out / "roster.cpp").write_text(code)
     compiler = shutil.which("clang++") or shutil.which("g++")

@@ -9,6 +9,7 @@ struct K1BloomMotion {
   uint32_t last_us;
   uint16_t phase_us;
   bool active;
+  bool response;
 };
 
 inline CRGB bloom_lerp(const CRGB& a, const CRGB& b, uint8_t fraction) {

@@ -67,6 +67,7 @@ struct K1AudioSnapshot {
   float vu_level;
 #ifdef K1_FE_BLOOM_PITCH_PULSE
   float bloom_pulse;
+  float bloom_response_level;  // Pre-gain RMS relative to 128 PCM counts, with attack headroom.
 #endif
   float novelty;
 #ifdef K1_TEMPO_NOVELTY_LINEAR_V1

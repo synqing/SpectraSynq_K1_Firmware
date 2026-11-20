@@ -39,6 +39,7 @@ void k1_audio_snapshot_update(uint32_t frame_ms) {
   // Experimental fixed reference in pre-gain signed PCM counts. The saved
   // VU floor uses conditioned waveform units and cannot calibrate this value.
   constexpr float reference_rms_counts = 128.0f;
+  next.bloom_response_level = silence ? 0.0f : k1_fe_bloom_input_rms_counts / reference_rms_counts;
   next.bloom_pulse = silence ? 0.0f : fminf(1.0f, k1_fe_bloom_input_rms_counts / reference_rms_counts);
 #endif
 

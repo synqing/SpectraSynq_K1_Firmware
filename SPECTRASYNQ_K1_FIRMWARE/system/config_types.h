@@ -254,6 +254,10 @@ enum lightshow_modes {
   LIGHT_MODE_WFHYB_K1_SUM,          // -- 36: 12-note palette SUM (mode-7 colour idiom on the m32 chassis)
   LIGHT_MODE_WFHYB_K1_STEP,         // -- 37: golden-ratio palette step latched per musical event (refractory)
 
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  LIGHT_MODE_RESERVED_SB320 = 38,  // The separate donor bench owns this ID.
+  LIGHT_MODE_BLOOM_RESPONSE = 39,
+#endif
   NUM_MODES  // used to know the length of this list if it changes in the future
 };
 
@@ -264,6 +268,9 @@ enum lightshow_modes {
 // CHROMAGRAM(1), CHROMAGRAM_DOTS(2), QUANTUM_COLLAPSE(6), VU(10).
 inline bool light_mode_is_enabled(uint8_t mode) {
   switch (mode) {
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+    case LIGHT_MODE_RESERVED_SB320:
+#endif
     case LIGHT_MODE_GDFT:
     case LIGHT_MODE_GDFT_CHROMAGRAM:
     case LIGHT_MODE_GDFT_CHROMAGRAM_DOTS:

@@ -786,7 +786,7 @@ void light_mode_chromagram_gradient();
 
 void light_mode_chromagram_dots();
 
-void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier = SQ15x16(1.0));
+void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier = SQ15x16(1.0), bool response = false);
 
 void light_mode_quantum_collapse();
 
@@ -1095,6 +1095,9 @@ inline void vp_probe_prepare_render(bool palette_mode, float chroma, float satur
 // re-running vp_probe_prepare_render() (which would reset the channel flag/CONFIG).
 // PURE RELOCATION: the switch body, mode order, energy and hash are identical to
 // what vp_probe_render_hash() ran inline before — :vp_probe=all stays byte-identical.
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool response);
+#endif
 inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
 #if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
   const bool previous_override = vp_probe_uses_injected_phase;
@@ -1108,6 +1111,11 @@ inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
     light_mode_chromagram_dots();
   } else if (mode == LIGHT_MODE_BLOOM) {
     light_mode_bloom(leds_16_prev);
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  } else if (mode == LIGHT_MODE_BLOOM_RESPONSE) {
+    if (!render_fe_bloom_motion(effect_state_primary, leds_16_prev, true))
+      light_mode_bloom(leds_16_prev, SQ15x16(1.0), true);
+#endif
   } else if (mode == LIGHT_MODE_BLOOM_FAST) {
     light_mode_bloom_fast(leds_16_prev);
   } else if (mode == LIGHT_MODE_VU) {
@@ -1290,6 +1298,9 @@ inline void vp_run_output_probe() {
   vp_probe_print_mode(LIGHT_MODE_GDFT_CHROMAGRAM_DOTS);
   vp_probe_print_mode(LIGHT_MODE_BLOOM);
   vp_probe_print_mode(LIGHT_MODE_BLOOM_FAST);
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  vp_probe_print_mode(LIGHT_MODE_BLOOM_RESPONSE);
+#endif
   vp_probe_print_mode(LIGHT_MODE_VU);
   vp_probe_print_mode(LIGHT_MODE_WAVEFORM_FAST);
   vp_probe_print_mode(LIGHT_MODE_WAVEFORM);
