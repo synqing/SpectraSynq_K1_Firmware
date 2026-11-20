@@ -331,15 +331,24 @@ struct PresetSlot {
 PresetSlot g_slots[K1_PRESET_SLOT_COUNT] = {};
 bool g_slots_loaded = false;
 
-bool write_slot_bytes(File& file, const void* data, size_t len) {
-  return file.write(reinterpret_cast<const uint8_t*>(data), len) == len;
+// Encode fields individually to retain the existing file format (no struct padding).
+struct SlotBankBytes {
+  uint8_t bytes[8 + K1_PRESET_SLOT_COUNT * sizeof(PresetSlot)];
+  size_t used = 0;
+};
+
+bool write_slot_bytes(SlotBankBytes& bank, const void* data, size_t len) {
+  if (len > sizeof(bank.bytes) - bank.used) return false;
+  memcpy(bank.bytes + bank.used, data, len);
+  bank.used += len;
+  return true;
 }
 
 bool read_slot_bytes(File& file, void* data, size_t len) {
   return file.read(reinterpret_cast<uint8_t*>(data), len) == len;
 }
 
-bool write_preset_record(File& file, const PresetSlot& slot) {
+bool write_preset_record(SlotBankBytes& file, const PresetSlot& slot) {
   const K1ChannelPreset& p = slot.preset;
   uint8_t valid = slot.valid ? 1 : 0;
   uint8_t mirror = p.mirror_enabled ? 1 : 0;
@@ -424,34 +433,54 @@ bool read_preset_record(File& file, PresetSlot& slot) {
   return true;
 }
 
-bool slots_write_file() {
-  File file = LittleFS.open(K1_PRESET_SLOTS_FILE, FILE_WRITE);
-  if (!file) {
-    return false;
-  }
+bool slots_write_file(uint8_t index, const PresetSlot& replacement) {
+  SlotBankBytes bank{};
   uint32_t magic = K1_PRESET_SLOTS_MAGIC;
   uint16_t version = K1_PRESET_SLOTS_VERSION;
   uint16_t slot_count = K1_PRESET_SLOT_COUNT;
   bool ok = true;
-  ok = ok && write_slot_bytes(file, &magic, sizeof(magic));
-  ok = ok && write_slot_bytes(file, &version, sizeof(version));
-  ok = ok && write_slot_bytes(file, &slot_count, sizeof(slot_count));
+  ok = ok && write_slot_bytes(bank, &magic, sizeof(magic));
+  ok = ok && write_slot_bytes(bank, &version, sizeof(version));
+  ok = ok && write_slot_bytes(bank, &slot_count, sizeof(slot_count));
   for (uint8_t i = 0; ok && i < K1_PRESET_SLOT_COUNT; i++) {
-    ok = write_preset_record(file, g_slots[i]);
+    ok = write_preset_record(bank, i == index ? replacement : g_slots[i]);
   }
+  if (!ok) return false;
+
+  constexpr char temp[] = K1_PRESET_SLOTS_FILE ".tmp";
+  File file = LittleFS.open(temp, FILE_WRITE);
+  if (!file) return false;
+  ok = file.write(bank.bytes, bank.used) == bank.used;
   file.close();
-  return ok;
+
+  // Arduino File::close cannot report a flush failure. Check the staged bytes
+  // before replacing the last good bank in one LittleFS rename.
+  if (ok) {
+    File staged = LittleFS.open(temp, FILE_READ);
+    ok = staged && staged.size() == bank.used;
+    uint8_t chunk[64];
+    for (size_t pos = 0; ok && pos < bank.used;) {
+      size_t count = bank.used - pos;
+      if (count > sizeof(chunk)) count = sizeof(chunk);
+      ok = staged.read(chunk, count) == count &&
+           memcmp(chunk, bank.bytes + pos, count) == 0;
+      pos += count;
+    }
+    staged.close();
+  }
+  if (ok && LittleFS.rename(temp, K1_PRESET_SLOTS_FILE)) return true;
+  LittleFS.remove(temp);
+  return false;
 }
 
-void slots_ensure_loaded() {
+bool slots_ensure_loaded() {
   if (g_slots_loaded) {
-    return;
+    return true;
   }
-  g_slots_loaded = true;  // attempt once per boot; absent file = all-invalid
 
   File file = LittleFS.open(K1_PRESET_SLOTS_FILE, FILE_READ);
   if (!file) {
-    return;  // no slots saved yet — every slot stays invalid
+    return !LittleFS.exists(K1_PRESET_SLOTS_FILE);
   }
 
   uint32_t magic = 0;
@@ -465,7 +494,7 @@ void slots_ensure_loaded() {
       version != K1_PRESET_SLOTS_VERSION ||
       slot_count != K1_PRESET_SLOT_COUNT) {
     file.close();
-    return;  // unrecognised file — fail to defaults (all slots invalid)
+    return false;  // Preserve an unreadable bank.
   }
   PresetSlot loaded[K1_PRESET_SLOT_COUNT] = {};
   for (uint8_t i = 0; ok && i < K1_PRESET_SLOT_COUNT; i++) {
@@ -473,11 +502,13 @@ void slots_ensure_loaded() {
   }
   file.close();
   if (!ok) {
-    return;
+    return false;
   }
   for (uint8_t i = 0; i < K1_PRESET_SLOT_COUNT; i++) {
     g_slots[i] = loaded[i];
   }
+  g_slots_loaded = true;
+  return true;
 }
 
 }  // namespace
@@ -664,19 +695,19 @@ bool k1_preset_slot_save(uint8_t slot_index, bool from_secondary) {
   if (slot_index >= K1_PRESET_SLOT_COUNT) {
     return false;
   }
-  slots_ensure_loaded();
-  g_slots[slot_index].preset = k1_queue_capture_live(from_secondary);
-  g_slots[slot_index].valid = true;
-  // Immediate write (spec §3: rare operation, no debounce). Runs on the
-  // serial/loop core — never on the render task.
-  return slots_write_file();
+  if (!slots_ensure_loaded()) return false;
+  const PresetSlot replacement{true, k1_queue_capture_live(from_secondary)};
+  if (!slots_write_file(slot_index, replacement)) return false;
+  g_slots[slot_index] = replacement;
+  g_slots_loaded = true;
+  return true;
 }
 
 bool k1_preset_slot_get(uint8_t slot_index, K1ChannelPreset* out) {
   if (slot_index >= K1_PRESET_SLOT_COUNT || out == nullptr) {
     return false;
   }
-  slots_ensure_loaded();
+  if (!slots_ensure_loaded()) return false;
   if (!g_slots[slot_index].valid) {
     return false;
   }
@@ -688,7 +719,7 @@ bool k1_preset_slot_valid(uint8_t slot_index) {
   if (slot_index >= K1_PRESET_SLOT_COUNT) {
     return false;
   }
-  slots_ensure_loaded();
+  if (!slots_ensure_loaded()) return false;
   return g_slots[slot_index].valid;
 }
 
