@@ -27,6 +27,10 @@
 #define DFORGE_LATTICE_N 8
 #define PRISM_RING_MAX 6
 
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+#include "k1_bloom_motion.h"
+#endif
+
 struct ChannelEffectState {
   // light_mode_vu_dot() statics  (mode disabled 2026-06-02; fields retained)
   SQ15x16 vu_dot_pos_last;            // was static dot_pos_last = 0.0
@@ -186,6 +190,9 @@ struct ChannelEffectState {
   float    wfhyb_sat_ema;             // input saturation EMA; reset with this channel
   float    wfhyb_hold_env;            // signal-presence hold envelope (audioConfidence analogue)
   float    wfhyb_sil_scale;           // silence gate envelope (silentScale analogue)
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  K1BloomMotion bloom_motion;
+#endif
 };
 
 // The two per-channel state globals are defined in globals.h (which includes

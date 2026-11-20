@@ -291,7 +291,14 @@ void restore_render_runtime(const RenderRuntimeSnapshot& snapshot) {
 // already copied this channel's history into leds_16 (waveform-family modes
 // re-seed lazily if it has not). Behaviour is identical to the prior inline
 // chain; nothing about the per-mode orchestration changed.
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history);
+#endif
 void dispatch_legacy_lightshow(uint8_t mode, RenderChannelState& channel, bool history_seeded) {
+  #ifdef K1_FE_BLOOM_PITCH_PULSE
+  if (mode == LIGHT_MODE_BLOOM && render_fe_bloom_motion(*channel.effect, channel.history)) return;
+  channel.effect->bloom_motion.active = false;
+#endif
   if (mode == LIGHT_MODE_GDFT) {
     light_mode_gdft();
   } else if (mode == LIGHT_MODE_GDFT_CHROMAGRAM) {
@@ -584,7 +591,11 @@ void render_queue_xfade_overlay(bool secondary) {
                                         : build_primary_render_params();
   push_render_params(&xfade_params);
   render_lightshow_for_channel(incoming_mode, channel);
-  if (!VP_FIX_PRISM_DEFAULT_OFF && incoming_prism > 0) {
+  if (!VP_FIX_PRISM_DEFAULT_OFF && incoming_prism > 0
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+          && !channel.effect->bloom_motion.active
+#endif
+         ) {
     apply_prism_effect(incoming_prism, 0.25);
   }
   pop_render_params();
@@ -1794,7 +1805,11 @@ void led_thread(void* arg) {
         pop_render_params();
       }
 
-      if (!VP_FIX_PRISM_DEFAULT_OFF && CONFIG.PRISM_COUNT > 0) {
+      if (!VP_FIX_PRISM_DEFAULT_OFF && CONFIG.PRISM_COUNT > 0
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+          && !primary_channel.effect->bloom_motion.active
+#endif
+         ) {
         apply_prism_effect(CONFIG.PRISM_COUNT, 0.25);
       }
 
@@ -1853,7 +1868,11 @@ void led_thread(void* arg) {
           render_lightshow_for_channel(SECONDARY_LIGHTSHOW_MODE, secondary_channel);
 #endif
 
-          if (!VP_FIX_PRISM_DEFAULT_OFF && SECONDARY_PRISM_COUNT > 0) {
+          if (!VP_FIX_PRISM_DEFAULT_OFF && SECONDARY_PRISM_COUNT > 0
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+          && !secondary_channel.effect->bloom_motion.active
+#endif
+         ) {
             apply_prism_effect(SECONDARY_PRISM_COUNT, 0.25);
           }
 
