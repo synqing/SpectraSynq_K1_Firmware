@@ -1,0 +1,11 @@
+Full pytest, same command, two git-archive exports (20 Nov 2026):
+103 failed, 1978 passed, 9 skipped in 203.40s (0:03:23)
+  ^ 4484d446
+103 failed, 1979 passed, 9 skipped in 212.25s (0:03:32)
+  ^ c56bbe58
+Failing test ids identical in both (103; export has no git history or other envs' libdeps). Only-in-merged: 0. Only-in-base: 0.
+
+Boot equals release: BOOM 46-61 s, FE emulator build with both flags, no A/B command: LED payload sha256 64742fa8b91b2073fe3abd1924cf9738a451f53e684f53ed1ff145ecf91b0235 on 4484d446 and on the merged tree.
+Six tracks (Levels, Sgadi Li Mi, Ghosts n Stuff, Dont Know Why, Peg, Solar System; 60-75 s; edge A hue_drive=0, edge B hue_drive=2 pal_map=1): all six cases accepted (SW01 PASS).
+Host tests: tests/test_k1_ab_hue_host.py + tests/test_k1_serial_safety.py: 16 passed.
+Nothing on hardware.

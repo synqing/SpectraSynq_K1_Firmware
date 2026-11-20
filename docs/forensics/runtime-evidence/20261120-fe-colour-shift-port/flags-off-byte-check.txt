@@ -1,0 +1,14 @@
+k1_fe: objects 79 vs 81; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
+k1_hardware: objects 77 vs 79; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
