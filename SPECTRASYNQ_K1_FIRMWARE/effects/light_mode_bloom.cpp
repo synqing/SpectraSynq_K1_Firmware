@@ -1,5 +1,26 @@
 #include "lightshow_modes.h"
 
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+#include "k1_bloom_donor_colour.h"
+
+static CRGB16 bloom_pitch_pulse(const CRGBPalette16& palette, const RenderParams& params) {
+  const float pulse = k1_vp_audio_snapshot_read().bloom_pulse;
+  if (pulse <= 0.0f) return {};
+  float pitches[12];
+  uint8_t colours[12][3];
+  for (unsigned pitch = 0; pitch < 12; ++pitch) {
+    pitches[pitch] = float(chromagram_pregate[pitch]);
+    const auto sample = palette_manual_colour(palette, SQ15x16(pitch / 12.0f), SQ15x16(1));
+    colours[pitch][0] = uint8_t(lroundf(float(sample.r) * 255.0f));
+    colours[pitch][1] = uint8_t(lroundf(float(sample.g) * 255.0f));
+    colours[pitch][2] = uint8_t(lroundf(float(sample.b) * 255.0f));
+  }
+  const auto deposit = sb_audio::compose_reactive_bloom_colour(
+      pitches, colours, unsigned(params.SQUARE_ITER), 1.0f, pulse);
+  return {deposit.channels[0] / 255.0, deposit.channels[1] / 255.0, deposit.channels[2] / 255.0};
+}
+#endif
+
 void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier) { // Accept previous buffer as argument
   const RenderParams* rp = active_render_params();
   // Clear output
@@ -54,6 +75,10 @@ void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier) { // A
       sum_color.g *= sum_color.g;
       sum_color.b *= sum_color.b;
     }
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  } else if (render_params_auto_colour_shift(rp, render_secondary) && !k1_vp_prepared_active()) {
+    sum_color = bloom_pitch_pulse(pal_bl, *rp);
+#endif
   } else {
     sum_color = palette_chroma_colour(pal_bl, SQ15x16(0.0), rp->CHROMA);
   }

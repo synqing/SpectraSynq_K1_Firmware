@@ -841,6 +841,9 @@ void acquire_sample_chunk(uint32_t t_now) {
   }
   im69d_raw_i16_abs_peak = im69d_raw_peak;
   im69d_raw_i16_rms = sqrtf((float)im69d_raw_sum_sq / (float)CONFIG.SAMPLES_PER_CHUNK);
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  k1_fe_bloom_input_rms_counts = im69d_raw_i16_rms;
+#endif
   im69d_raw_i16_near_pct = (float)im69d_raw_near_count / (float)CONFIG.SAMPLES_PER_CHUNK;
 #if K1_AFE2_V1
   // AFE2 exposure: the one loudness meter, fed with the RAW hop (before gain and clamp), so

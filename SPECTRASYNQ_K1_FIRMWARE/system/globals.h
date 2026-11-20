@@ -1004,6 +1004,10 @@ inline float    K1_SILENCE_RMS_EXIT  = 0.08f;     // raw RMS above this → not 
 // peakiness term regardless of level.
 // K1_SILENCE_JOINT_LEVEL_SSL_FRAC deleted 2026-11-11 with the crest x level break path (AFE2 stage 2).
 inline float    k1_silence_peakiness = 0.0f;      // last computed max/mean over the peak window
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+// Written and sampled on the acquisition core, once per active input hop.
+inline float k1_fe_bloom_input_rms_counts = 0.0f;
+#endif
 inline float    k1_silence_rms_raw   = 0.0f;      // last raw per-frame RMS (pre floor-cut), set in calculate_vu()
 
 #ifdef K1_AP_DRIVE_CONTRACT_V1

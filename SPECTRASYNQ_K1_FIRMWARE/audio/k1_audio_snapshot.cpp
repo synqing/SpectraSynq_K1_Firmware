@@ -35,6 +35,12 @@ void k1_audio_snapshot_update(uint32_t frame_ms) {
   next.tempo_novelty = k1_clamp_nonnegative(novelty_linear_curve[k1_previous_spectral_history_index()]);
 #endif
   next.silence = silence;
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  // Experimental fixed reference in pre-gain signed PCM counts. The saved
+  // VU floor uses conditioned waveform units and cannot calibrate this value.
+  constexpr float reference_rms_counts = 128.0f;
+  next.bloom_pulse = silence ? 0.0f : fminf(1.0f, k1_fe_bloom_input_rms_counts / reference_rms_counts);
+#endif
 
   float low_sum = 0.0f;
   float mid_sum = 0.0f;

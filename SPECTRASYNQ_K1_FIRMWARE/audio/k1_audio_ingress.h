@@ -108,8 +108,14 @@ static inline void k1_audio_commit_canonical_frame(const int16_t samples[K1_USB_
   }
 
   uint32_t peak = 0;
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  float sum_squares = 0.0f;
+#endif
   for (uint16_t i = 0; i < n; i++) {
     waveform[i] = samples[i];
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+    sum_squares += float(samples[i]) * float(samples[i]);
+#endif
     if (waveform_history != nullptr) {
       waveform_history[waveform_history_index][i] = waveform[i];
     }
@@ -118,6 +124,9 @@ static inline void k1_audio_commit_canonical_frame(const int16_t samples[K1_USB_
       peak = a;
     }
   }
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  k1_fe_bloom_input_rms_counts = n ? sqrtf(sum_squares / n) : 0.0f;
+#endif
   max_waveform_val_raw = (float)peak;
 #ifdef K1_AP_SUBSONIC_HPF_V1
   k1_subsonic_hp_wave_fresh = false;  // canonical hops keep the full-band VU

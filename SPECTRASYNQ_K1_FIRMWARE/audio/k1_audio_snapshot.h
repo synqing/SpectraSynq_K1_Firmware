@@ -65,6 +65,9 @@ struct K1AudioSnapshot {
   uint32_t frame_ms;
   float peak_scaled;
   float vu_level;
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  float bloom_pulse;
+#endif
   float novelty;
 #ifdef K1_TEMPO_NOVELTY_LINEAR_V1
   float tempo_novelty;  // candidate: pre-sqrt novelty, read only by k1_tempo_update
