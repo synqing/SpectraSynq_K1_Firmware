@@ -88,6 +88,13 @@ static const uint16_t K1_HISTORY_LENGTH = 512;
 #error "K1_TEMPO_ACF_INCREMENTAL_V1 publishes every emit; SKIP_UPDATE_ON_PUBLISH is not a valid pairing"
 #endif
 
+// The incremental ACF and producer-silence experiments keep their own inputs.
+#if defined(K1_TEMPO_CONF_V2) && !defined(K1_TEMPO_SILENCE_FROM_PRODUCER_V1) && !K1_TEMPO_ACF_INCREMENTAL_V1
+#define K1_TEMPO_DENSE_ACF 1
+#else
+#define K1_TEMPO_DENSE_ACF 0
+#endif
+
 // Per-emit decay so the Goertzel weights recent novelty more (fades stale beats).
 // K1_NOVELTY_DECAY: k1_tempo_spec.h
 
@@ -400,6 +407,12 @@ static float    k1_fw_last_onset_phase = -1.0f; // diagnostic: last detected ons
 #endif  // K1_TEMPO_FLYWHEEL_V2
 
 static bool     k1_silence_detected = false;
+#if K1_TEMPO_DENSE_ACF
+static uint16_t k1_positive_novelty_run = 0;
+static float k1_log_novelty[K1_HISTORY_LENGTH];
+static float k1_dense_acf_energy = 0.0f;
+static float k1_dense_acf_point_scale = 0.0f;
+#endif
 static float    k1_silence_level = 0.0f;
 
 #ifdef K1_TEMPO_SPECTRAL_PRESENCE_V1
@@ -545,7 +558,16 @@ static void k1_check_silence() {
   // TOMBSTONE 2026-08-11 (Captain): an IM73D-gated short-circuit lived here that
   // disabled this gate entirely and returned early. It was derived from Bench
   // Unit 2 behaviour under a voided mic identity — see audio/k1_audio_profile.h.
-  // The novelty-contrast gate now runs for every build.
+  // Dense novelty can describe a steady pulse with no absolute low points.
+  // In that case, use log-domain ACF to separate periodic evidence from
+  // silence. The sparse path still uses the original contrast guard.
+#if K1_TEMPO_DENSE_ACF
+  if (k1_positive_novelty_run == K1_HISTORY_LENGTH) {
+    k1_silence_detected = false;
+    k1_silence_level = 0.0f;
+    return;
+  }
+#endif
   float min_val = 1.0f;
   float max_val = 0.0f;
   for (uint16_t i = 0; i < K1_SILENCE_CONTRAST_WINDOW; i++) {
@@ -711,6 +733,29 @@ static int k1_acf_nlag(int lag_min) {
 static void k1_acf_prepare_work() {
   // Linearise the ring oldest->newest and mean-subtract (autocorr needs zero-mean).
   float mean = 0.0f;
+#if K1_TEMPO_DENSE_ACF
+  k1_dense_acf_energy = 0.0f;
+  if (k1_positive_novelty_run == K1_HISTORY_LENGTH) {
+    // log(a * x^b) = log(a) + b*log(x). Mean subtraction and range
+    // normalisation cancel those two changes before the periodicity test.
+    float low = INFINITY;
+    float high = -INFINITY;
+    for (uint16_t k = 0; k < K1_HISTORY_LENGTH; k++) {
+      const float v = k1_log_novelty[(k1_spectral_index + k) % K1_HISTORY_LENGTH];
+      k1_acf_work[k] = v;
+      mean += v;
+      low = fminf(low, v);
+      high = fmaxf(high, v);
+    }
+    mean /= (float)K1_HISTORY_LENGTH;
+    const float scale = (high - low > 1e-4f) ? 1.0f / (high - low) : 0.0f;
+    for (uint16_t k = 0; k < K1_HISTORY_LENGTH; k++) {
+      k1_acf_work[k] = (k1_acf_work[k] - mean) * scale;
+      k1_dense_acf_energy += k1_acf_work[k] * k1_acf_work[k];
+    }
+    return;
+  }
+#endif
   for (uint16_t k = 0; k < K1_HISTORY_LENGTH; k++) {
     float v = k1_spectral_curve[(uint16_t)((k1_spectral_index + k) % K1_HISTORY_LENGTH)] * k1_novelty_scale;
     k1_acf_work[k] = v;
@@ -829,6 +874,9 @@ static void k1_acf_publish_salience(const float* ac, int nlag, int lag_min) {
   // confidence (the metronome bar the tempo_replay gate asserts), unchanged from pre-comb.
   const float inv  = 1.0f / smax;
   const float invp = 1.0f / pmax;
+#if K1_TEMPO_DENSE_ACF
+  k1_dense_acf_point_scale = k1_dense_acf_energy > 0.0f ? pmax / k1_dense_acf_energy : 0.0f;
+#endif
   for (uint16_t i = 0; i < K1_NUM_TEMPI; i++) { k1_acf_salience[i] *= inv; k1_acf_point[i] *= invp; }
   k1_acf_valid = (smax > 1e-6f);
 }
@@ -991,6 +1039,12 @@ static void k1_update_confidence_v2(float dt_sec) {
 #else
   const bool k1_v2_measure = k1_acf_valid && !k1_silence_detected;  // silence: quality target 0
 #endif
+#elif K1_TEMPO_DENSE_ACF
+  // Normalising the ACF by its highest peak alone exaggerates random
+  // noise. In dense mode also require actual lag correlation at the winner.
+  const bool dense_evidence = k1_positive_novelty_run < K1_HISTORY_LENGTH ||
+      k1_acf_point[wbin] * k1_dense_acf_point_scale >= K1_DENSE_ACF_MIN_CORRELATION;
+  const bool k1_v2_measure = k1_acf_valid && dense_evidence;
 #else
   const bool k1_v2_measure = k1_acf_valid;
 #endif
@@ -1595,6 +1649,11 @@ void k1_tempo_reset() {
 #endif
   k1_silence_detected = false;
   k1_silence_level = 0.0f;
+#if K1_TEMPO_DENSE_ACF
+  k1_positive_novelty_run = 0;
+  k1_dense_acf_energy = 0.0f;
+  k1_dense_acf_point_scale = 0.0f;
+#endif
 #ifdef K1_TEMPO_SILENCE_FROM_PRODUCER_V1
   k1_window_all_silent = true;
   k1_producer_silence = false;
@@ -1710,6 +1769,14 @@ void k1_tempo_update(const K1AudioSnapshot& audio) {
 
   float sample = k1_accum;
   k1_accum = 0.0f;
+#if K1_TEMPO_DENSE_ACF
+  if (sample <= 0.0f) {
+    k1_positive_novelty_run = 0;
+  } else {
+    k1_log_novelty[k1_spectral_index] = logf(sample);
+    if (k1_positive_novelty_run < K1_HISTORY_LENGTH) ++k1_positive_novelty_run;
+  }
+#endif
 
 #if K1_TEMPO_ACF_INCREMENTAL_V1
   k1_acf_incremental_step(sample);
@@ -2004,6 +2071,9 @@ void k1_tempo_debug_dump_acf_full_recompute(float* out, int n, int* nlag_out, in
   const int nlag = k1_acf_nlag(lag_min);
   if (nlag_out) *nlag_out = nlag;
   if (lag_min_out) *lag_min_out = lag_min;
+#if K1_TEMPO_DENSE_ACF
+  const float energy_save = k1_dense_acf_energy;
+#endif
   float work_save[K1_HISTORY_LENGTH];
   for (uint16_t k = 0; k < K1_HISTORY_LENGTH; k++) work_save[k] = k1_acf_work[k];
   k1_acf_prepare_work();
@@ -2011,6 +2081,9 @@ void k1_tempo_debug_dump_acf_full_recompute(float* out, int n, int* nlag_out, in
   (void)k1_acf_compute_lag_rows(tmp, lag_min, nlag, 0, (uint16_t)nlag);
   for (int i = 0; i < nlag && i < n; i++) out[i] = tmp[i];
   for (uint16_t k = 0; k < K1_HISTORY_LENGTH; k++) k1_acf_work[k] = work_save[k];
+#if K1_TEMPO_DENSE_ACF
+  k1_dense_acf_energy = energy_save;
+#endif
 }
 
 #ifdef K1_TEMPO_FLYWHEEL_V2

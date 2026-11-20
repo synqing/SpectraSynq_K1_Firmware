@@ -159,6 +159,9 @@ static const int      K1_CONF_LOBE = 6;
 #define K1_CONF_V2_WARMUP_UPDATES 512
 #endif
 
+// @prov K1_DENSE_ACF_MIN_CORRELATION value=0.20 mic=none fixture=daf5858c5c6f556a7c7d9642874565f6175a8cd7f5259c1c36cbf9931b5e17e5 date=2026-11-21 tuned_on=R3 novelty compression replay and tempo_replay.py white noise and flat controls
+static const float K1_DENSE_ACF_MIN_CORRELATION = 0.20f;
+
 // Strong octave contradictions require corroboration from both estimators.
 // @prov K1_OCTAVE_POINT_MIN_RATIO value=0.5 mic=none fixture=282f976fd8e5cf0848b0c6a0bb49d40ae1b87df47260d466350474d02df3fdef date=2026-11-21 tuned_on=tempo_replay.py 144 BPM train and 36 HarmonixSet clips
 static const float K1_OCTAVE_POINT_MIN_RATIO = 0.5f;
