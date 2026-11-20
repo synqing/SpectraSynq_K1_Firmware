@@ -1,0 +1,1685 @@
+{
+  "schema": "k1-emu-result/3",
+  "invocation_id": "8393a6e1b6a94b43a065202c157fe7db",
+  "started_utc": "2026-11-15T05:59:32.688281+00:00",
+  "finished_utc": "2026-11-15T06:02:26.517422+00:00",
+  "overall": "SOFTWARE INCOMPLETE",
+  "suite": "default",
+  "hardware_accessed": false,
+  "scenario": {
+    "path": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/control_isolation_scenario.json",
+    "sha256": "d163465ba20bb1a7126982babe79bed29fa9b5d7d1e579420384691c4127cd67",
+    "source_sha256": "d163465ba20bb1a7126982babe79bed29fa9b5d7d1e579420384691c4127cd67",
+    "profile_selection": "scenario",
+    "name": "k1-ab-bench-control-isolation"
+  },
+  "tool": {
+    "lock": "/Users/spectrasynq/SpectraSynq_K1_Firmware/tools/esp_emulator/tool-lock.json",
+    "lock_sha256": "dab17a5f75959c7a2c908ba65c496e3f5a052e5967550f90be43f5e782c92212",
+    "executable": "/Users/spectrasynq/Workspace_Management/Software/SpectraSynq-ESP-Emulator/tools/esp-emu-pin/bin/esp-emu",
+    "executable_sha256": "dea564e36990fcea727eb11e33c5430eccdfe673fc5462c0604e0001d25d84a0",
+    "version": "0.49.0",
+    "rejected_candidates": []
+  },
+  "source": {
+    "repository": "/Users/spectrasynq/SpectraSynq_K1_Firmware",
+    "branch": "lane/ab-bench-20261115",
+    "head": "2d6f05fa2f2e24ceb6d0b6b082a054fff24e2b51",
+    "dirty_paths": [
+      "M tools/esp_emulator/run.py"
+    ],
+    "dirty_inputs_sha256": "6bd3e2041f5515b14bc546f5f4bf5d6fc0afbd02d9a35032f39a50a6de72c78e",
+    "untracked_inputs": [],
+    "identity_paths": [
+      "SPECTRASYNQ_K1_FIRMWARE",
+      "platformio.ini",
+      "tools/esp_emulator",
+      "scripts/platformio",
+      "tests/test_esp_emulator_acceptance.py",
+      "tests/test_esp_emulator_report.py"
+    ]
+  },
+  "emu_build": {
+    "env": "k1_main_rpl_ab_bench_emu",
+    "exit_code": 0,
+    "seconds": 19.2,
+    "log": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/build-emu.log",
+    "command": "bash scripts/agent/pio-build.sh k1_main_rpl_ab_bench_emu",
+    "firmware.elf_sha256": "e86c85118c94f7385828fbd41fd2819a202088f1a4592ce841193db8a1c1f2f2",
+    "firmware.bin_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+    "bootloader.bin_sha256": "12c9a10fef2d95a3f6d74dc6089fa8fedc51a77a487be834c9207b8c687b8761",
+    "partitions.bin_sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+  },
+  "profile": {
+    "env": "k1_main_rpl_ab_bench_emu",
+    "product_env": "k1_main_rpl_ab_bench",
+    "adapter_flags": [
+      "K1_RENDER_TRACE_V1",
+      "K1_EMU_FIXTURE",
+      "K1_EMU_SKIP_EMIT",
+      "K1_EMU_UART0"
+    ],
+    "forbidden_in_product": [
+      "K1_EMU_FIXTURE",
+      "K1_EMU_SKIP_EMIT",
+      "K1_EMU_UART0",
+      "K1_RENDER_TRACE_V1",
+      "K1_B489_WS2816_V1"
+    ],
+    "trace": {
+      "edges": [
+        "A",
+        "B"
+      ],
+      "px": 160,
+      "bpp": 16,
+      "fmt": "rgb16hex",
+      "native_order": "per logical pixel G16BE R16BE B16BE (Lever-2 ws2816_pack_pixel); the rgb16hex dump is R16 G16 B16, a lossless reorder",
+      "boundary": "ws2816_wire and ws2816_wire_secondary after show_secondary_leds() and the primary Lever-2 pack, before FastLED.show() (submission suppressed by K1_EMU_SKIP_EMIT)"
+    },
+    "limiter": "Main RPL Lever-2 packs each edge with budget_proxy = n*3*65535 (identity) and init_leds() returns before FastLED.setMaxPowerInVoltsAndMilliamps(), so the compiled 2500 mA default installs no limit. The production max_current_ma command installs FastLED's shared power limit; the fixture records the scale FastLED would apply at submission per captured frame (limit_scale, power_mw).",
+    "emulator": {
+      "chip": "esp32s3",
+      "psram": "8M",
+      "batch_size": 2000000,
+      "timeout_s": 600
+    }
+  },
+  "effective_emu_env": {
+    "extends": [
+      "env:k1_main_rpl_emu"
+    ],
+    "build_flags": [
+      "-DARDUINO_USB_MODE=1",
+      "-DARDUINO_USB_CDC_ON_BOOT=1",
+      "-DARDUINO_RUNNING_CORE=0",
+      "-DBOARD_HAS_PSRAM",
+      "-DK1_HARDWARE",
+      "-DK1_LED_TASK_CORE=1",
+      "-DK1_I2S_DMA_DESC_NUM_VALUE=3",
+      "-DDEFAULT_SAMPLE_RATE=12800",
+      "-DDEFAULT_SAMPLES_PER_CHUNK=96",
+      "-DK1_TEMPO_NOVELTY_DECIMATION=3U",
+      "-DK1_GDFT_INT64_MAGNITUDE_V1",
+      "-DK1_GDFT_INT64_RECURRENCE_V1",
+      "-DK1_GDFT_X2_CROSSOVER_BIN=40u",
+      "-DK1_GDFT_LANE4_V1=1",
+      "-DK1_AUDIO_FRAME_V1=1",
+      "-DK1_COMMAND_CHANNELS_V1=1",
+      "-DK1_PERSIST_PARK_V1=1",
+      "-DDEFAULT_AUDIO_RESPONSE_GAIN=1.0f",
+      "-DESP32_ARDUINO_NO_RGB_BUILTIN",
+      "-O3",
+      "-ffast-math",
+      "-fno-finite-math-only",
+      "-Wno-deprecated-declarations",
+      "-Wno-narrowing",
+      "-DK1_TEMPO_CONF_V2",
+      "-DK1_TEMPO_FLYWHEEL_V2",
+      "-DK1_ONSET_V2",
+      "-DK1_CHORD_V2",
+      "-DK1_SEMANTIC_STATE",
+      "-DK1_CHORD_HUE_V1",
+      "-DK1_DROP_CUT_V1",
+      "-DK1_PEAK_ASYM_ENV",
+      "-DK1_VIVID_PRECOMP_V1",
+      "-DK1_LOUD_GUARD_V1",
+      "-DK1_AUDIO_FREEZE_GUARD_V1",
+      "-DK1_TEMPO_ACF_SPREAD_V1=1",
+      "-DK1_AGC_PERBAND_V1=1",
+      "-DK1_BOOTLOOP_GUARD_V1",
+      "-DK1_PALETTE_VIBRANCY_V1",
+      "-DK1_EDGE_PALETTE_HONOUR_V1",
+      "-DK1_MAIN_RPL_PINMAP_V1=1",
+      "-DK1_MIC_IM69D_PDM_V1",
+      "-DK1_MIC_IM69D_DSR_16S_V1",
+      "-DK1_MIC_IM69D_SLOT_RIGHT",
+      "-DK1_WAVEFORM_HYBRID_TRAIL_DEPOSIT_V1",
+      "-DK1_WFHYB_M32_VARIANTS_V1",
+      "-DK1_EDGE_PALETTE_HONOUR_V1",
+      "-DK1_WS2816_LEVER2_V1",
+      "-DK1_LOOK_LIB_V1",
+      "-DK1_COLOUR_LAB_V1",
+      "-DK1_RMT_ALLOC_ON_VP_CORE_V1=1",
+      "-DK1_RENDER_TRACE_V1",
+      "-DK1_EMU_FIXTURE",
+      "-DK1_EMU_SKIP_EMIT",
+      "-DK1_EMU_UART0",
+      "-DK1_AB_BENCH_V1",
+      "-DK1_SB320_BLOOM_V1"
+    ],
+    "build_src_flags": [
+      "-include k1_emu_clock_force.h"
+    ],
+    "upload_port": "/dev/tty.usbmodem1401",
+    "monitor_port": "/dev/tty.usbmodem1401",
+    "build_src_filter": [
+      "+<*.ino> +<*.ino.cpp> +<system/globals_config.cpp> +<system/globals.cpp> +<system/k1_startup_ratchet.cpp> +<visual/Palettes.cpp> +<visual/render_params.cpp> +<visual/k1_render_trace.cpp> +<visual/k1_colour_lab.cpp> +<visual/k1_i2s_emit.cpp> +<effects/light_mode_*.cpp> +<audio/k1_*.cpp> -<audio/k1_mic_auto_sense.cpp> -<audio/k1_usb_audio_input.cpp> -<audio/k1_pcm1808_input.cpp> +<director/k1_*.cpp> +<control/k1_*.cpp> +<persistence/k1_persistence_request.cpp> +<serial/*.cpp>",
+      "+<director/k1_edgemixer.cpp>"
+    ],
+    "platform": "https://github.com/pioarduino/platform-espressif32/releases/download/54.03.20/platform-espressif32.zip",
+    "board": "esp32-s3-devkitc1-n16r8",
+    "framework": [
+      "arduino"
+    ],
+    "board_build.arduino.memory_type": "qio_opi",
+    "board_build.psram_type": "opi",
+    "board_build.flash_mode": "qio",
+    "board_build.flash_size": "16MB",
+    "board_upload.flash_size": "16MB",
+    "board_build.partitions": "default_16MB.csv",
+    "monitor_speed": 115200,
+    "upload_speed": 921600,
+    "extra_scripts": [
+      "pre:scripts/platformio/k1_src_includes.py",
+      "pre:scripts/platformio/k1_upload_guard.py",
+      "pre:scripts/platformio/k1_build_provenance.py",
+      "pre:scripts/platformio/k1_i2s_emit_skip_fastled_wrapper.py"
+    ],
+    "build_unflags": [
+      "-DARDUINO_RUNNING_CORE=1"
+    ],
+    "lib_deps": [
+      "fastled/FastLED@3.10.3",
+      "file://libraries/FixedPoints",
+      "file://libraries/M5ROTATE8"
+    ]
+  },
+  "normal_build": {
+    "status": "FAIL",
+    "build": {
+      "env": "k1_main_rpl_ab_bench",
+      "exit_code": 0,
+      "seconds": 17.0,
+      "log": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/build-product.log",
+      "command": "bash scripts/agent/pio-build.sh k1_main_rpl_ab_bench",
+      "firmware.elf_sha256": "c3a5b8aa7ac089c9ed7bd52a62a2aed4383fa9ee010e05c1b72230df95aec5ed",
+      "firmware.bin_sha256": "65b8062ceef62100dd5dbebf953fad6dff7313ca5d71711b435f41d4bba3f405",
+      "bootloader.bin_sha256": "12c9a10fef2d95a3f6d74dc6089fa8fedc51a77a487be834c9207b8c687b8761",
+      "partitions.bin_sha256": "bd0f7954aca2ef7d925ee21aaa1f3dc8822d1d6ce5cbbd26a135e5886bfff6ce"
+    },
+    "product_flags_forbidden_present": [
+      "K1_RENDER_TRACE_V1"
+    ],
+    "product_forced_clock_include": false,
+    "emu_minus_product_flags": [
+      "K1_EMU_FIXTURE",
+      "K1_EMU_SKIP_EMIT",
+      "K1_EMU_UART0"
+    ],
+    "product_minus_emu_flags": [
+      "K1_MAIN_RPL_REWIRE_20261110",
+      "K1_RTRACE_DUAL_V1"
+    ],
+    "declared_adapter_flags": [
+      "K1_RENDER_TRACE_V1",
+      "K1_EMU_FIXTURE",
+      "K1_EMU_SKIP_EMIT",
+      "K1_EMU_UART0"
+    ],
+    "product_fixture_symbols": [
+      "_GLOBAL__sub_I__Z24k1_render_trace_on_framePKhth",
+      "k1_render_trace_stim_active()",
+      "rtrace_drain_task(void*)",
+      "rtrace_init_drain()",
+      "rtrace_write_dump()::line"
+    ],
+    "product_fixture_strings": [
+      "RTRACE-BEGIN"
+    ],
+    "positive_control_emu_symbols": 18,
+    "positive_control_emu_strings": [
+      "EMU_FIXTURE_ARMED",
+      "K1EMUSC2",
+      "EMU_END reason",
+      "RTRACE-BEGIN"
+    ],
+    "emu_env_upload_blocked": true,
+    "nm": "/Users/spectrasynq/.platformio/packages/toolchain-xtensa-esp-elf/bin/xtensa-esp32s3-elf-nm"
+  },
+  "host_checks": {
+    "status": "FAIL",
+    "exit_code": 1,
+    "tests": [],
+    "summary": "/opt/homebrew/opt/python@3.13/bin/python3.13: No module named pytest",
+    "log": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/host-pytest.log",
+    "builds": [],
+    "excluded_without_git": [],
+    "pytest_source": "executed",
+    "receipt": null
+  },
+  "cases": {
+    "smoke-a": {
+      "case": "smoke-a",
+      "purpose": "Corrected normal-profile smoke replay: compiled defaults, normal startup animation and fade, declared epoch 1.0 s (the product's own fade gate), 128 real hops, no tail.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/smoke-a",
+      "pcm": {
+        "id": "smoke",
+        "kind": "c_array_inc",
+        "qualification": "synthetic_diagnostic",
+        "origin": "R2 smoke PCM (128 hops at 12800 Hz). Its stated source, tools/pcm1808/fixtures/guarded/09_reference_music_excerpt.wav, is declared SYNTHETIC_DETERMINISTIC_NOT_COMMERCIAL by P3_LINE_FIXTURE_MANIFEST.json, so this is a synthetic diagnostic, not a qualified real-music passage.",
+        "source": "SPECTRASYNQ_K1_FIRMWARE/audio/k1_emu_pcm.inc",
+        "samples": 12288,
+        "sha256": "cdaddc0bfd3f3bbe5796ce58f8de4f59d30bb2dcc5c4b709d93db8c2f7a3a4e4"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "c3b68beca2314ebd95b2258b5607b7da",
+      "argv": [
+        "--chip",
+        "esp32s3",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/smoke-a/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/smoke-a/firmware.elf",
+        "--psram-size",
+        "8M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 1.16,
+      "executed": {
+        "flash_sha256": "ab7cf0848ed7f4c1450412440287eb466660884810b12b017193e9dc4ef89089",
+        "app_region_matches_build": true,
+        "app_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+        "scenario_blob_sha256": "545783de2d25441423c94eca1685b7afed399111f58188423a91f12a35f02e7b",
+        "payload_crc32": "1d5bdfb1",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 12288,
+        "tail_hops": 0,
+        "total_hops": 128,
+        "capture": {
+          "start_hop": 0,
+          "end_hop": 128,
+          "every": 1,
+          "frames": 128
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 128,
+        "payload_sha256": "4ce0379c11ca54254cbbae157a1725d2f659c4526379eaae88622905074ab74c",
+        "header": {
+          "frames": "128",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "e0b5b3b0"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "c3b68beca2314ebd95b2258b5607b7da",
+          "admitted": "12288",
+          "processed": "12288",
+          "staged_hops": "128",
+          "total_hops": "128",
+          "published": "128",
+          "last_generation": "128",
+          "consumed": "128",
+          "shown": "128",
+          "last_shown": "128",
+          "pre_audio_shows": "113",
+          "captured": "128",
+          "commands": "0",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "0",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "1960000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "309005",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 128,
+          "B": 128
+        }
+      }
+    },
+    "smoke-b": {
+      "case": "smoke-b",
+      "purpose": "Fresh repeat of smoke-a in a new process.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/smoke-b",
+      "pcm": {
+        "id": "smoke",
+        "kind": "c_array_inc",
+        "qualification": "synthetic_diagnostic",
+        "origin": "R2 smoke PCM (128 hops at 12800 Hz). Its stated source, tools/pcm1808/fixtures/guarded/09_reference_music_excerpt.wav, is declared SYNTHETIC_DETERMINISTIC_NOT_COMMERCIAL by P3_LINE_FIXTURE_MANIFEST.json, so this is a synthetic diagnostic, not a qualified real-music passage.",
+        "source": "SPECTRASYNQ_K1_FIRMWARE/audio/k1_emu_pcm.inc",
+        "samples": 12288,
+        "sha256": "cdaddc0bfd3f3bbe5796ce58f8de4f59d30bb2dcc5c4b709d93db8c2f7a3a4e4"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "ce27ec11dfb84bd98401ea64add10621",
+      "argv": [
+        "--chip",
+        "esp32s3",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/smoke-b/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/smoke-b/firmware.elf",
+        "--psram-size",
+        "8M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 1.1,
+      "executed": {
+        "flash_sha256": "678757b0e2184bc84edf16778fb2041e48f42e68f65baaba52676dec5e30c9d2",
+        "app_region_matches_build": true,
+        "app_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+        "scenario_blob_sha256": "d0dbc2c45572f3be4b4bed5825848764c0e0094481f9267bd054c45628415cae",
+        "payload_crc32": "1d5bdfb1",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 12288,
+        "tail_hops": 0,
+        "total_hops": 128,
+        "capture": {
+          "start_hop": 0,
+          "end_hop": 128,
+          "every": 1,
+          "frames": 128
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 128,
+        "payload_sha256": "4ce0379c11ca54254cbbae157a1725d2f659c4526379eaae88622905074ab74c",
+        "header": {
+          "frames": "128",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "e0b5b3b0"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "ce27ec11dfb84bd98401ea64add10621",
+          "admitted": "12288",
+          "processed": "12288",
+          "staged_hops": "128",
+          "total_hops": "128",
+          "published": "128",
+          "last_generation": "128",
+          "consumed": "128",
+          "shown": "128",
+          "last_shown": "128",
+          "pre_audio_shows": "113",
+          "captured": "128",
+          "commands": "0",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "0",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "1960000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "309005",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 128,
+          "B": 128
+        }
+      }
+    },
+    "river-base": {
+      "case": "river-base",
+      "purpose": "Both edges SPECTRUM RIVER, palette 12, no new settings.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/river-base",
+      "pcm": {
+        "id": "loreen_pcm",
+        "kind": "concat",
+        "qualification": "real_music",
+        "origin": "Loreen - My Heart Is Refusing Me, 22.000 s at loud level.",
+        "segments": [
+          {
+            "asset": "loreen_src",
+            "from_sample": 0,
+            "to_sample": 281600,
+            "label": "original 186.0-208.0 s"
+          }
+        ],
+        "samples": 281600,
+        "sha256": "39288c34ea60f0c8e9184d3f7707beacc94d641538c3633b46540f64c409e576"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "c1a673dd4b734cf8b29c0940c8ffb660",
+      "argv": [
+        "--chip",
+        "esp32s3",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/river-base/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/river-base/firmware.elf",
+        "--psram-size",
+        "8M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 25.16,
+      "executed": {
+        "flash_sha256": "b60e91a43f26016c7c6b166a1ed7f060a28e32c20260ad942a64902e8b6ebbdb",
+        "app_region_matches_build": true,
+        "app_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+        "scenario_blob_sha256": "2c6d242d5c70bad6362a452b31c376a0c601ba806571ea0e31b7f2bf16dc2a88",
+        "payload_crc32": "410f5db4",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 281600,
+        "tail_hops": 0,
+        "total_hops": 2934,
+        "capture": {
+          "start_hop": 1600,
+          "end_hop": 2934,
+          "every": 1,
+          "frames": 1334
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [
+          {
+            "hop": 0,
+            "text": "set_mode=14",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "secondary_mode=14",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "palette_index=12",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "secondary_palette_index=12",
+            "expect": "applied"
+          }
+        ],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 1334,
+        "payload_sha256": "67f4fb62e05fa621641323bd0683908ff637c6697cd77414bad2ab1619879cd5",
+        "header": {
+          "frames": "1334",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "79f5b4bc"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "c1a673dd4b734cf8b29c0940c8ffb660",
+          "admitted": "281600",
+          "processed": "281664",
+          "staged_hops": "2934",
+          "total_hops": "2934",
+          "published": "2934",
+          "last_generation": "2934",
+          "consumed": "2934",
+          "shown": "2934",
+          "last_shown": "2934",
+          "pre_audio_shows": "113",
+          "captured": "1334",
+          "commands": "4",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "0",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "23005000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "362105",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 1334,
+          "B": 1334
+        }
+      }
+    },
+    "river-b-palmap": {
+      "case": "river-b-palmap",
+      "purpose": "Edge B pal_map=1 at hop 2000.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/river-b-palmap",
+      "pcm": {
+        "id": "loreen_pcm",
+        "kind": "concat",
+        "qualification": "real_music",
+        "origin": "Loreen - My Heart Is Refusing Me, 22.000 s at loud level.",
+        "segments": [
+          {
+            "asset": "loreen_src",
+            "from_sample": 0,
+            "to_sample": 281600,
+            "label": "original 186.0-208.0 s"
+          }
+        ],
+        "samples": 281600,
+        "sha256": "39288c34ea60f0c8e9184d3f7707beacc94d641538c3633b46540f64c409e576"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "fbcafad686e44b7cb1030c2ebb2b036b",
+      "argv": [
+        "--chip",
+        "esp32s3",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/river-b-palmap/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/river-b-palmap/firmware.elf",
+        "--psram-size",
+        "8M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 25.23,
+      "executed": {
+        "flash_sha256": "db65b8cefc321e55f5674b7a8c749d83f6b7f7ee6ff27324652f514a0df3ec48",
+        "app_region_matches_build": true,
+        "app_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+        "scenario_blob_sha256": "a7d7edbb06cc9258dc0d073afee22ccbcbfcfc324160b1cf204f2fe2e8f33279",
+        "payload_crc32": "ba9e4b74",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 281600,
+        "tail_hops": 0,
+        "total_hops": 2934,
+        "capture": {
+          "start_hop": 1600,
+          "end_hop": 2934,
+          "every": 1,
+          "frames": 1334
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [
+          {
+            "hop": 0,
+            "text": "set_mode=14",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "secondary_mode=14",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "palette_index=12",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "secondary_palette_index=12",
+            "expect": "applied"
+          },
+          {
+            "hop": 2000,
+            "text": "secondary_control=true",
+            "expect": "applied"
+          },
+          {
+            "hop": 2000,
+            "text": "pal_map=1",
+            "expect": "applied"
+          }
+        ],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 1334,
+        "payload_sha256": "bf0e2052791fc6f245545a204e8b2f1a47685d50ed8dc1826e831856e81a1dff",
+        "header": {
+          "frames": "1334",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "300dbd4c"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "fbcafad686e44b7cb1030c2ebb2b036b",
+          "admitted": "281600",
+          "processed": "281664",
+          "staged_hops": "2934",
+          "total_hops": "2934",
+          "published": "2934",
+          "last_generation": "2934",
+          "consumed": "2934",
+          "shown": "2934",
+          "last_shown": "2934",
+          "pre_audio_shows": "113",
+          "captured": "1334",
+          "commands": "6",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "0",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "23005000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "362105",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 1334,
+          "B": 1334
+        }
+      }
+    },
+    "bloom-base": {
+      "case": "bloom-base",
+      "purpose": "Both edges BLOOM, no new settings.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-base",
+      "pcm": {
+        "id": "loreen_pcm",
+        "kind": "concat",
+        "qualification": "real_music",
+        "origin": "Loreen - My Heart Is Refusing Me, 22.000 s at loud level.",
+        "segments": [
+          {
+            "asset": "loreen_src",
+            "from_sample": 0,
+            "to_sample": 281600,
+            "label": "original 186.0-208.0 s"
+          }
+        ],
+        "samples": 281600,
+        "sha256": "39288c34ea60f0c8e9184d3f7707beacc94d641538c3633b46540f64c409e576"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "2d5471c6eeb64c93890d639d5d99b65e",
+      "argv": [
+        "--chip",
+        "esp32s3",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-base/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-base/firmware.elf",
+        "--psram-size",
+        "8M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 20.38,
+      "executed": {
+        "flash_sha256": "c44d8891b9a66d96b59b77870425fdcf064251e678bf09c9940f59dc8a7a8bfa",
+        "app_region_matches_build": true,
+        "app_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+        "scenario_blob_sha256": "cbceb6c977942d338924dea6264fd70182f4deae4f5effb241ec450c5eb70860",
+        "payload_crc32": "dbffd56d",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 281600,
+        "tail_hops": 0,
+        "total_hops": 2934,
+        "capture": {
+          "start_hop": 1600,
+          "end_hop": 2934,
+          "every": 1,
+          "frames": 1334
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [
+          {
+            "hop": 0,
+            "text": "set_mode=3",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "secondary_mode=3",
+            "expect": "applied"
+          }
+        ],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 1334,
+        "payload_sha256": "404b1faf4656409ca5903d3bba9064611279e88326987d17f302a4916c697f74",
+        "header": {
+          "frames": "1334",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "5404f360"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "2d5471c6eeb64c93890d639d5d99b65e",
+          "admitted": "281600",
+          "processed": "281664",
+          "staged_hops": "2934",
+          "total_hops": "2934",
+          "published": "2934",
+          "last_generation": "2934",
+          "consumed": "2934",
+          "shown": "2934",
+          "last_shown": "2934",
+          "pre_audio_shows": "113",
+          "captured": "1334",
+          "commands": "2",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "0",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "23005000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "361525",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 1334,
+          "B": 1334
+        }
+      }
+    },
+    "bloom-b-drive2": {
+      "case": "bloom-b-drive2",
+      "purpose": "Edge B hue_drive=2 at hop 2000.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-drive2",
+      "pcm": {
+        "id": "loreen_pcm",
+        "kind": "concat",
+        "qualification": "real_music",
+        "origin": "Loreen - My Heart Is Refusing Me, 22.000 s at loud level.",
+        "segments": [
+          {
+            "asset": "loreen_src",
+            "from_sample": 0,
+            "to_sample": 281600,
+            "label": "original 186.0-208.0 s"
+          }
+        ],
+        "samples": 281600,
+        "sha256": "39288c34ea60f0c8e9184d3f7707beacc94d641538c3633b46540f64c409e576"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "14400c24e94c46fea012264ef5bac7f7",
+      "argv": [
+        "--chip",
+        "esp32s3",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-drive2/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-drive2/firmware.elf",
+        "--psram-size",
+        "8M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 20.23,
+      "executed": {
+        "flash_sha256": "14f9ada320144b6f208e4e6aa4c1e0021ff3680ae1caca3392fcf2085ea54440",
+        "app_region_matches_build": true,
+        "app_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+        "scenario_blob_sha256": "656a22bac793c744af3a6951c7af63d9a287f184cf2426a6797e2da3bc7641c8",
+        "payload_crc32": "95ae7c76",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 281600,
+        "tail_hops": 0,
+        "total_hops": 2934,
+        "capture": {
+          "start_hop": 1600,
+          "end_hop": 2934,
+          "every": 1,
+          "frames": 1334
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [
+          {
+            "hop": 0,
+            "text": "set_mode=3",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "secondary_mode=3",
+            "expect": "applied"
+          },
+          {
+            "hop": 2000,
+            "text": "secondary_control=true",
+            "expect": "applied"
+          },
+          {
+            "hop": 2000,
+            "text": "hue_drive=2",
+            "expect": "applied"
+          }
+        ],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 1334,
+        "payload_sha256": "0957e7824dd5988ba39c0e189e6acf788bdb9ca1ac6a4f41f2ef7b0f8a167591",
+        "header": {
+          "frames": "1334",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "271cdb01"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "14400c24e94c46fea012264ef5bac7f7",
+          "admitted": "281600",
+          "processed": "281664",
+          "staged_hops": "2934",
+          "total_hops": "2934",
+          "published": "2934",
+          "last_generation": "2934",
+          "consumed": "2934",
+          "shown": "2934",
+          "last_shown": "2934",
+          "pre_audio_shows": "113",
+          "captured": "1334",
+          "commands": "4",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "0",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "23005000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "361525",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 1334,
+          "B": 1334
+        }
+      }
+    },
+    "bloom-b-drive1": {
+      "case": "bloom-b-drive1",
+      "purpose": "Edge B hue_drive=1 at hop 2000.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-drive1",
+      "pcm": {
+        "id": "loreen_pcm",
+        "kind": "concat",
+        "qualification": "real_music",
+        "origin": "Loreen - My Heart Is Refusing Me, 22.000 s at loud level.",
+        "segments": [
+          {
+            "asset": "loreen_src",
+            "from_sample": 0,
+            "to_sample": 281600,
+            "label": "original 186.0-208.0 s"
+          }
+        ],
+        "samples": 281600,
+        "sha256": "39288c34ea60f0c8e9184d3f7707beacc94d641538c3633b46540f64c409e576"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "74ec85ece26a43be82bb7b61907662ce",
+      "argv": [
+        "--chip",
+        "esp32s3",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-drive1/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-drive1/firmware.elf",
+        "--psram-size",
+        "8M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 20.02,
+      "executed": {
+        "flash_sha256": "0aac49b0bc2130c2411344af1f02241f5fa1b808a9b688900f9ac41f927a161f",
+        "app_region_matches_build": true,
+        "app_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+        "scenario_blob_sha256": "96f5bc560ebaa2a7bdfd3cbcd3145ce8ff87bb82e139277ababef06a43883adf",
+        "payload_crc32": "58916182",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 281600,
+        "tail_hops": 0,
+        "total_hops": 2934,
+        "capture": {
+          "start_hop": 1600,
+          "end_hop": 2934,
+          "every": 1,
+          "frames": 1334
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [
+          {
+            "hop": 0,
+            "text": "set_mode=3",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "secondary_mode=3",
+            "expect": "applied"
+          },
+          {
+            "hop": 2000,
+            "text": "secondary_control=true",
+            "expect": "applied"
+          },
+          {
+            "hop": 2000,
+            "text": "hue_drive=1",
+            "expect": "applied"
+          }
+        ],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 1334,
+        "payload_sha256": "6f356587c2aaa439e124c130af0d63b02acd12720dcad17d45578ebf3b8fd04c",
+        "header": {
+          "frames": "1334",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "2f8b9fe9"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "74ec85ece26a43be82bb7b61907662ce",
+          "admitted": "281600",
+          "processed": "281664",
+          "staged_hops": "2934",
+          "total_hops": "2934",
+          "published": "2934",
+          "last_generation": "2934",
+          "consumed": "2934",
+          "shown": "2934",
+          "last_shown": "2934",
+          "pre_audio_shows": "113",
+          "captured": "1334",
+          "commands": "4",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "0",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "23005000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "361525",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 1334,
+          "B": 1334
+        }
+      }
+    },
+    "bloom-b-bulb": {
+      "case": "bloom-b-bulb",
+      "purpose": "Edge B bulb_opacity=0.15 at hop 2000.",
+      "dir": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-bulb",
+      "pcm": {
+        "id": "loreen_pcm",
+        "kind": "concat",
+        "qualification": "real_music",
+        "origin": "Loreen - My Heart Is Refusing Me, 22.000 s at loud level.",
+        "segments": [
+          {
+            "asset": "loreen_src",
+            "from_sample": 0,
+            "to_sample": 281600,
+            "label": "original 186.0-208.0 s"
+          }
+        ],
+        "samples": 281600,
+        "sha256": "39288c34ea60f0c8e9184d3f7707beacc94d641538c3633b46540f64c409e576"
+      },
+      "status": "PASS",
+      "reasons": [],
+      "run_id": "ad629b397c354a4989fef35ff2173941",
+      "argv": [
+        "--chip",
+        "esp32s3",
+        "--firmware",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-bulb/flash-run.bin",
+        "--elf",
+        "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/run-control-iso/bloom-b-bulb/firmware.elf",
+        "--psram-size",
+        "8M",
+        "--net",
+        "user",
+        "--console",
+        "uart0",
+        "--batch-size",
+        "2000000",
+        "--timeout",
+        "600s",
+        "--exit-on",
+        "[RTRACE-END]"
+      ],
+      "exit_code": 0,
+      "exit_on_found": true,
+      "wall_seconds": 20.14,
+      "executed": {
+        "flash_sha256": "5e9d9a3bccc658a10598e0073cbc9d0f4897d28a7811a8edf00df47eb0fa7d98",
+        "app_region_matches_build": true,
+        "app_sha256": "bd3378542b4503f86f605d15a890896eac71563fd944a68e484a0d9dc56eb605",
+        "scenario_blob_sha256": "512de932963fa4df26512e67f33055a2c5cf56edb0d2d8e6f858f9b1fe05499c",
+        "payload_crc32": "5bd09205",
+        "input_littlefs_sha256": "e87ff9875359402d0782be2d0ccc6a9bcc6d7bb48d01a6f233c004e481cdf022",
+        "input_flash_from": "blank",
+        "image_patched": false
+      },
+      "requested": {
+        "real_samples": 281600,
+        "tail_hops": 0,
+        "total_hops": 2934,
+        "capture": {
+          "start_hop": 1600,
+          "end_hop": 2934,
+          "every": 1,
+          "frames": 1334
+        },
+        "epoch": {
+          "policy": "declared",
+          "us": 1000000
+        },
+        "commands": [
+          {
+            "hop": 0,
+            "text": "set_mode=3",
+            "expect": "applied"
+          },
+          {
+            "hop": 0,
+            "text": "secondary_mode=3",
+            "expect": "applied"
+          },
+          {
+            "hop": 2000,
+            "text": "secondary_control=true",
+            "expect": "applied"
+          },
+          {
+            "hop": 2000,
+            "text": "bulb_opacity=0.15",
+            "expect": "applied"
+          }
+        ],
+        "client_commands": [],
+        "flash": {
+          "from": "blank",
+          "recovery": false
+        },
+        "stall_ms": 20000
+      },
+      "flash_after": null,
+      "observed": {
+        "frames": 1334,
+        "payload_sha256": "540b1703fb9f97266ee1c2bfd321a2814b0898132361b24f353a56b0cee3b2ad",
+        "header": {
+          "frames": "1334",
+          "every": "1",
+          "px": "160",
+          "fmt": "rgb16hex",
+          "bpp": "16",
+          "edges": "2",
+          "crc32": "427de1c0"
+        },
+        "end": {
+          "reason": "eof",
+          "where": "poll",
+          "run": "ad629b397c354a4989fef35ff2173941",
+          "admitted": "281600",
+          "processed": "281664",
+          "staged_hops": "2934",
+          "total_hops": "2934",
+          "published": "2934",
+          "last_generation": "2934",
+          "consumed": "2934",
+          "shown": "2934",
+          "last_shown": "2934",
+          "pre_audio_shows": "113",
+          "captured": "1334",
+          "commands": "4",
+          "host_commands": "0",
+          "rejects": "0",
+          "saves": "0",
+          "rng_draws": "0",
+          "unstaged_admits": "0",
+          "publications_without_hop": "0",
+          "app_us": "23005000"
+        },
+        "epoch": {
+          "policy": "declared",
+          "epoch_us": "1000000",
+          "boot_us": "361525",
+          "pre_audio_shows": "113"
+        },
+        "saves": [],
+        "rejects": [],
+        "power_limits": [],
+        "boot_show_state": "534253530100000003010000803f00000000cdcc4c3d0000803f0000803f000000000000000100000000280112010000803f00000000cdcc4c3d0000803f0000803f0000003f0000000100000000280101036666263f21020001014b01de22",
+        "nonzero_frames": {
+          "A": 1334,
+          "B": 1334
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "id": "repeat-smoke",
+      "kind": "equal",
+      "a": "smoke-a",
+      "b": "smoke-b",
+      "criterion": "SW02",
+      "label": "fresh repeat, strict equivalence",
+      "status": "PASS",
+      "detail": "deterministic payload+source metadata equal=True frames=128/128 sha 4ce0379c11ca/4ce0379c11ca"
+    },
+    {
+      "id": "pal_map-edge-b",
+      "kind": "isolation",
+      "a": "river-base",
+      "b": "river-b-palmap",
+      "criterion": "SW05",
+      "label": "pal_map-edge-b: only edge B may change",
+      "status": "PASS",
+      "detail": "edge B: pre-command frames differing=0, changed frames=934 (first at hop 2000), other-edge frames differing=0, limiter scales=[255]"
+    },
+    {
+      "id": "hue_drive2-edge-b",
+      "kind": "isolation",
+      "a": "bloom-base",
+      "b": "bloom-b-drive2",
+      "criterion": "SW05",
+      "label": "hue_drive2-edge-b: only edge B may change",
+      "status": "FAIL",
+      "detail": "edge B: pre-command frames differing=0, changed frames=933 (first at hop 2001), other-edge frames differing=0, limiter scales=[255]"
+    },
+    {
+      "id": "hue_drive1-edge-b",
+      "kind": "isolation",
+      "a": "bloom-base",
+      "b": "bloom-b-drive1",
+      "criterion": "SW05",
+      "label": "hue_drive1-edge-b: only edge B may change",
+      "status": "FAIL",
+      "detail": "edge B: pre-command frames differing=0, changed frames=933 (first at hop 2001), other-edge frames differing=0, limiter scales=[255]"
+    },
+    {
+      "id": "bulb-edge-b",
+      "kind": "isolation",
+      "a": "bloom-base",
+      "b": "bloom-b-bulb",
+      "criterion": "SW05",
+      "label": "bulb-edge-b: only edge B may change",
+      "status": "PASS",
+      "detail": "edge B: pre-command frames differing=0, changed frames=934 (first at hop 2000), other-edge frames differing=0, limiter scales=[255]"
+    }
+  ],
+  "planted": [
+    {
+      "name": "r2-malformed-counterexample",
+      "rejected": true,
+      "expected_reason": "header px",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "process exit code 1",
+        "emulator did not report the exit-on terminal string",
+        "header px='999' != 160",
+        "header bpp='8' != 16"
+      ]
+    },
+    {
+      "name": "missing-sidecar",
+      "rejected": true,
+      "expected_reason": "without a sidecar",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "frames without a sidecar: [0]"
+      ]
+    },
+    {
+      "name": "duplicate-sidecar",
+      "rejected": true,
+      "expected_reason": "duplicate sidecar",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "decode: duplicate sidecar 0"
+      ]
+    },
+    {
+      "name": "missing-channel",
+      "rejected": true,
+      "expected_reason": "two edges",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "decode: frame line has 5 fields, expected 6 (two edges)"
+      ]
+    },
+    {
+      "name": "corrupted-payload",
+      "rejected": true,
+      "expected_reason": "native crc",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "native crc 464b0a8f != header e0b5b3b0"
+      ]
+    },
+    {
+      "name": "wrong-invocation",
+      "rejected": true,
+      "expected_reason": "armed run=",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "armed run='c3b68beca2314ebd95b2258b5607b7da' != 'c18fe5461a2c4a2fad219f8d10a3a95c'",
+        "end run='c3b68beca2314ebd95b2258b5607b7da' != 'c18fe5461a2c4a2fad219f8d10a3a95c'"
+      ]
+    },
+    {
+      "name": "failed-process",
+      "rejected": true,
+      "expected_reason": "process exit code 1",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "process exit code 1"
+      ]
+    },
+    {
+      "name": "missing-terminal",
+      "rejected": true,
+      "expected_reason": "RTRACE-END count",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "RTRACE-END count 0 != 1"
+      ]
+    },
+    {
+      "name": "duplicate-header-key",
+      "rejected": true,
+      "expected_reason": "duplicate key px",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "decode: RTRACE-BEGIN: duplicate key px"
+      ]
+    },
+    {
+      "name": "historical-receipt-substituted",
+      "rejected": true,
+      "expected_reason": "armed run=",
+      "reason_matched": true,
+      "ok": true,
+      "reasons": [
+        "armed run='physical-rpl-004' != 'c3b68beca2314ebd95b2258b5607b7da'",
+        "end run='physical-rpl-004' != 'c3b68beca2314ebd95b2258b5607b7da'"
+      ]
+    }
+  ],
+  "criteria": [
+    {
+      "id": "SW01",
+      "status": "PASS",
+      "evidence": "8/8 runs accepted with firmware-observed run id, scenario CRC and counters; executed app region == built firmware.bin; image never patched"
+    },
+    {
+      "id": "SW02",
+      "status": "PASS",
+      "evidence": "repeat-smoke: PASS deterministic payload+source metadata equal=True frames=128/128 sha 4ce0379c11ca/4ce0379c11ca"
+    },
+    {
+      "id": "SW03",
+      "status": "NOT_RUN",
+      "evidence": "no comparison in this suite"
+    },
+    {
+      "id": "SW04",
+      "status": "PASS",
+      "evidence": "10/10 planted captures rejected for the stated reason through ec.accept; "
+    },
+    {
+      "id": "SW05",
+      "status": "FAIL",
+      "evidence": "pal_map-edge-b: PASS edge B: pre-command frames differing=0, changed frames=934 (first at hop 2000), other-edge frames differing=0, limiter scales=[255] | hue_drive2-edge-b: FAIL edge B: pre-command frames differing=0, changed frames=933 (first at hop 2001), other-edge frames differing=0, limiter scales=[255] | hue_drive1-edge-b: FAIL edge B: pre-command frames differing=0, changed frames=933 (first at hop 2001), other-edge frames differing=0, limiter scales=[255] | bulb-edge-b: PASS edge B: pre-command frames differing=0, changed frames=934 (first at hop 2000), other-edge frames differing=0, limiter scales=[255]"
+    },
+    {
+      "id": "SW06",
+      "status": "NOT_RUN",
+      "evidence": "no comparison in this suite"
+    },
+    {
+      "id": "SW07",
+      "status": "FAIL",
+      "evidence": "pio run -e k1_main_rpl_ab_bench exit=0; forbidden flags=['K1_RENDER_TRACE_V1']; fixture symbols=5; emu-only flags=['K1_EMU_FIXTURE', 'K1_EMU_SKIP_EMIT', 'K1_EMU_UART0']; positive control symbols=18; upload blocked=True; host tests FAIL (/opt/homebrew/opt/python@3.13/bin/python3.13: No module named pytest)"
+    },
+    {
+      "id": "SW08",
+      "status": "NOT_RUN",
+      "evidence": "no comparison in this suite"
+    },
+    {
+      "id": "SW09",
+      "status": "NOT_RUN",
+      "evidence": "no comparison in this suite"
+    },
+    {
+      "id": "SW10",
+      "status": "PASS",
+      "evidence": "report.html from this invocation; {'identical_pair': True, 'planted_pixel': True, 'incompatible_rejected': True, 'self_contained': True, 'names_invocation': True}; html 21798145 bytes"
+    },
+    {
+      "id": "SW11",
+      "status": "NOT_RUN",
+      "evidence": "this invocation ran in the maintained working checkout; SW11 is proven only by the clean-export run"
+    },
+    {
+      "id": "SW12",
+      "status": "NOT_APPLICABLE",
+      "evidence": "no learned-model runtime in the product ELF (no tflite/tensorflow/interpreter/esp_nn/MicroInterpreter symbols); model inference is not active on k1_main_rpl_im69d"
+    },
+    {
+      "id": "SW13",
+      "status": "NOT_RUN",
+      "optional": true,
+      "evidence": "no client-transport case in this suite"
+    },
+    {
+      "id": "EX01",
+      "status": "DEFERRED_EXTERNAL",
+      "evidence": "physical parity, device/optical/AV/leave-state evidence: shelved by the Captain's R3 instruction; no hardware accessed"
+    },
+    {
+      "id": "EX02",
+      "status": "DEFERRED_EXTERNAL",
+      "evidence": "hosted CI/publication: no push authorised; no Linux-pinned esp-emu executable hash exists, so CI only builds k1_main_rpl_im69d and k1_main_rpl_emu"
+    }
+  ],
+  "historical_references": [],
+  "deferred": [],
+  "report_checks": {
+    "status": "PASS",
+    "checks": {
+      "identical_pair": true,
+      "planted_pixel": true,
+      "incompatible_rejected": true,
+      "self_contained": true,
+      "names_invocation": true
+    },
+    "planted_first_difference": {
+      "hop": 64,
+      "generation": 65,
+      "edge": "A",
+      "pixel": 79,
+      "frame_pos_a": 64,
+      "frame_pos_b": 64,
+      "frame_index_a": 64,
+      "frame_index_b": 64,
+      "a": {
+        "r16": 6490,
+        "g16": 0,
+        "b16": 16824,
+        "wire": "0000195a41b8"
+      },
+      "b": {
+        "r16": 6490,
+        "g16": 1,
+        "b16": 16824,
+        "wire": "0001195a41b8"
+      }
+    },
+    "detail": "{'identical_pair': True, 'planted_pixel': True, 'incompatible_rejected': True, 'self_contained': True, 'names_invocation': True}; html 21798145 bytes"
+  }
+}

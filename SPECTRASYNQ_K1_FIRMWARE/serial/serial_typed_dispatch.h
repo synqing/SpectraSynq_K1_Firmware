@@ -137,5 +137,9 @@ bool serial_typed_wrap_colour_lab(const char* command_type, char* command_data);
 #ifdef K1_FE_BOARD_V1
 bool serial_typed_wrap_fe_board(const char* command_type, char* command_data);
 #endif
+#ifdef K1_AB_BENCH_V1
+bool serial_typed_ab_bench(const char* command_type, char* command_data);
+void k1_ab_print_status();  // per-edge echo inside :secondary_status
+#endif
 
 #endif // SERIAL_TYPED_DISPATCH_H

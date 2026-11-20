@@ -253,6 +253,9 @@ enum lightshow_modes {
   LIGHT_MODE_WFHYB_K1_WIDE,         // -- 35: parametric-only — 4x wider loudness walk + lighter colour EMA
   LIGHT_MODE_WFHYB_K1_SUM,          // -- 36: 12-note palette SUM (mode-7 colour idiom on the m32 chassis)
   LIGHT_MODE_WFHYB_K1_STEP,         // -- 37: golden-ratio palette step latched per musical event (refractory)
+#ifdef K1_SB320_BLOOM_V1
+  LIGHT_MODE_SB320_BLOOM,           // -- 38: Sensory Bridge 3.2.0 Bloom (A/B bench only; enumerator absent without the flag)
+#endif
 
   NUM_MODES  // used to know the length of this list if it changes in the future
 };

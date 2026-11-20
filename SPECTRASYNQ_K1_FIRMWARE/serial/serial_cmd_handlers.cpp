@@ -528,6 +528,25 @@ bool serial_cmd_dispatch_pure_setter(const char* command_type, char* command_dat
 
     // Set Bulb Cover Opacity ----------------------------
     else if (strcmp(command_type, "bulb_opacity") == 0) {
+#ifdef K1_AB_BENCH_V1
+      // A/B bench: routed on secondaryMode like :palette_mode=. Edge B's Bulb
+      // is not saved; edge A keeps today's saved CONFIG.BULB_OPACITY path.
+      if (secondaryMode) {
+        float value = 0.0f;
+        if (strcmp(command_data, "default") == 0) {
+          value = 0.0f;
+        } else if (!vp_parse_float_clamped(command_data, 0.0f, 1.0f, &value)) {
+          bad_command(command_type, command_data);
+          return true;
+        }
+        SECONDARY_BULB_OPACITY = value;
+        tx_begin();
+        USBSerial.print("BULB_OPACITY (secondary): ");
+        USBSerial.println(SECONDARY_BULB_OPACITY, 3);
+        tx_end();
+        return true;
+      }
+#endif
       if (strcmp(command_data, "default") == 0) {
         CONFIG.BULB_OPACITY = CONFIG_DEFAULTS.BULB_OPACITY;
       } else {

@@ -74,7 +74,10 @@ def enabled_modes(firmware_root: Path | None = None) -> dict:
     mblock = re.search(r"enum\s+\w*[Ll]ight\w*\s*(?::\s*\w+\s*)?\{(.*?)\}", src, re.S)
     ordinals = []
     if mblock:
-        for tok in re.findall(r"(LIGHT_MODE_[A-Z0-9_]+)", mblock.group(1)):
+        # Default-build roster: enumerators inside `#ifdef FLAG ... #endif` exist
+        # only when a bench flag is set (2026-11-15: K1_SB320_BLOOM_V1, mode 38).
+        body = re.sub(r"#ifdef\s+\w+.*?#endif", "", mblock.group(1), flags=re.S)
+        for tok in re.findall(r"(LIGHT_MODE_[A-Z0-9_]+)", body):
             if tok not in ordinals:
                 ordinals.append(tok)
     dis = re.search(r"light_mode_is_enabled.*?switch.*?\{(.*?)default", src, re.S)

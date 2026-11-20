@@ -1253,4 +1253,31 @@ extern bool SECONDARY_REVERSE_ORDER;
 extern float SECONDARY_BASE_COAT_INTENSITY; // NEW: Extern declaration
 extern bool secondaryMode; // Make secondaryMode available to all files
 
+// ── K1 A/B BENCH (2026-11-15, bench env k1_main_rpl_ab_bench only) ──────────
+// Appended at end of file so builds without the flags keep every line above.
+// Per-channel colour shift (K1_AB_BENCH_V1): index 0 = primary edge (A),
+// 1 = secondary edge (B). Core 0 integrates k1_ab_hue[]; Core 1 loads the
+// rendering channel's phase into hue_position / hue_shifting_mix at the start
+// of that channel's pass. None of this is saved to the config file.
+#ifdef K1_AB_BENCH_V1
+#include "k1_ab_hue_core.h"
+inline K1AbHueChannel k1_ab_hue[2];
+inline K1AbNoveltyRank k1_ab_rank;
+// Brace-initialised on purpose: scripts/tools/gen_tunables.py registers every
+// `inline float NAME = x;` in this file into a table that every build compiles,
+// and this bench-only value does not exist without K1_AB_BENCH_V1.
+inline float SECONDARY_BULB_OPACITY{0.0f};  // boot = today: no bulb on edge B
+#define K1_AB_PAL_MAP(h) k1_ab_pal_map((h), k1_ab_hue[vp_render_secondary_channel ? 1 : 0].pal_map)
+#else
+#define K1_AB_PAL_MAP(h) ((h) - floorf(h))
+#endif
+// Sensory Bridge 3.2.0 Bloom (K1_SB320_BLOOM_V1): set per channel by the
+// dispatcher; the output stage forces warm filter 0.80 for that channel.
+#ifdef K1_SB320_BLOOM_V1
+inline bool k1_sb320_active[2] = { false, false };
+#define K1_SB320_WARM(ch, v) (k1_sb320_active[(ch)] ? 0.80f : (v))
+#else
+#define K1_SB320_WARM(ch, v) (v)
+#endif
+
 #endif // GLOBALS_H

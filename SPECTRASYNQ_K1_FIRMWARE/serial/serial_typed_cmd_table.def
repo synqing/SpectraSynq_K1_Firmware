@@ -252,3 +252,9 @@ SERIAL_TYPED_CMD("pd_status", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("pd_nvm_write", serial_typed_wrap_fe_board, SC_TYPED_ONLY, CMD_PERSISTS)
 SERIAL_TYPED_CMD("audio_src", serial_typed_wrap_fe_board, SC_TYPED_ONLY, CMD_DISRUPTIVE)
 #endif
+#ifdef K1_AB_BENCH_V1
+// A/B bench (k1_ab_bench_serial.cpp): routed on secondaryMode, never saved.
+SERIAL_TYPED_CMD("hue_drive", serial_typed_ab_bench, SC_TYPED_ONLY, 0)
+SERIAL_TYPED_CMD("pal_map", serial_typed_ab_bench, SC_TYPED_ONLY, 0)
+SERIAL_TYPED_CMD("hue_speed", serial_typed_ab_bench, SC_TYPED_ONLY, 0)
+#endif

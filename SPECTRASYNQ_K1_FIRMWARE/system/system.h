@@ -465,6 +465,9 @@ void init_system() {
   set_mode_name(35, "WFHYB K1 WIDE");
   set_mode_name(36, "WFHYB K1 SUM");
   set_mode_name(37, "WFHYB K1 STEP");
+#ifdef K1_SB320_BLOOM_V1
+  set_mode_name(LIGHT_MODE_SB320_BLOOM, "BLOOM SB 3.2.0");
+#endif
 
   init_serial(SERIAL_BAUD);
   init_sweet_spot();
