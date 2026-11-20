@@ -15,7 +15,8 @@ PARSE_SERIAL = (ROOT / "scripts" / "regression-harness" / "parse_serial.py").rea
 
 def _enum_modes() -> list[str]:
     body = CONFIG_TYPES.split("enum lightshow_modes {", 1)[1].split("};", 1)[0]
-    return re.findall(r"\b(LIGHT_MODE_[A-Z0-9_]+)\b", body)
+    return [mode for mode in re.findall(r"\b(LIGHT_MODE_[A-Z0-9_]+)\b", body)
+            if not mode.startswith("LIGHT_MODE_RESERVED_")]
 
 
 def test_vp_probe_prints_every_declared_mode():

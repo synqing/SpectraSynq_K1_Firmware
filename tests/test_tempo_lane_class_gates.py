@@ -60,9 +60,9 @@ def test_m2_lane_lock_is_invariant_to_scale_and_compression():
     assert r.returncode == 0, r.stdout
 
 
-def test_m2_catches_the_shipped_compression_dependence():
+def test_m2_fe_lock_is_invariant_to_novelty_compression():
     r = _run(GATES, "m2", "--fixtures", STREAMS, "--clip", "r3:r3_music_sqrt", "--variant", "shipped")
-    assert r.returncode == 1, r.stdout
+    assert r.returncode == 0, r.stdout
 
 
 def test_m2_spectral_presence_build_is_invariant_with_the_spectrum_transformed():

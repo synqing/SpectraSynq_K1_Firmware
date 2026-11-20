@@ -192,8 +192,9 @@ def test_afe2_wiring():
     assert "k1_afe2_process_hop(k1_afe2, im69d_samples_i16" in i2s
     assert "waveform_peak_scaled = k1_afe2_level_enabled ? (k1_afe2_peak_env * k1_afe2.how_much) : k1_afe2_peak_env;" in i2s
     assert "(k1_afe2_peak_env >= K1_LOUD_GUARD_PEAK_PIN_THRESHOLD)" in i2s
-    assert "if (!k1_authored_suppresses_live_update()) brightness *= SQ15x16(k1_afe2_brightness_scale());" in led
-    assert "if (!k1_authored_suppresses_live_update()) bright_val *= k1_afe2_brightness_scale();" in led
+    assert "if (!k1_authored_suppresses_live_update()) brightness *= SQ15x16(render_afe2_brightness_scale());" in led
+    assert "if (!k1_authored_suppresses_live_update()) bright_val *= render_afe2_brightness_scale();" in led
+    assert "k1_vp_audio_frame().afe2_brightness_scale" in led
     # Stage 2 (accepted): the IM69D product silence decision is the meter's quiet flag.
     assert "#if defined(K1_MIC_IM69D_PDM_V1) && !defined(K1_AP_DRIVE_CONTRACT_V1)" in i2s
     assert "k1_rms_silent_state = k1_afe2_ready && k1_afe2.quiet;" in i2s
