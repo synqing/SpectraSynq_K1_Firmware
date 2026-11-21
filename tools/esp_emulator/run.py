@@ -479,7 +479,7 @@ def _sample_position(seg: dict, field: str, rate: int) -> int:
 
 
 def _generated_manifest(generator: Path, pcm: bytes, purpose: str) -> dict:
-    return {"source_class": "other_recording", "source_path": str(generator.relative_to(REPO)),
+    return {"source_class": "other_recording", "source_path": str(generator.resolve().relative_to(REPO)),
             "source_sha256": sha256_file(generator), "pcm_sha256": sha256_bytes(pcm),
             "capture_device": "Deterministic software generator", "capture_date": dt.date.today().isoformat(),
             "capture_purpose": purpose, "music_over_background_db": None, "captain_listened": False}
