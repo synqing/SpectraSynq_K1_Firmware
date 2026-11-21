@@ -56,8 +56,7 @@ SHA-256. `run.py` tries `$K1_ESP_EMU`, then `tools/esp_emulator/esp-emu.local.js
 the rejected ones. It never downloads or installs anything. PlatformIO
 (`pio`) builds both envs. `xtensa-esp32s3-elf-nm` comes from
 `$PLATFORMIO_CORE_DIR` (default `~/.platformio`). `ffmpeg` is needed only for
-`inventory_excerpt` assets. A missing converter or source file marks only the
-dependent case `DEFERRED_EXTERNAL`.
+`inventory_excerpt` assets. The CLI checks the selected suite’s inputs before starting a build.
 
 There is no Linux lock. Do not reuse the Darwin hash. The official
 `SHA256SUMS` beside the pinned archive lists the Linux archive checksums. A
@@ -319,8 +318,26 @@ all rejected before anything is built.
     version are recorded.
   - `concat`: hop-exact slices of other assets plus declared zero sections.
 
-  Each asset declares `qualification`: `synthetic_diagnostic`, `real_music` or
-  `diagnostic_composite`.
+  - `preloaded` accepts exact source/PCM pairs registered in `audio_sources.json`.
+  - `generated_control` reruns a named deterministic tempo-lane generator.
+  - Zeroes and slices accept millisecond coordinates or exact `zeros_samples`,
+    `from_sample` and `to_sample` coordinates.
+
+  File inputs require a `provenance` object or a path to its JSON. The shipped
+  Loreen and smoke assets show every field. Direct masters use null for the
+  capture date and acoustic measurement when these are inapplicable. The runner
+  computes qualification and rejects caller-supplied labels. Digital controls
+  carry their generation recipe and verified parent sources in the result.
+
+  Register a new master by reviewing its original library source and adding
+  its SHA-256 under `masters`. Register a preloaded output only after reproducing
+  its PCM from that source and hashing the resulting samples. A live inventory
+  conversion checks the source, recreates the PCM, and verifies its output hash.
+  For K1 captures register the source hash and corroborated capture fields under
+  `k1_microphone_captures`, including unit, firmware, Captain listening, capture
+  purpose, date, device and measured music above background. Use the same
+  `pcm_sha256` array for independently checked preloaded bytes. A digital master
+  supports offline replay only. An external `other_recording` is refused.
 - `compositions`: lists of production command strings applied at hop 0.
 - `cases`: `pcm`, `tail_hops`, `partial_hop`, `epoch`, `capture`
   `{start_hop, end_hop, every}`, `commands` `[{hop, text, expect}]`,

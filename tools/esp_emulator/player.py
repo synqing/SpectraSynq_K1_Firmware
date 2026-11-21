@@ -70,23 +70,28 @@ def wav_bytes(pcm: bytes, rate: int = RATE) -> bytes:
     return buf.getvalue()
 
 
-def case_audio(run_dir: Path, case_rec: dict, workdir: Path, cache: dict) -> tuple[bytes | None, str]:
+def _verified_case_audio(run_dir: Path, case_rec: dict, workdir: Path, cache: dict) -> tuple[bytes | None, str, str]:
     """The exact PCM the case fed the firmware, or (None, reason). `cache` is
     shared across cases so a source used by several cases is converted once."""
     meta = case_rec.get("pcm") or {}
     aid, want = meta.get("id"), meta.get("sha256")
     if not aid or not want:
-        return None, "the run records no PCM identity for this case"
+        return None, "the run records no PCM identity for this case", "unverified"
     try:
         import run as runner  # noqa: WPS433
         sc = runner.load_scenario(run_dir / "scenario.json")
-        pcm, _ = runner.load_asset(sc, aid, cache, workdir)
+        pcm, receipt = runner.load_asset(sc, aid, cache, workdir)
     except Exception as exc:  # a missing source or converter: build without audio, say why
-        return None, f"PCM could not be rebuilt: {type(exc).__name__}: {exc}"
+        return None, f"PCM could not be rebuilt: {type(exc).__name__}: {exc}", "unverified"
     got = hashlib.sha256(pcm).hexdigest()
     if got != want:
-        return None, f"rebuilt PCM sha256 {got[:12]} != recorded {want[:12]}"
-    return pcm, f"exact case PCM, sha256 {want[:16]}"
+        return None, f"rebuilt PCM sha256 {got[:12]} != recorded {want[:12]}", "unverified"
+    return pcm, f"exact case PCM, sha256 {want[:16]}", receipt.get("qualification", "unverified")
+
+
+def case_audio(run_dir: Path, case_rec: dict, workdir: Path, cache: dict) -> tuple[bytes | None, str]:
+    pcm, note, _ = _verified_case_audio(run_dir, case_rec, workdir, cache)
+    return pcm, note
 
 
 def case_payload(run_dir: Path, case_id: str, result: dict, workdir: Path, cache: dict) -> dict:
@@ -124,7 +129,7 @@ def case_payload(run_dir: Path, case_id: str, result: dict, workdir: Path, cache
                 k = ((i * 2 + e) * PX + p)
                 rgb8[k * 3:k * 3 + 3] = bytes((proj(r), proj(g), proj(b)))
                 native[k * 6:k * 6 + 6] = struct.pack("<HHH", r, g, b)
-    pcm, audio_note = case_audio(run_dir, rec, workdir, cache)
+    pcm, audio_note, qualification = _verified_case_audio(run_dir, rec, workdir, cache)
     req = rec.get("requested", {})
     cap_req = req.get("capture", {})
     start_hop = int(cap_req.get("start_hop", hops[0]))
@@ -145,7 +150,7 @@ def case_payload(run_dir: Path, case_id: str, result: dict, workdir: Path, cache
         "hops": hops, "gens": gens, "modes": modes, "app_ms": app_ms,
         "bpm": bpm, "conf": conf, "locked": locked, "tick": tick, "onset": onset, "beatseq": beatseq,
         "commands": cmds, "audio": audio, "audio_note": audio_note,
-        "pcm": {"id": pmeta.get("id"), "qualification": pmeta.get("qualification"), "sha256": pmeta.get("sha256")},
+        "pcm": {"id": pmeta.get("id"), "qualification": qualification, "sha256": pmeta.get("sha256")},
     }
 
 

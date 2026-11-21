@@ -190,7 +190,7 @@ def manifest_cases(manifest: Path, role: str, limit: int | None) -> list[dict]:
             continue
         ex = r.get("excerpt") or {}
         out.append({"id": r["id"], "source": {"kind": "wav", "path": r["path"], "start_ms": ex.get("start_ms") or 0,
-                                              "duration_ms": ex.get("duration_ms")},
+                                              "duration_ms": ex.get("duration_ms"), "provenance": r.get("provenance")},
                     "capture": {"start_hop": SCORE_FROM_HOP, "end_hop": SCORE_FROM_HOP + 2000, "every": 1},
                     "gold_bpm": r["gold_bpm"]})
     return out[:limit] if limit else out
@@ -221,7 +221,27 @@ def _run_one(args) -> dict:
     work = out / "work" / case["id"].replace(":", "_")
     work.mkdir(parents=True, exist_ok=True)
     sc = run.load_scenario(ROOT / "tools/esp_emulator/s3_music_regression.json")
-    pcm, meta = case_pcm(case, work)
+    source = case["source"]
+    aid = "lane_input"
+    assets = {}
+    if source["kind"] == "music_a":
+        aid = "music_chorus"
+    elif source["kind"] == "music_then_silence":
+        sc["assets"][aid] = {"kind": "concat", "segments": [
+            {"asset": "music_chorus", "from_ms": 0, "to_ms": 22000},
+            {"zeros_ms": int(source["silence_s"] * 1000)}]}
+    elif source["kind"] == "synthetic":
+        sc["assets"][aid] = {"kind": "generated_control", "generator": source}
+    else:
+        manifest = run.provenance.read_manifest(source.get("provenance"))
+        if run.sha256_file(Path(source["path"])) != manifest["source_sha256"]:
+            raise run.provenance.ProvenanceError("tempo source differs from manifest")
+        prepared, _ = case_pcm(case, work)
+        sc["assets"][aid] = {"kind": "preloaded", "provenance": manifest}
+        assets[aid] = (prepared, {})
+    pcm, meta = run.load_asset(sc, aid, assets, work)
+    if source["kind"] == "music_then_silence":
+        meta["music_samples"] = meta["segments"][0]["to_sample"]
     hops = -(-(len(pcm) // 2) // HOP)
     cap = dict(case["capture"])
     if cap.get("end_hop") is None:
@@ -230,21 +250,18 @@ def _run_one(args) -> dict:
     if len(range(cap["start_hop"], cap["end_hop"], cap["every"])) > 2000:
         cap["every"] = -(-(cap["end_hop"] - cap["start_hop"]) // 2000)
     cid = "lane-" + case["id"].replace(":", "_")
-    aid = "pcm_" + cid
-    sc["assets"][aid] = {"kind": "c_array_inc", "qualification": "lane_r1", "path": "-"}
     sc["cases"][cid] = {"purpose": f"tempo lane R1: {case['id']}", "pcm": aid,
                         "epoch": {"policy": "declared", "us": 1000000}, "capture": cap,
                         "partial_hop": "zero_pad", "trace_novelty": True}
     if case.get("commands"):                       # production commands through parse_command (no overrides)
         sc["cases"][cid]["commands"] = case["commands"]
-    assets = {aid: (pcm, {"id": aid, "samples": len(pcm) // 2, "sha256": run.sha256_bytes(pcm), **meta})}
     lock = json.loads((run.HERE / "tool-lock.json").read_text())
     emu, _ = run.resolve_esp_emu(lock)
     runs = out / "runs"
     runs.mkdir(parents=True, exist_ok=True)
     rec = run.run_case(sc, cid, runs, emu, ROOT / ".pio/build" / env, assets, {})
     res = {"id": case["id"], "cid": cid, "status": rec["status"], "reasons": rec.get("reasons", [])[:4],
-           "wall_seconds": rec.get("wall_seconds"), "pcm_sha256": assets[aid][1]["sha256"],
+           "wall_seconds": rec.get("wall_seconds"), "pcm_sha256": meta["sha256"],
            "samples": len(pcm) // 2, "music_samples": meta.get("music_samples"), "env": env,
            "gold_bpm": case.get("gold_bpm"), "expected_bpm": case.get("expected_bpm")}
     if rec.get("_capture") is not None and case.get("expected_bpm"):

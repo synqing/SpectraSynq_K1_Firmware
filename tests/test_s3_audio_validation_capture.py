@@ -84,7 +84,7 @@ def test_all_reuse_main_writes_result_or_rejects_invalid_input(frozen,tmp_path,m
     if fault=='prereg': prior['preregistration_sha256']='wrong'
     source.write_text(json.dumps(prior))
     # Integrity is independently exercised above; here isolate reuse scheduling and publication.
-    monkeypatch.setattr(capture,'validate_record',lambda *a: {'gens':2})
+    monkeypatch.setattr(capture,'validate_reuse',lambda *a: {'gens':2})
     monkeypatch.setattr(capture,'capture',lambda *a: pytest.fail('all-reuse must not capture'))
     output=tmp_path/'out'
     monkeypatch.setattr(sys,'argv',['capture','--manifest',str(manifest),'--runtime',str(runtime),'--preregistration',str(pre),'--reuse',str(source),'--output',str(output)])

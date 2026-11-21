@@ -50,7 +50,7 @@ def scenario(roster: list[dict]) -> dict:
         name = "all_modes" if start == 0 else f"all_modes_{start // page_size + 1}"
         page = modes[start:start+page_size]
         pcm = f"visual_music_{start}"
-        sc["assets"][pcm] = {"kind":"concat", "qualification":"real_music", "segments":[
+        sc["assets"][pcm] = {"kind":"concat", "segments":[
             {"asset":"loreen_src", "from_ms":start*480, "to_ms":(start+len(page))*480,
              "label":"Approved Loreen excerpt; 64 hops per enabled effect"}]}
         commands = list(setup)
@@ -60,7 +60,7 @@ def scenario(roster: list[dict]) -> dict:
         sc["cases"][name] = {"purpose":"Enabled effects on both edges", "pcm":pcm,
                              "epoch":{"policy":"declared","us":1000000},
                              "capture":{"every":2}, "commands":commands}
-    sc["assets"]["modifier_music"] = {"kind":"concat","qualification":"real_music","segments":[{"asset":"loreen_src","from_ms":0,"to_ms":1920,"label":"same approved inventory excerpt, 256 hops"}]}
+    sc["assets"]["modifier_music"] = {"kind":"concat","segments":[{"asset":"loreen_src","from_ms":0,"to_ms":1920,"label":"same approved inventory excerpt, 256 hops"}]}
     common = [{"hop":0,"text":s} for s in base + ["set_mode=32","secondary_mode=32","mirror_enabled=false","secondary_mirror_enabled=false"]]
     def case(extra):
         return {"purpose":"Mode32 modifier transfer at hop64 on identical real PCM; paired final buffers.","pcm":"modifier_music","epoch":{"policy":"declared","us":1000000},"capture":{"end_hop":256,"every":1},"commands":common+extra}
@@ -142,7 +142,7 @@ def disabled_checks(cap, roster):
 
 def long_scenario(roster, extended=False):
     sc=scenario(roster)
-    sc["assets"]["mode_quiet_return"]={"kind":"concat","qualification":"diagnostic_composite","segments":[{"asset":"loreen_src","from_ms":74000,"to_ms":80000,"label":"approved Loreen active"},{"zeros_ms":6000,"label":"declared diagnostic zeros; not natural quiet"},{"asset":"loreen_src","from_ms":74000,"to_ms":80000 if extended else 76000,"label":"same approved Loreen return"}]}
+    sc["assets"]["mode_quiet_return"]={"kind":"concat","segments":[{"asset":"loreen_src","from_ms":74000,"to_ms":80000,"label":"approved Loreen active"},{"zeros_ms":6000,"label":"declared diagnostic zeros; not natural quiet"},{"asset":"loreen_src","from_ms":74000,"to_ms":80000 if extended else 76000,"label":"same approved Loreen return"}]}
     sc["cases"]={f"long_{r['mode']}":{"purpose":"Full-cadence active 6s / declared zero 6s / return 2s; output arithmetic and motion observations, no aesthetic threshold.","pcm":"mode_quiet_return","partial_hop":"zero_pad","epoch":{"policy":"declared","us":1000000},"capture":{"every":1,"start_hop":400 if extended else 0,"end_hop":2400 if extended else 1867},"commands":[{"hop":0,"text":t} for t in ["secondary_enabled=true","edge_enabled=false","base_coat=false","secondary_base_coat=false",f"set_mode={r['mode']}",f"secondary_mode={r['mode']}"]]} for r in roster if r["enabled"]}
     sc["suites"]={"visual":list(sc["cases"])}
     if extended:

@@ -37,6 +37,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+import audio_provenance as provenance  # noqa: E402
 import emu_blob  # noqa: E402
 import emu_capture as ec  # noqa: E402
 import emu_client  # noqa: E402
@@ -100,7 +101,7 @@ TRACE_KEYS = {"edges", "px", "bpp", "fmt", "native_order", "boundary"}
 EMULATOR_KEYS = {"chip", "psram", "batch_size", "timeout_s"}
 TIME_KEYS = {"rate_hz", "hop_samples", "convention", "coordinate", "elapsed_formula"}
 ASSET_KEYS = {"kind", "path", "inventory", "fixture_id", "excerpt", "conversion", "sha256",
-              "samples", "origin", "qualification", "segments", "note", "source_sha256"}
+              "samples", "origin", "provenance", "segments", "generator", "note", "source_sha256"}
 CASE_KEYS = {"purpose", "pcm", "tail_hops", "partial_hop", "epoch", "capture", "commands",
              "composition", "flash", "save_state", "stall_ms", "expect", "semantic", "trace_novelty",
              "client", "rx_stream"}
@@ -176,10 +177,10 @@ def load_scenario(path: Path) -> dict:
         raise ScenarioError("time contract must be 12800 Hz, 96-sample hops, hop_end")
     for aid, asset in sc["assets"].items():
         _check_keys(asset, ASSET_KEYS, f"assets.{aid}")
-        if asset["kind"] not in {"c_array_inc", "inventory_excerpt", "concat"}:
+        if asset["kind"] not in {"c_array_inc", "inventory_excerpt", "concat", "preloaded", "generated_control"}:
             raise ScenarioError(f"assets.{aid}: unsupported kind {asset['kind']!r}")
-        if asset.get("qualification") not in {"synthetic_diagnostic", "real_music", "diagnostic_composite"}:
-            raise ScenarioError(f"assets.{aid}: qualification must be declared")
+        if asset["kind"] not in ("concat", "generated_control"):
+            provenance.read_manifest(asset.get("provenance"))
     for cid, comp in sc.get("compositions", {}).items():
         if not isinstance(comp, dict) or set(comp) - {"commands", "note"}:
             raise ScenarioError(f"compositions.{cid}: expected {{commands, note}}")
@@ -466,14 +467,61 @@ def _read_c_array_inc(path: Path) -> bytes:
     return bytes(v & 0xFF for v in values)
 
 
+def _sample_position(seg: dict, field: str, rate: int) -> int:
+    index = field + ("_samples" if field == "zeros" else "_sample")
+    millis = field + "_ms"
+    if (index in seg) == (millis in seg):
+        raise provenance.ProvenanceError(f"provide exactly one of {index} or {millis}")
+    value = seg.get(index, seg.get(millis))
+    if type(value) is not int or value < 0:
+        raise provenance.ProvenanceError(f"invalid {field} sample position")
+    return value if index in seg else value * rate // 1000
+
+
+def _generated_manifest(generator: Path, pcm: bytes, purpose: str) -> dict:
+    return {"source_class": "other_recording", "source_path": str(generator.relative_to(REPO)),
+            "source_sha256": sha256_file(generator), "pcm_sha256": sha256_bytes(pcm),
+            "capture_device": "Deterministic software generator", "capture_date": dt.date.today().isoformat(),
+            "capture_purpose": purpose, "music_over_background_db": None, "captain_listened": False}
+
+
 def load_asset(sc: dict, aid: str, cache: dict, workdir: Path) -> tuple[bytes, dict]:
-    if aid in cache:
-        return cache[aid]
-    a = sc["assets"][aid]
+    a = sc.get("assets", {}).get(aid)
+    if not isinstance(a, dict) or "qualification" in a:
+        raise provenance.ProvenanceError(f"assets.{aid}: declare provenance, never a qualification string")
     rate = sc["time"]["rate_hz"]
-    meta = {"id": aid, "kind": a["kind"], "qualification": a["qualification"], "origin": a.get("origin")}
+    meta = {"id": aid, "kind": a.get("kind"), "origin": a.get("origin")}
+    # A concatenation is reconstructed from individually verified sources. A caller
+    # cannot replace a verified recipe by seeding the cache with unrelated bytes.
+    derived = a.get("kind") in ("concat", "generated_control")
+    if derived and "provenance" in a:
+        raise provenance.ProvenanceError("generated input takes provenance from its recipe")
+    if aid in cache and not derived:
+        pcm, _ = cache[aid]
+        if not isinstance(pcm, bytes) or len(pcm) % 2 or not pcm:
+            raise provenance.ProvenanceError("cached PCM must be immutable bytes")
+        digest = sha256_bytes(pcm)
+        try:
+            receipt = provenance.validate_input(a.get("provenance"), pcm_sha256=digest)
+        except provenance.UnregisteredPCM:
+            if a.get("kind") != "inventory_excerpt":
+                raise
+            # This conversion has no pinned output. Re-decode rather than trusting
+            # the caller-supplied cached bytes or metadata.
+            regenerated, receipt = load_asset(sc, aid, {}, workdir)
+            if regenerated != pcm:
+                raise provenance.ProvenanceError("cached input differs from freshly decoded master")
+            return regenerated, receipt
+        if a.get("sha256") and a["sha256"] != digest:
+            raise provenance.ProvenanceError("cached PCM differs from scenario digest")
+        if a.get("samples") is not None and a["samples"] != len(pcm) // 2:
+            raise provenance.ProvenanceError("cached PCM length differs from scenario")
+        if a.get("source_sha256") and a["source_sha256"] != receipt["manifest"]["source_sha256"]:
+            raise provenance.ProvenanceError("cached source differs from scenario digest")
+        return pcm, {**meta, **receipt, "samples": len(pcm) // 2, "sha256": receipt["manifest"]["pcm_sha256"]}
     if a["kind"] == "c_array_inc":
-        pcm = _read_c_array_inc(REPO / a["path"])
+        src = REPO / a["path"]
+        pcm = _read_c_array_inc(src)
         meta["source"] = a["path"]
     elif a["kind"] == "inventory_excerpt":
         inv = json.loads((REPO / a["inventory"]).read_text())
@@ -485,18 +533,27 @@ def load_asset(sc: dict, aid: str, cache: dict, workdir: Path) -> tuple[bytes, d
             src = REPO / src
         meta.update({"inventory": a["inventory"], "fixture_id": a["fixture_id"], "fixture_status": entry.get("status"),
                      "fixture_required": entry.get("required"), "fixture_type": entry.get("fixture_type")})
+        if not src.is_file() and a.get("provenance"):
+            # A local master may move; the inventory digest and manifest still bind it.
+            fallback = provenance.resolve_path(provenance.read_manifest(a["provenance"])["source_path"])
+            if a.get("source_sha256") and fallback.is_file() and sha256_file(fallback) == a["source_sha256"]:
+                src = fallback
         if not src.is_file():
             raise FileNotFoundError(f"asset {aid}: source {src} is not accessible")
         meta["source_sha256"] = sha256_file(src)
         if a.get("source_sha256") and a["source_sha256"] != meta["source_sha256"]:
             raise ScenarioError(f"assets.{aid}: source sha256 {meta['source_sha256']} != declared")
+        manifest = provenance.read_manifest(a.get("provenance"))
+        if manifest["source_sha256"] != meta["source_sha256"]:
+            raise provenance.ProvenanceError("decoded source differs from the audio manifest")
+        provenance._validate(manifest, manifest["pcm_sha256"], decoded=True)
         ffmpeg = shutil.which("ffmpeg")
         if ffmpeg is None:
             raise FileNotFoundError(f"asset {aid}: ffmpeg is not accessible for the declared conversion")
         ex = a["excerpt"]
         conv = a["conversion"]
         raw = workdir / f"asset-{aid}.raw.s16le"
-        cmd = [ffmpeg, "-nostdin", "-v", "error", "-ss", f"{ex['start_ms'] / 1000:.3f}", "-t",
+        cmd = [ffmpeg, "-y", "-nostdin", "-v", "error", "-ss", f"{ex['start_ms'] / 1000:.3f}", "-t",
                f"{ex['duration_ms'] / 1000:.3f}", "-i", str(src), "-map", "0:a:0", "-ac", "1", "-ar", str(rate),
                "-af", "aresample=resampler=soxr" if conv.get("resampler") == "soxr" else "anull",
                "-f", "s16le", "-acodec", "pcm_s16le", str(raw)]
@@ -511,26 +568,59 @@ def load_asset(sc: dict, aid: str, cache: dict, workdir: Path) -> tuple[bytes, d
         pcm = scaled.tobytes()
         meta.update({"excerpt": ex, "conversion": {**conv, "ffmpeg": version, "argv": cmd[1:],
                                                    "decoded_peak": peak, "applied_gain": gain}})
+    elif a["kind"] == "preloaded":
+        raise provenance.ProvenanceError("preloaded audio requires PCM bytes")
+    elif a["kind"] == "generated_control":
+        # case_pcm dispatches the closed synthetic generator list. Never dispatch
+        # a file source through this diagnostic-only path.
+        sys.path.insert(0, str(REPO / "scripts/regression-harness"))
+        import tempo_lane_emu
+        recipe = a["generator"]
+        if recipe.get("kind") != "synthetic":
+            raise provenance.ProvenanceError("generated control requires a synthetic recipe")
+        pcm, details = tempo_lane_emu.case_pcm({"source": recipe}, workdir)
+        meta.update(manifest=_generated_manifest(Path(tempo_lane_emu.__file__), pcm, details["source"]),
+                    qualification="synthetic_diagnostic", k1_microphone_evidence=False)
     elif a["kind"] == "concat":
         parts = []
         segs = []
+        lineages = []
         for seg in a["segments"]:
-            if "zeros_ms" in seg:
-                n = seg["zeros_ms"] * rate // 1000
+            if "zeros_ms" in seg or "zeros_samples" in seg:
+                n = _sample_position(seg, "zeros", rate)
+                if n == 0:
+                    raise provenance.ProvenanceError("empty zero segment")
                 parts.append(b"\0" * (2 * n))
                 segs.append({"zeros_samples": n, "label": seg.get("label", "diagnostic zero section")})
             else:
-                src_pcm, _ = load_asset(sc, seg["asset"], cache, workdir)
-                lo = seg["from_ms"] * rate // 1000
-                hi = seg["to_ms"] * rate // 1000
+                src_pcm, parent = load_asset(sc, seg["asset"], cache, workdir)
+                lineages.append(parent)
+                lo = _sample_position(seg, "from", rate)
+                hi = _sample_position(seg, "to", rate)
+                if not lo < hi <= len(src_pcm) // 2:
+                    raise provenance.ProvenanceError("audio segment outside verified source")
                 parts.append(src_pcm[2 * lo:2 * hi])
                 segs.append({"asset": seg["asset"], "from_sample": lo, "to_sample": hi, "label": seg.get("label")})
         pcm = b"".join(parts)
-        meta["segments"] = segs
+        if not pcm:
+            raise provenance.ProvenanceError("empty generated input")
+        music = (all(row["qualification"] == "real_music" for row in lineages)
+                 and not any("zeros_samples" in seg for seg in segs))
+        if not lineages:
+            meta["manifest"] = _generated_manifest(Path(__file__), pcm, "Generated digital silence")
+        meta.update(segments=segs, sources=lineages, qualification="real_music" if music else "diagnostic_composite",
+                    k1_microphone_evidence=music and all(row["k1_microphone_evidence"] for row in lineages))
     else:  # pragma: no cover - schema already restricts kinds
         raise ScenarioError(aid)
     meta["samples"] = len(pcm) // 2
     meta["sha256"] = sha256_bytes(pcm)
+    if derived and aid in cache and pcm != cache[aid][0]:
+        raise provenance.ProvenanceError("cached audio differs from verified generator or composition")
+    if not derived:
+        receipt = provenance._validate(a.get("provenance"), meta["sha256"], decoded=(a["kind"] == "inventory_excerpt"))
+        if sha256_file(src) != receipt["manifest"]["source_sha256"]:
+            raise provenance.ProvenanceError("decoded source differs from the audio manifest")
+        meta.update(receipt)
     if a.get("sha256") and a["sha256"] != meta["sha256"]:
         raise ScenarioError(f"assets.{aid}: PCM sha256 {meta['sha256']} != declared {a['sha256']}")
     if a.get("samples") and a["samples"] != meta["samples"]:
@@ -589,6 +679,9 @@ def run_case(sc: dict, cid: str, out: Path, emu: Path, build_dir: Path, assets: 
     rec = {"case": cid, "purpose": case.get("purpose"), "dir": str(run_dir)}
     try:
         pcm, pmeta = load_asset(sc, case["pcm"], assets, out)
+    except provenance.ProvenanceError as exc:
+        rec.update(status="FAIL", reasons=[str(exc)])
+        return rec
     except FileNotFoundError as exc:
         rec.update(status="DEFERRED_EXTERNAL", reasons=[str(exc)])
         return rec
@@ -1436,7 +1529,7 @@ def main() -> int:
         scenario_path = (Path.cwd() / scenario_path).resolve()
     try:
         sc = select_profile(load_scenario(scenario_path), args.profile)
-    except (ScenarioError, KeyError, json.JSONDecodeError) as exc:
+    except (ScenarioError, provenance.ProvenanceError, KeyError, json.JSONDecodeError) as exc:
         raise SystemExit(f"scenario rejected before build/run: {exc}")
     if args.suite not in sc["suites"]:
         raise SystemExit(f"unknown suite {args.suite!r}; scenario declares {sorted(sc['suites'])}")
@@ -1446,6 +1539,12 @@ def main() -> int:
     if out.exists():
         raise SystemExit(f"output already exists, choose a fresh directory: {out}")
     out.mkdir(parents=True)
+    assets = {}
+    try:
+        for cid in sc["suites"][args.suite]:
+            load_asset(sc, sc["cases"][cid]["pcm"], assets, out)
+    except (ValueError, FileNotFoundError) as exc:
+        raise SystemExit(f"audio rejected before build/run: {exc}")
     invocation = uuid.uuid4().hex
     started = dt.datetime.now(dt.timezone.utc).isoformat()
     lock_path = (scenario_path.parent / sc["tool_lock"]).resolve()
@@ -1465,7 +1564,6 @@ def main() -> int:
     product = normal_build_check(sc, out, nm)
     hosts = host_checks(sc, out, Path(args.host_receipt).resolve() if args.host_receipt else None)
     results: dict[str, dict] = {}
-    assets: dict = {}
     for cid in sc["suites"][args.suite]:
         if emu_build["exit_code"] != 0:
             results[cid] = {"case": cid, "status": "FAIL", "reasons": ["emulator env build failed"]}

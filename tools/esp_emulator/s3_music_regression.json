@@ -51,8 +51,18 @@
       "path": "SPECTRASYNQ_K1_FIRMWARE/audio/k1_emu_pcm.inc",
       "sha256": "cdaddc0bfd3f3bbe5796ce58f8de4f59d30bb2dcc5c4b709d93db8c2f7a3a4e4",
       "samples": 12288,
-      "qualification": "synthetic_diagnostic",
-      "origin": "R2 smoke PCM (128 hops at 12800 Hz). Its stated source, tools/pcm1808/fixtures/guarded/09_reference_music_excerpt.wav, is declared SYNTHETIC_DETERMINISTIC_NOT_COMMERCIAL by P3_LINE_FIXTURE_MANIFEST.json, so this is a synthetic diagnostic, not a qualified real-music passage."
+      "origin": "R2 smoke PCM (128 hops at 12800 Hz). Its stated source, tools/pcm1808/fixtures/guarded/09_reference_music_excerpt.wav, is declared SYNTHETIC_DETERMINISTIC_NOT_COMMERCIAL by P3_LINE_FIXTURE_MANIFEST.json, so this is a synthetic diagnostic, not a qualified real-music passage.",
+      "provenance": {
+        "source_class": "other_recording",
+        "source_path": "SPECTRASYNQ_K1_FIRMWARE/audio/k1_emu_pcm.inc",
+        "source_sha256": "cc586d9b05defc0f0c095c850948103c81e308c7aa2f396aa6f62af698e3bddb",
+        "pcm_sha256": "cdaddc0bfd3f3bbe5796ce58f8de4f59d30bb2dcc5c4b709d93db8c2f7a3a4e4",
+        "capture_device": "Deterministic fixture generator",
+        "capture_date": "2026-10-20",
+        "capture_purpose": "Synthetic smoke control as committed; no room or microphone.",
+        "music_over_background_db": null,
+        "captain_listened": false
+      }
     },
     "loreen_src": {
       "kind": "inventory_excerpt",
@@ -74,13 +84,22 @@
           "rule": "one uniform gain so the excerpt peak is 4096 (-18 dBFS), the level of the smoke diagnostic and of loud playback on the device microphone"
         }
       },
-      "qualification": "real_music",
       "origin": "Inventory fixture loreen_127 (status active, required, known_real_music, expected 127 BPM): Loreen, My Heart Is Refusing Me. Private local file; never published. Original-file coordinates = excerpt.start_ms + offset.",
-      "note": "Excerpt chosen from the per-second loudness profile: 56-60 s build, 60-75 s sustained chorus, 137-148 s breakdown, 149-155 s return."
+      "note": "Excerpt chosen from the per-second loudness profile: 56-60 s build, 60-75 s sustained chorus, 137-148 s breakdown, 149-155 s return.",
+      "provenance": {
+        "source_class": "master_file",
+        "source_path": "~/Movies/YT_Saver/Loreen-My-Heart-Is-Refusing-Me.mp3",
+        "source_sha256": "a62e1f095de9c3e06563b40d0842acf64ca1bf6fece341a15190cb1c11ab9b0f",
+        "pcm_sha256": "562c9299db1018e6b025b2fdef0fe839880d8bda1a67c79753d0bdc98f2d07cf",
+        "capture_device": "Digital music file; no capture device",
+        "capture_date": null,
+        "capture_purpose": "Offline music replay. No acoustic capture or background measurement.",
+        "music_over_background_db": null,
+        "captain_listened": false
+      }
     },
     "music_chorus": {
       "kind": "concat",
-      "qualification": "real_music",
       "segments": [
         {
           "asset": "loreen_src",
@@ -93,7 +112,6 @@
     },
     "startup_quiet_return": {
       "kind": "concat",
-      "qualification": "diagnostic_composite",
       "segments": [
         {
           "asset": "loreen_src",
