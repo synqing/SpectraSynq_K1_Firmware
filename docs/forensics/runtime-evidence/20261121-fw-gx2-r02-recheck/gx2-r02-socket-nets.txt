@@ -1,0 +1,77 @@
+# board file: 46d6d844a7e97faa2160ec14810ebebdb916a511c743bccba229b5a65f2fa96b  ~/Downloads/K1-FE-S31-Gx2.epro2 (21 Nov 02:09)
+# epru: f2bbba2b687256817efd8c5e66401f83f3f470e45afc25d0beec9afebdd32d41  K1-FE-S31-Gx2 r02.epru
+# run: 2026-11-21 08:25 AWST, reader docs/forensics/runtime-evidence/20261116-fw-gx2-socket-nets/gx2_socket_nets.py unchanged
+# J_S31 component ids: ['ie704']
+J_S31.?	(no net)
+J_S31.?	(no net)
+J_S31.0	GND
+J_S31.0	GND
+J_S31.0	GND
+J_S31.0	GND
+J_S31.1	3V3_FE
+J_S31.2	5V_MODULE
+J_S31.3	GND
+J_S31.4	5V_MODULE
+J_S31.5	(no net)
+J_S31.6	GND
+J_S31.7	GND
+J_S31.8	NAV_LEFT
+J_S31.9	unconnected-(J_S31-GPIO37-Pad9)
+J_S31.10	(no net)
+J_S31.11	(no net)
+J_S31.12	(no net)
+J_S31.13	(no net)
+J_S31.14	POWER_PERMIT
+J_S31.15	(no net)
+J_S31.16	JACK_DET
+J_S31.17	(no net)
+J_S31.18	NAV_RIGHT
+J_S31.19	(no net)
+J_S31.20	SW_USER3_N
+J_S31.21	(no net)
+J_S31.22	NAV_PRESS
+J_S31.23	(no net)
+J_S31.24	MIC_DATA
+J_S31.25	(no net)
+J_S31.26	VBUS_PG
+J_S31.27	(no net)
+J_S31.28	(no net)
+J_S31.29	MIC_CLK
+J_S31.30	PCM_BCK
+J_S31.31	LED_N_OE
+J_S31.32	S31_USB_DM
+J_S31.33	LED0_MCU
+J_S31.34	S31_USB_DP
+J_S31.35	LED1_MCU
+J_S31.36	ADC_SHDNZ
+J_S31.37	LED3_MCU
+J_S31.38	unconnected-(J_S31-GPIO36-Pad38)
+J_S31.39	LED2_MCU
+J_S31.40	LED_S_OE
+# J_S31 numbered pads with no net: 13 -> 5, 10, 11, 12, 13, 15, 17, 19, 21, 23, 25, 27, 28
+# nets the FE firmware needs, and every pad on them
+ADC_DOUT	NOT ON SOCKET	['J_ADC.9']
+CC1_SENSE	NOT ON SOCKET	['R_PWR2.1']
+CC2_SENSE	NOT ON SOCKET	['R_PWR59.1']
+I2C_SCL	NOT ON SOCKET	['J_ADC.5', 'R_B11.1']
+I2C_SDA	NOT ON SOCKET	['J_ADC.7', 'R_B10.1']
+PCM_BCK	ON SOCKET	['J_ADC.10', 'J_S31.30', 'RN_C1.6']
+PCM_BCK_SRC	NOT ON SOCKET	['RN_C1.3', 'U_A1.8']
+PCM_DOUT	NOT ON SOCKET	['RN_C1.7']
+PCM_DOUT_SRC	NOT ON SOCKET	['RN_C1.2', 'U_A1.9']
+PCM_LRCK	NOT ON SOCKET	['J_ADC.6', 'RN_C1.8']
+PCM_LRCK_SRC	NOT ON SOCKET	['RN_C1.1', 'U_A1.7']
+PCM_SCKI	NOT ON SOCKET	['R_A10.2', 'U_A1.6']
+PCM_VDD	NOT ON SOCKET	['C_A6.1', 'C_A7.1', 'R_A1.2', 'U_A1.10', 'U_A1.4']
+PCM_VINL	NOT ON SOCKET	['R_A6.2', 'U_A1.13']
+PCM_VINR	NOT ON SOCKET	['R_A7.2', 'U_A1.14']
+PCM_VREF	NOT ON SOCKET	['C_A2.1', 'C_A9.1', 'U_A1.1']
+SW_USER1_N	NOT ON SOCKET	['R_CTRL4.2', 'SW_USER1.2']
+SW_USER2_N	NOT ON SOCKET	['R_CTRL5.2', 'SW_USER2.2']
+SW_USER3_N	ON SOCKET	['J_S31.20', 'R_CTRL6.2', 'SW_USER3.2']
+USB_CC1	NOT ON SOCKET	['D_PWR1.2', 'J_PWR1.A5', 'R_PWR1.1', 'R_PWR2.2']
+USB_CC2	NOT ON SOCKET	['D_PWR1.1', 'J_PWR1.B5', 'R_PWR3.1', 'R_PWR59.2']
+# no net containing 'HEARTBEAT' on the board
+# no net containing 'PD_INT' on the board
+# no net containing 'STUSB' on the board
+
