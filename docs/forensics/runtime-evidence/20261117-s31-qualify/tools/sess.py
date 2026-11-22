@@ -146,9 +146,41 @@ def main():
 
     frames = []
 
+    def camera_uvc():
+        # 23 Nov 2026: DJI Osmo Pocket 3 (USB webcam) replaces the Sony on the bench. ffmpeg avfoundation opens it
+        # but receives no frames, so a native AVCaptureSession recorder (camrec) writes concatenated JPEG frames and
+        # a host-arrival time per frame; they are re-indexed here in this session's clock.
+        time.sleep(max(0.0, cam["start"] - rel()))
+        movie = os.path.join(a.out, "movie.mjpg")
+        argv = [cam["recorder"], cam["device"], str(cam["seconds"]), movie]
+        if cam.get("crop"):
+            argv += ["--crop", str(cam["crop"][0]), str(cam["crop"][1])]
+        if cam.get("quality"):
+            argv += ["--quality", str(cam["quality"])]
+        events.append({"t": round(rel(), 3), "camera": "start", "device": cam["device"]})
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=cam["seconds"] + 30)
+        open(os.path.join(a.out, "camrec.log"), "w").write(r.stdout + r.stderr)
+        off = 0
+        with open(movie + ".times.csv") as f:
+            next(f)
+            for line in f:
+                _, arrival, nbytes = line.strip().split(",")
+                frames.append({"t": round(float(arrival) - t0, 3), "off": off, "len": int(nbytes)})
+                off += int(nbytes)
+        events.append({"t": round(rel(), 3), "camera": "end", "frames": len(frames), "recorder_rc": r.returncode})
+
     def camera():
+        if cam.get("device"):
+            return camera_uvc()
         time.sleep(max(0.0, cam["start"] - rel()))
         err = open(os.path.join(a.out, "gphoto2.err"), "wb")
+        # 22 Nov 2026: macOS restarts ptpcamerad after every gphoto2 session and it re-claims the Sony,
+        # so this capture got 0 frames ("Could not claim the USB device"). End only that Apple daemon,
+        # by process number after checking its program path (same rule as SB-MainRPL/camera/cam.sh).
+        for pid in subprocess.run(["pgrep", "-x", "ptpcamerad"], capture_output=True, text=True).stdout.split():
+            if subprocess.run(["ps", "-o", "comm=", "-p", pid], capture_output=True, text=True).stdout.strip() \
+                    == "/usr/libexec/ptpcamerad":
+                subprocess.run(["kill", "-9", pid])
         g = subprocess.Popen(["gphoto2", f"--capture-movie={int(cam['seconds'])}s", "--stdout"],
                              stdout=subprocess.PIPE, stderr=err)
         events.append({"t": round(rel(), 3), "camera": "start"})
