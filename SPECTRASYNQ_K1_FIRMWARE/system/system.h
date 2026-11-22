@@ -1,3 +1,4 @@
+#include "k1_afe2.h"
 #include <stdint.h>
 #include <USB.h> // For USBSerial
 #include <FastLED.h>
@@ -469,6 +470,10 @@ void init_system() {
   set_mode_name(35, "WFHYB K1 WIDE");
   set_mode_name(36, "WFHYB K1 SUM");
   set_mode_name(37, "WFHYB K1 STEP");
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  set_mode_name(38, "RESERVED");
+  set_mode_name(39, "BLOOM RESPONSE");
+#endif
 
   init_serial(SERIAL_BAUD);
   init_sweet_spot();
@@ -536,6 +541,9 @@ void init_system() {
   max_waveform_val = 0.0f;
   max_waveform_val_raw = 0.0f;
   waveform_peak_scaled = 0.0f;
+#if K1_AFE2_V1
+  k1_afe2_peak_env = 0.0f;
+#endif
   max_waveform_val_follower = (float)CONFIG.SWEET_SPOT_MIN_LEVEL;  // seed the division denominator
 
   // PDM cal persistence: scrub removed SPH-file-derived state; restore last

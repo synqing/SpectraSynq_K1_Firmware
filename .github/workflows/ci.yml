@@ -34,13 +34,7 @@ jobs:
         run: python -m pytest tests/ -q
 
   firmware-build:
-    # Build BOTH firmware envs. k1_hardware IS default_envs (platformio.ini:15 — the
-    # shipping build); k1_prod_im73d is the IM73D-mic production variant that extends
-    # k1_hardware. CI builds both so it guards the shipping binary and the IM73D
-    # variant. NOTE: CI is the COMMITTED enforcement gate — it runs on every push
-    # regardless of local git hooks. The local pre-commit gate (scripts/hooks) is a
-    # per-clone fast-feedback convenience activated by scripts/hooks/install.sh; git
-    # deliberately will not auto-run hooks on a fresh clone, so CI is the backstop.
+    # CI builds the production and emulator targets on every push and pull request.
     name: Firmware build (${{ matrix.env }})
     runs-on: ubuntu-latest
     strategy:
@@ -49,7 +43,8 @@ jobs:
         # k1_main_rpl_im69d: the normal Main RPL target the emulator replay derives from.
         # k1_main_rpl_emu: build-only check of the emulator replay env (tools/esp_emulator).
         # Running esp-emu here needs a Linux-pinned esp-emu executable hash (not yet locked).
-        env: [k1_hardware, k1_prod_im73d, k1_main_rpl_im69d, k1_main_rpl_emu]
+        # k1_fe and k1_fe_emu guard the Founders' Edition hardware and emulator builds.
+        env: [k1_hardware, k1_prod_im73d, k1_main_rpl_im69d, k1_main_rpl_emu, k1_fe, k1_fe_emu]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

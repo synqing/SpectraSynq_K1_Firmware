@@ -1,6 +1,64 @@
 #include "lightshow_modes.h"
 
-void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier) { // Accept previous buffer as argument
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+#include "k1_bloom_donor_colour.h"
+
+static CRGB16 bloom_pitch_pulse(const CRGBPalette16& palette, const RenderParams& params,
+                                bool response = false) {
+  const auto& audio = k1_vp_audio_snapshot_read();
+  const float pulse = response ? audio.bloom_response_level : audio.bloom_pulse;
+  if (pulse <= 0.0f) return {};
+  float pitches[12];
+  uint8_t colours[12][3];
+  for (unsigned pitch = 0; pitch < 12; ++pitch) {
+    pitches[pitch] = float(chromagram_pregate[pitch]);
+    const auto sample = palette_manual_colour(palette, SQ15x16(pitch / 12.0f), SQ15x16(1));
+    colours[pitch][0] = uint8_t(lroundf(float(sample.r) * 255.0f));
+    colours[pitch][1] = uint8_t(lroundf(float(sample.g) * 255.0f));
+    colours[pitch][2] = uint8_t(lroundf(float(sample.b) * 255.0f));
+  }
+  const auto deposit = sb_audio::compose_reactive_bloom_colour(
+      pitches, colours, unsigned(params.SQUARE_ITER), 1.0f, pulse, response);
+  return {deposit.channels[0] / 255.0, deposit.channels[1] / 255.0, deposit.channels[2] / 255.0};
+}
+#ifdef K1_EMU_FIXTURE
+#include "k1_emu_fixture.h"
+#endif
+bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool response) {
+  const RenderParams* rp = active_render_params();
+  const bool secondary = vp_render_secondary_channel;
+  if (!rp->MIRROR_ENABLED || !render_params_palette_owns_colour(rp, secondary) ||
+      !render_params_auto_colour_shift(rp, secondary) || k1_vp_prepared_active()) return false;
+  const auto& palette = cached_gradient_palette(render_params_palette_index(rp, secondary), secondary);
+  if (edge.bloom_motion.response != response) edge.bloom_motion.active = false;
+  edge.bloom_motion.response = response;
+  const auto colour = bloom_pitch_pulse(palette, *rp, response);
+  const CRGB deposit(lroundf(float(colour.r)*255), lroundf(float(colour.g)*255),
+                     lroundf(float(colour.b)*255));
+#ifdef K1_EMU_FIXTURE
+  const uint32_t now = uint32_t(k1_emu_fixture_app_us());
+#else
+  const uint32_t now = uint32_t(esp_timer_get_time());
+#endif
+  bloom_advance(edge.bloom_motion, now, deposit);
+  CRGB image[128];
+  const float prism = rp->xfade_incoming ? rp->xfade_prism_count
+                                        : (secondary ? SECONDARY_PRISM_COUNT : CONFIG.PRISM_COUNT);
+  bloom_canvas(edge.bloom_motion, VP_FIX_PRISM_DEFAULT_OFF ? 0.0f : prism, image);
+  constexpr unsigned half = NATIVE_RESOLUTION / 2;
+  for (unsigned i = 0; i < half; ++i) {
+    const unsigned coord = i * 63 * 256 / (half - 1);
+    const unsigned left = coord >> 8;
+    const CRGB pixel = left == 63 ? image[63] : bloom_lerp(image[left], image[left+1], uint8_t(coord));
+    leds_16[half-1-i] = leds_16[half+i] = crgb_to_crgb16(pixel);
+  }
+  memcpy(history, leds_16, sizeof(CRGB16) * NATIVE_RESOLUTION);
+  return true;
+}
+
+#endif
+
+void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier, bool response) { // Accept previous buffer as argument
   const RenderParams* rp = active_render_params();
   // Clear output
   memset(leds_16, 0, sizeof(CRGB16) * NATIVE_RESOLUTION);
@@ -54,6 +112,10 @@ void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier) { // A
       sum_color.g *= sum_color.g;
       sum_color.b *= sum_color.b;
     }
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  } else if (shift_multiplier == SQ15x16(1.0) && render_params_auto_colour_shift(rp, render_secondary) && !k1_vp_prepared_active()) {
+    sum_color = bloom_pitch_pulse(pal_bl, *rp, response);
+#endif
   } else {
     sum_color = palette_chroma_colour(pal_bl, SQ15x16(0.0), rp->CHROMA);
   }

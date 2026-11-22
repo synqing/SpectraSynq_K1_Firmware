@@ -159,10 +159,22 @@ static const int      K1_CONF_LOBE = 6;
 #define K1_CONF_V2_WARMUP_UPDATES 512
 #endif
 
+// @prov K1_DENSE_ACF_MIN_CORRELATION value=0.20 mic=none fixture=daf5858c5c6f556a7c7d9642874565f6175a8cd7f5259c1c36cbf9931b5e17e5 date=2026-11-21 tuned_on=R3 novelty compression replay and tempo_replay.py white noise and flat controls
+static const float K1_DENSE_ACF_MIN_CORRELATION = 0.20f;
+
+// Strong octave contradictions require corroboration from both estimators.
+// @prov K1_OCTAVE_POINT_MIN_RATIO value=0.5 mic=none fixture=282f976fd8e5cf0848b0c6a0bb49d40ae1b87df47260d466350474d02df3fdef date=2026-11-21 tuned_on=tempo_replay.py 144 BPM train and 36 HarmonixSet clips
+static const float K1_OCTAVE_POINT_MIN_RATIO = 0.5f;
+// @prov K1_OCTAVE_DOUBLED_MAG_MIN value=0.8 mic=none fixture=282f976fd8e5cf0848b0c6a0bb49d40ae1b87df47260d466350474d02df3fdef date=2026-11-21 tuned_on=tempo_replay.py 144 BPM train and 36 HarmonixSet clips
+static const float K1_OCTAVE_DOUBLED_MAG_MIN = 0.8f;
+// A linear magnitude ratio of 1/8, raised to the fourth power.
+// @prov K1_OCTAVE_HALF_MAG_MAX_RATIO value=0.000244140625 mic=none fixture=282f976fd8e5cf0848b0c6a0bb49d40ae1b87df47260d466350474d02df3fdef date=2026-11-21 tuned_on=tempo_replay.py 144 BPM train and 36 HarmonixSet clips
+static const float K1_OCTAVE_HALF_MAG_MAX_RATIO = 0.000244140625f;
+
 // ---------------------------------------------------------------- FLYWHEEL_V2 phase-locked beat
-// @prov K1_FW_KP value=0.25 mic=none fixture=UNPROVENANCED date=2026-06-05 tuned_on=tempo_flywheel_calibrate.py synthetic trains + HarmonixSet density (dev set)
+// @prov K1_FW_KP value=0.50 mic=none fixture=282f976fd8e5cf0848b0c6a0bb49d40ae1b87df47260d466350474d02df3fdef date=2026-11-21 tuned_on=tempo_replay.py steady trains, drift and dropout checks
 #ifndef K1_FW_KP
-#define K1_FW_KP 0.25f
+#define K1_FW_KP 0.50f
 #endif
 // @prov K1_FW_KI value=0.002 mic=none fixture=UNPROVENANCED date=2026-06-05 tuned_on=tempo_flywheel_calibrate.py (dev set)
 #ifndef K1_FW_KI

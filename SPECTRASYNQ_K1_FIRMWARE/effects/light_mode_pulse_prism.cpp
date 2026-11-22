@@ -102,10 +102,10 @@ void light_mode_pulse_prism(CRGB16* leds_prev_buffer, ChannelEffectState& fx) {
     spawn_strength = prism_clamp01(ev.kick_strength);
     fx.prism_last_kick_id = kick_id;
   }
-  if (!spawn && ev.transient && ev.transient_strength > 0.72f && ev.transient_event_id != fx.prism_last_kick_id) {
+  if (!spawn && ev.transient && ev.transient_strength > 0.72f && ev.transient_event_id != fx.prism_last_transient_id) {
     spawn = true;
     spawn_strength = prism_clamp01(ev.transient_strength) * 0.72f;
-    fx.prism_last_kick_id = ev.transient_event_id;
+    fx.prism_last_transient_id = ev.transient_event_id;
   }
 #else
   kick_id = ev.event_id;
@@ -115,7 +115,19 @@ void light_mode_pulse_prism(CRGB16* leds_prev_buffer, ChannelEffectState& fx) {
     fx.prism_last_kick_id = kick_id;
   }
 #endif
-  if (!spawn && tempo.locked && tempo.beat_tick && beat_strength > 0.55f) {
+  bool fresh_tick = tempo.beat_tick && !fx.prism_beat_tick_held;
+  fx.prism_beat_tick_held = tempo.beat_tick;
+#ifdef K1_AUDIO_FRAME_V1
+  if (k1_vp_audio_frame_valid()) {
+    const auto& audio = k1_vp_audio_frame();
+    fresh_tick = tempo.beat_tick &&
+        (audio.beat_sequence_total != fx.prism_last_beat_sequence ||
+         audio.beat_epoch != fx.prism_last_beat_epoch);
+    fx.prism_last_beat_sequence = audio.beat_sequence_total;
+    fx.prism_last_beat_epoch = audio.beat_epoch;
+  }
+#endif
+  if (!spawn && tempo.locked && fresh_tick && beat_strength > 0.55f) {
     spawn = true;
     spawn_strength = beat_strength * 0.62f;
   }

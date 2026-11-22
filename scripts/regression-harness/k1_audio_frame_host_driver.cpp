@@ -116,6 +116,9 @@ static int case2_segment_pause_complete_only(void) {
   K1AudioFrame oldf, newf;
   stamp_frame(&oldf, 10);
   stamp_frame(&newf, 11);
+  K1AudioFrame expected_new;
+  stamp_frame(&expected_new, 11);
+  expected_new.publish_overwrite_count = 1;
 
   for (uint32_t pause_after = 1; pause_after < 24; pause_after++) {
     k1_audio_frame_stats_reset();
@@ -131,13 +134,17 @@ static int case2_segment_pause_complete_only(void) {
     if (!s_pause_fired) {
       (void)k1_audio_frame_acquire(&s_pause_sample);
     }
-    if (!(frames_equal(&s_pause_sample, &oldf) || frames_equal(&s_pause_sample, &newf))) {
+    if (!(frames_equal(&s_pause_sample, &oldf) || frames_equal(&s_pause_sample, &expected_new))) {
       fail(name, "mixed frame observed");
       return 1;
     }
   }
   K1AudioFrameStats st;
   k1_audio_frame_stats(&st);
+  if (st.generation_skip_count != 1) {
+    fail(name, "unacquired generation was not counted exactly once");
+    return 1;
+  }
   if (st.mixed_generation_count != 0) {
     fail(name, "mixed_generation_count != 0");
     return 1;

@@ -1,0 +1,34 @@
+# A = K1-FE-S31-Gx2_black-gold-v6.epro2 / K1-FE-S31-Gx2.epru sha256 e9a4c84e21677e6acffc32134a60e0b5f9913a67cd0db2cd97957237e4cf5528
+# B = K1-FE-S31-Gx2.epro2 / 'K1-FE-S31-Gx2 r01.epru' sha256 5048facea9620b15bdac1419994b1894d4bdf2d91cd8ebf8214f1f750a242d40
+designators: 137 -> 137
+only in A: ['#FLG?', 'CN?']
+only in B: ['C?', 'J_PWR?']
+pads with net record: 528 -> 528
+distinct nets: 91 -> 91
+nets only in A: []
+nets only in B: []
+pads whose net differs: 0
+record types A vs B (changed):
+   ACTIVE_LAYER 6685 -> 602
+   ATTR 72738 -> 7928
+   BLOB 4 -> 0
+   CANVAS 11246 -> 968
+   CIRCLE 453 -> 31
+   DOCHEAD 19566 -> 1733
+   ELE_PLACEHOLDER 1050 -> 1046
+   ELLIPSE 7 -> 5
+   FILL 7705 -> 2879
+   LAYER 714248 -> 64743
+   LAYER_PHYS 77857 -> 7118
+   META 19558 -> 1726
+   META_MODIFY 1 -> 0
+   NET 145 -> 137
+   PAD 20790 -> 2089
+   PART 4562 -> 367
+   PIN 13344 -> 1414
+   POLY 82130 -> 8350
+   PREFERENCE 6673 -> 590
+   RECT 3064 -> 273
+   TEARDROP 350 -> 335
+   TEXT 448 -> 56
+

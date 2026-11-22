@@ -297,11 +297,7 @@ static void wfhyb_variant_render(WfhybVariant variant, CRGB16* leds_prev_buffer,
         cached_gradient_palette(render_params_palette_index(rp, render_secondary), render_secondary);
     fallback_col = clamp_crgb16(
         palette_manual_colour(pal, SQ15x16(u), SQ15x16(fallback_bright)));
-    const float fb_max = fmaxf(fmaxf(float(fallback_col.r), float(fallback_col.g)),
-                               float(fallback_col.b));
-    if (fallback_bright > 0.0f && fb_max < 0.02f) {
-      fallback_col = hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(fallback_bright));
-    }
+    fallback_col = waveform_palette_fallback(fallback_col, rp, render_secondary, fallback_bright);
   } else {
     fallback_col = hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(fallback_bright));
   }

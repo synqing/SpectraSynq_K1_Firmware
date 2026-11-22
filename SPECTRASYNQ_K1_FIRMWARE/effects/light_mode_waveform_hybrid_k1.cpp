@@ -2,6 +2,7 @@
 #include "k1_audio_snapshot.h"
 #include <math.h>
 #include "k1_vp_audio_access.h"
+#include "k1_prepared_level.h"
 
 // ============================================================================
 // light_mode_waveform_hybrid_k1 — faithful port of firmware-v3 effect 0x1313
@@ -108,15 +109,14 @@ void light_mode_waveform_hybrid_k1(CRGB16* leds_prev_buffer, ChannelEffectState&
   if (dt > 0.05f)  dt = 0.05f;
 
   // ---- audio (value-copy snapshots) ----------------------------------------
-  // Snapshot is refreshed every AP frame via k1_audio_snapshot_update() in the
-  // main .ino (not STM-gated). Still OR with the live global peak so a torn or
-  // one-frame-stale snapshot cannot black the plate while AP peak_scaled is hot
-  // (Bench Unit 2 2026-08-09: silence cleared, peak~0.7, glass still looked dead).
   const K1AudioSnapshot snap = k1_vp_audio_snapshot_read();
-  // During prepared-show playback the snapshot is the only source: the live
-  // microphone peak must not move the dot or the colour walk.
+#ifdef K1_AUDIO_FRAME_V1
+  const float peak = wfhyb_clamp01(snap.peak_scaled);
+#else
+  // Legacy builds have no render-top audio frame.
   const float live_peak = k1_vp_prepared_active() ? 0.0f : float(waveform_peak_scaled);
   const float peak = wfhyb_clamp01(fmaxf(snap.peak_scaled, live_peak));
+#endif
   const bool  silence = snap.silence && (peak < WFHYB_PRESENCE_FLOOR);
 
   // Signal-presence envelope (audioConfidence analogue): fast rise, ~500 ms
@@ -213,12 +213,16 @@ void light_mode_waveform_hybrid_k1(CRGB16* leds_prev_buffer, ChannelEffectState&
     fallback_col = clamp_crgb16(
         palette_manual_colour(pal, SQ15x16(rp->CHROMA + hue_walk), SQ15x16(fallback_bright)));
 #endif
-    // A gradient stop can itself be black at this coordinate; HSV-synthesise
-    // rather than emit nothing while a real signal is present.
-    const float fb_max = fmaxf(fmaxf(float(fallback_col.r), float(fallback_col.g)),
-                               float(fallback_col.b));
-    if (fallback_bright > 0.0f && fb_max < 0.02f) {
-      fallback_col = hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(fallback_bright));
+    fallback_col = waveform_palette_fallback(fallback_col, rp, render_secondary, fallback_bright);
+    if (k1_vp_prepared_active()) {
+      // Prepared show: the palette gives the hue (CHROMA knob plus the
+      // level-driven walk), the show gives the level (k1_prepared_level.h).
+      // Without this the level is multiplied by how dark the palette is at
+      // that coordinate. The live anchor (K1_FALLBACK_HELD_U_V1) is not used:
+      // it remembers what the room played before the show.
+      (void)k1_prepared_level_colour(
+          palette_manual_colour(pal, SQ15x16(rp->CHROMA + hue_walk), SQ15x16(1.0f)),
+          fallback_bright, &fallback_col);
     }
   } else {
     fallback_col = hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(fallback_bright));

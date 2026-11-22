@@ -65,6 +65,10 @@ struct K1AudioSnapshot {
   uint32_t frame_ms;
   float peak_scaled;
   float vu_level;
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  float bloom_pulse;
+  float bloom_response_level;  // Pre-gain RMS relative to 128 PCM counts, with attack headroom.
+#endif
   float novelty;
 #ifdef K1_TEMPO_NOVELTY_LINEAR_V1
   float tempo_novelty;  // candidate: pre-sqrt novelty, read only by k1_tempo_update
@@ -131,6 +135,13 @@ struct K1OnsetBeatEvent {
   uint32_t kick_event_id;
   uint32_t snare_event_id;
   uint32_t hihat_event_id;
+  // Last hit payloads remain paired with each event id across audio hops.
+  float last_kick_strength;
+  float last_snare_strength;
+  float last_hihat_strength;
+  uint32_t last_kick_ms;
+  uint32_t last_snare_ms;
+  uint32_t last_hihat_ms;
 #endif
 };
 

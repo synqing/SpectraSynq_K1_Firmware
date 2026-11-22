@@ -159,6 +159,9 @@ inline void finalize_additive_frame(CRGB16* leds, CRGB16* leds_prev_buffer, bool
 
 struct PaletteStopsHD {
   uint16_t count = 0;
+#ifdef K1_FE_BOARD_V1
+  bool closed = false;
+#endif
   float    pos[PAL_HD_MAX_STOPS];
   float    r[PAL_HD_MAX_STOPS];
   float    g[PAL_HD_MAX_STOPS];
@@ -191,6 +194,10 @@ inline void palette_hd_unpack(uint8_t palette_index, PaletteStopsHD& out) {
     if (idx == 255) break;  // FastLED gradient terminator
   }
   out.count = n;
+#ifdef K1_FE_BOARD_V1
+  const uint8_t* end_rgb = p + 4 * (n - 1) + 1;
+  out.closed = p[1] == end_rgb[0] && p[2] == end_rgb[1] && p[3] == end_rgb[2];
+#endif
 #ifdef K1_PALETTE_BRIGHT_EXCURSION_V1
   // Switch-time only: locate the most luminous authored stop.
   float best = -1.0f;
@@ -251,15 +258,34 @@ inline const CRGBPalette16& cached_gradient_palette(uint8_t palette_index, bool 
 }
 
 inline bool render_params_palette_owns_colour(const RenderParams* rp, bool render_secondary) {
+  if (rp != nullptr && rp->xfade_incoming) return rp->PALETTE_MODE_ENABLED;
   return render_secondary ? SECONDARY_PALETTE_MODE_ENABLED : (rp != nullptr && rp->PALETTE_MODE_ENABLED);
 }
 
 inline uint8_t render_params_palette_index(const RenderParams* rp, bool render_secondary) {
+  if (rp != nullptr && rp->xfade_incoming) return rp->PALETTE_INDEX;
   return render_secondary ? SECONDARY_PALETTE_INDEX : (rp != nullptr ? rp->PALETTE_INDEX : CONFIG.PALETTE_INDEX);
 }
 
 inline bool render_params_auto_colour_shift(const RenderParams* rp, bool render_secondary) {
+  if (rp != nullptr && rp->xfade_incoming) return rp->AUTO_COLOR_SHIFT;
   return render_secondary ? SECONDARY_AUTO_COLOR_SHIFT : (rp != nullptr ? rp->AUTO_COLOR_SHIFT : CONFIG.AUTO_COLOR_SHIFT);
+}
+
+// In live FE palette travel, darkness is part of the selected gradient.
+// Manual, prepared and non-FE playback retain their existing presence cue.
+inline CRGB16 waveform_palette_fallback(const CRGB16& sample, const RenderParams* rp,
+                                        bool secondary, float brightness) {
+  const float peak = fmaxf(fmaxf(float(sample.r), float(sample.g)), float(sample.b));
+  if (brightness > 0.0f && peak < 0.02f) {
+#ifdef K1_FE_BOARD_V1
+    if (render_params_auto_colour_shift(rp, secondary) && !k1_vp_prepared_active()) return sample;
+#else
+    (void)secondary;
+#endif
+    return hsv(SQ15x16(rp->CHROMA), SQ15x16(rp->SATURATION), SQ15x16(brightness));
+  }
+  return sample;
 }
 
 inline uint8_t palette_index_with_phase(uint8_t palette_index, bool auto_shift) {
@@ -279,6 +305,11 @@ inline uint8_t palette_index_with_phase(uint8_t palette_index, const RenderParam
   return palette_index_with_phase(palette_index, render_params_auto_colour_shift(rp, render_secondary));
 }
 
+#if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
+// Written only while the diagnostic owns the parked renderer.
+inline bool vp_probe_uses_injected_phase = false;
+#endif
+
 inline CRGB16 palette_manual_colour(const CRGBPalette16& pal, SQ15x16 hue, SQ15x16 brightness) {
   // HD PALETTE SAMPLING (2026-06-11): evaluate the true gradient stops in float
   // (full stop list, native CRGB16 out) instead of the 16-entry CRGBPalette16 +
@@ -289,6 +320,25 @@ inline CRGB16 palette_manual_colour(const CRGBPalette16& pal, SQ15x16 hue, SQ15x
   // what the per-channel HD cache mirrors.
   float h = float(hue);
   if (!isfinite(h)) h = 0.0f;
+  const PaletteStopsHD& hd = palette_hd_for_channel(vp_render_secondary_channel);
+#ifdef K1_FE_BOARD_V1
+  // Start at the exact manual sample, including wrapped spatial offsets.
+  h -= floorf(h);
+  if (render_params_auto_colour_shift(active_render_params(), vp_render_secondary_channel)) {
+#ifdef ENABLE_VP_PROBE_CMD
+    h += vp_probe_uses_injected_phase ? float(hue_position) : k1_palette_travel_phase();
+#else
+    h += k1_palette_travel_phase();
+#endif
+    if (hd.closed) {
+      h -= floorf(h);
+    } else {
+      // One outbound and one return leg. Retain direction across each turn.
+      h -= 2.0f * floorf(h * 0.5f);
+      if (h > 1.0f) h = 2.0f - h;
+    }
+  }
+#else
   {
     const RenderParams* rp_phase = active_render_params();
     if (render_params_auto_colour_shift(rp_phase, vp_render_secondary_channel)) {
@@ -297,8 +347,8 @@ inline CRGB16 palette_manual_colour(const CRGBPalette16& pal, SQ15x16 hue, SQ15x
   }
   h -= floorf(h);
   if (h < 0.0f) h += 1.0f;
+#endif
 
-  const PaletteStopsHD& hd = palette_hd_for_channel(vp_render_secondary_channel);
   CRGB16 color;
   if (hd.count == 0) {
     // Cold cache (no cached_gradient_palette call yet this boot): legacy path.
@@ -409,7 +459,8 @@ inline CRGB16 palette_chroma_colour_with_offset(const CRGBPalette16& pal, SQ15x1
     k1_pin_palette_dominant_bin = dominant_bin;
     k1_pin_palette_index = vp_render_secondary_channel ? SECONDARY_PALETTE_INDEX : CONFIG.PALETTE_INDEX;
 #endif
-    return palette_manual_colour(pal, SQ15x16(held_centroid_hue), brightness);
+    const float shifted = held_centroid_hue + (isfinite(hue_offset) ? hue_offset : 0.0f);
+    return palette_manual_colour(pal, SQ15x16(shifted - floorf(shifted)), brightness);
   }
 
   float hue = atan2f(y, x) / TWO_PI_F;
@@ -437,36 +488,11 @@ inline CRGB16 palette_chroma_colour_with_offset(const CRGBPalette16& pal, SQ15x1
   // held hue, or one ambiguous frame poisons every quiet frame after it.
   if (!isfinite(centroid_strength) || centroid_strength < 0.08f) {
     const float dominant_hue = float(dominant_bin) / 12.0f;
-#ifdef K1_LOUD_GUARD_V1
-    const bool k1_loud_colour_unpin =
-        k1_loud_guard_enabled &&
-        (k1_loud_gdft_trim < 0.92f || k1_loud_peak_pin_duty > 0.10f || k1_loud_spec_sat_duty > 0.02f) &&
-        contrast >= K1_LOUD_GUARD_CHROMA_UNPIN_MIN_CONTRAST;
-    if (k1_loud_colour_unpin && held_hue_valid) {
-      float delta = dominant_hue - held_centroid_hue;
-      if (delta > 0.5f) delta -= 1.0f;
-      if (delta < -0.5f) delta += 1.0f;
-      hue = held_centroid_hue + (delta * K1_LOUD_GUARD_CHROMA_UNPIN_BLEND);
-      hue -= floorf(hue);
-      if (hue < 0.0f) hue += 1.0f;
-      held_centroid_hue = hue;
-    } else if (k1_loud_colour_unpin) {
-      hue = dominant_hue;
-      held_centroid_hue = hue;
-      held_hue_valid = true;
-    } else {
-#ifdef K1_PALETTE_VIBRANCY_V1
-      hue = held_hue_valid ? k1_vibrancy_blend_hue(hue, held_centroid_hue, centroid_strength) : dominant_hue;
-#else
-      hue = held_hue_valid ? held_centroid_hue : dominant_hue;
-#endif
-    }
-#else
+    // AFE2 stage 3 (11 Nov 2026): the loud guard's colour unpin is deleted with its trigger.
 #ifdef K1_PALETTE_VIBRANCY_V1
     hue = held_hue_valid ? k1_vibrancy_blend_hue(hue, held_centroid_hue, centroid_strength) : dominant_hue;
 #else
     hue = held_hue_valid ? held_centroid_hue : dominant_hue;
-#endif
 #endif
   } else {
     held_centroid_hue = hue;
@@ -764,13 +790,13 @@ void light_mode_chromagram_gradient();
 
 void light_mode_chromagram_dots();
 
-void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier = SQ15x16(1.0));
+void light_mode_bloom(CRGB16* leds_prev_buffer, SQ15x16 shift_multiplier = SQ15x16(1.0), bool response = false);
 
 void light_mode_quantum_collapse();
 
 void light_mode_bloom_fast(CRGB16* leds_prev_buffer);
 
-void light_mode_aurora(CRGB16* leds_prev_buffer);  // Aurora — colour-in-motion (BLOOM-family)
+void light_mode_aurora(CRGB16* leds_prev_buffer, ChannelEffectState& fx);  // Aurora — colour-in-motion (BLOOM-family)
 void light_mode_spectrum_river(CRGB16* leds_prev_buffer);  // Spectrum River — spectrum-as-space, flowed outward (WAVEFORM-family)
 void light_mode_spectrum_river_v2(CRGB16* leds_prev_buffer, ChannelEffectState& fx);  // SRv2 — bass-energy breathing tide
 void light_mode_ember(CRGB16* leds_prev_buffer, ChannelEffectState& fx);  // Ember Field — centre-anchored energy-bloom glow
@@ -1073,7 +1099,14 @@ inline void vp_probe_prepare_render(bool palette_mode, float chroma, float satur
 // re-running vp_probe_prepare_render() (which would reset the channel flag/CONFIG).
 // PURE RELOCATION: the switch body, mode order, energy and hash are identical to
 // what vp_probe_render_hash() ran inline before — :vp_probe=all stays byte-identical.
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool response);
+#endif
 inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
+#if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
+  const bool previous_override = vp_probe_uses_injected_phase;
+  vp_probe_uses_injected_phase = true;
+#endif
   if (mode == LIGHT_MODE_GDFT) {
     light_mode_gdft();
   } else if (mode == LIGHT_MODE_GDFT_CHROMAGRAM) {
@@ -1082,6 +1115,11 @@ inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
     light_mode_chromagram_dots();
   } else if (mode == LIGHT_MODE_BLOOM) {
     light_mode_bloom(leds_16_prev);
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  } else if (mode == LIGHT_MODE_BLOOM_RESPONSE) {
+    if (!render_fe_bloom_motion(effect_state_primary, leds_16_prev, true))
+      light_mode_bloom(leds_16_prev, SQ15x16(1.0), true);
+#endif
   } else if (mode == LIGHT_MODE_BLOOM_FAST) {
     light_mode_bloom_fast(leds_16_prev);
   } else if (mode == LIGHT_MODE_VU) {
@@ -1105,7 +1143,7 @@ inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
   } else if (mode == LIGHT_MODE_QUANTUM_COLLAPSE) {
     light_mode_quantum_collapse();   // mode 6 — non-deterministic; marked nondet=1, NOT Tier A
   } else if (mode == LIGHT_MODE_AURORA) {
-    light_mode_aurora(leds_16_prev);
+    light_mode_aurora(leds_16_prev, effect_state_primary);
   } else if (mode == LIGHT_MODE_COMET) {
     memcpy(leds_16, leds_16_prev, sizeof(CRGB16) * NATIVE_RESOLUTION);
     light_mode_comet(effect_state_primary);
@@ -1166,6 +1204,9 @@ inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
     light_mode_wfhyb_k1_step(leds_16_prev, effect_state_primary);
   }
 
+#if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
+  vp_probe_uses_injected_phase = previous_override;
+#endif
   energy = vp_probe_energy(leds_16);
   return vp_probe_hash_leds(leds_16);
 }
@@ -1261,6 +1302,9 @@ inline void vp_run_output_probe() {
   vp_probe_print_mode(LIGHT_MODE_GDFT_CHROMAGRAM_DOTS);
   vp_probe_print_mode(LIGHT_MODE_BLOOM);
   vp_probe_print_mode(LIGHT_MODE_BLOOM_FAST);
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  vp_probe_print_mode(LIGHT_MODE_BLOOM_RESPONSE);
+#endif
   vp_probe_print_mode(LIGHT_MODE_VU);
   vp_probe_print_mode(LIGHT_MODE_WAVEFORM_FAST);
   vp_probe_print_mode(LIGHT_MODE_WAVEFORM);

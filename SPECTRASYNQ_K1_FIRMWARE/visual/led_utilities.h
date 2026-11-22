@@ -2,6 +2,7 @@
 #define LED_UTILITIES_H
 
 #include <Arduino.h>
+#include "k1_afe2.h"
 #include <FastLED.h>
 #include <FixedPoints.h>
 #include <FixedPointsCommon.h>
@@ -323,6 +324,19 @@ inline void k1_fe_gx_prepare(const CRGB16* scaled, uint16_t count,
   }
 }
 
+// Match the RGB8 path's 2/255 neutral floor at full intensity, keeping
+// the 16-bit resolution and including the added demand in the shared limiter.
+inline void k1_fe_gx_apply_secondary_base_coat(Pixel16* native, uint16_t count,
+                                               bool enabled, bool clean, float intensity) {
+  if (!enabled || clean || !(intensity > 0.0f)) return;
+  const uint16_t add = uint16_t(514.0f * (intensity < 1.0f ? intensity : 1.0f) + 0.5f);
+  for (uint16_t i = 0; i < count; ++i) {
+    native[i].r = uint16_t(min(65535u, unsigned(native[i].r) + add));
+    native[i].g = uint16_t(min(65535u, unsigned(native[i].g) + add));
+    native[i].b = uint16_t(min(65535u, unsigned(native[i].b) + add));
+  }
+}
+
 inline void k1_fe_gx_pack(const Pixel16* native, uint16_t count,
                            CRGB* wire, uint16_t scale) {
   for (uint16_t i = 0; i < count; ++i)
@@ -558,6 +572,16 @@ inline void drop_cut_update() {
 }
 #endif  // K1_DROP_CUT_V1
 
+#if K1_AFE2_V1
+inline float render_afe2_brightness_scale() {
+#if defined(K1_FE_BOARD_V1) && defined(K1_AUDIO_FRAME_V1)
+  return k1_vp_audio_frame_valid() ? k1_vp_audio_frame().afe2_brightness_scale : 1.0f;
+#else
+  return k1_afe2_brightness_scale();
+#endif
+}
+#endif
+
 inline void apply_brightness() {
   // This is only used to fade in when booting!
   if (millis() >= 1000 && noise_transition_queued == false && mode_transition_queued == false) {
@@ -616,6 +640,11 @@ inline void apply_brightness() {
   // with drop_cut_scale by multiplication at the same application point — never
   // replaces or reorders the existing brightness factors. 1.0 when idle.
   brightness *= SQ15x16(k1_queue_transition_scale_primary);
+#if K1_AFE2_V1
+  // AFE2 exposure: section loudness against the slow anchor ("how much"). Live microphone
+  // only: a prepared show carries its own level.
+  if (!k1_authored_suppresses_live_update()) brightness *= SQ15x16(render_afe2_brightness_scale());
+#endif
 
   if (debug_mode && (millis() % 5000 == 0)) {
     USBSerial.print("DEBUG: Brightness components - MASTER_BRIGHTNESS: ");
@@ -2395,7 +2424,8 @@ inline void blend_buffers(CRGB16* output_array, CRGB16* input_a, CRGB16* input_b
   }
 }
 
-inline void apply_prism_effect(float iterations, SQ15x16 opacity) {
+inline void apply_prism_effect(float iterations, SQ15x16 opacity,
+                               float saturation = CONFIG.SATURATION) {
   // Handle the whole number part of iterations
   uint8_t whole_iterations = (uint8_t)iterations;
   
@@ -2421,7 +2451,7 @@ inline void apply_prism_effect(float iterations, SQ15x16 opacity) {
         leds_16_fx[j] = adjust_hue_and_saturation(
           leds_16_fx[j], 
           fmod_fixed(hue_position + hue_shift, 1.0), 
-          CONFIG.SATURATION
+          saturation
         );
       }
     }
@@ -2449,7 +2479,7 @@ inline void apply_prism_effect(float iterations, SQ15x16 opacity) {
         leds_16_fx[j] = adjust_hue_and_saturation(
           leds_16_fx[j], 
           fmod_fixed(hue_position + hue_shift, 1.0), 
-          CONFIG.SATURATION
+          saturation
         );
       }
     }
@@ -2466,6 +2496,41 @@ inline void apply_prism_effect(float iterations, SQ15x16 opacity) {
 inline void clear_leds() {
   memset(leds_16, 0, sizeof(CRGB16) * NATIVE_RESOLUTION);
 }
+
+#ifdef K1_FE_BOARD_V1
+#include "k1_palette_phase.h"
+#include "k1_audio_frame.h"
+
+inline void k1_fe_palette_phase_publish(K1AudioFrame& frame, bool prepared) {
+  static K1PaletteDrive drive;
+  static K1PaletteEdgePhase edges[2];
+  if (!prepared) {
+    const unsigned index = (spectral_history_index + SPECTRAL_HISTORY_LENGTH - 1)
+                           % SPECTRAL_HISTORY_LENGTH;
+    const float distance = drive.advance(float(novelty_curve[index]), silence);
+    const unsigned switches = k1_fe_shift_switches.load(std::memory_order_acquire);
+    edges[0].step((switches & 1u) != 0, distance);
+    edges[1].step((switches & 2u) != 0, distance);
+  }
+  for (unsigned edge = 0; edge < 2; ++edge) {
+    frame.palette_travel[edge] = prepared ? 0.0f : edges[edge].travel;
+    frame.palette_mix[edge] = prepared ? -0.35f : edges[edge].mix;
+  }
+}
+
+// The render thread owns its frame copy and compatibility globals.
+inline float k1_palette_travel_phase() {
+  return k1_vp_audio_frame().palette_travel[vp_render_secondary_channel ? 1 : 0];
+}
+
+inline void k1_fe_load_colour_phase(bool secondary) {
+  const K1AudioFrame& frame = k1_vp_audio_frame();
+  const unsigned edge = secondary ? 1 : 0;
+  const float travel = frame.palette_travel[edge];
+  hue_position = SQ15x16(travel >= 1.0f ? travel - 1.0f : travel);
+  hue_shifting_mix = k1_vp_audio_frame_valid() ? SQ15x16(frame.palette_mix[edge]) : SQ15x16(-0.35);
+}
+#endif
 
 inline void process_color_shift() {
   int16_t rounded_index = spectral_history_index - 1;
@@ -3089,6 +3154,9 @@ inline void apply_brightness_secondary() {
   // SECONDARY channel's independent dip, composed by multiplication at the
   // same application point as drop_cut_scale. 1.0 when idle.
   bright_val *= k1_queue_transition_scale_secondary;
+#if K1_AFE2_V1
+  if (!k1_authored_suppresses_live_update()) bright_val *= render_afe2_brightness_scale();
+#endif
 
   if (debug_mode && (millis() % 5000 == 0)) {
     USBSerial.print("DEBUG: Secondary brightness curve = f(PHOTONS=");
@@ -3164,6 +3232,9 @@ inline void show_secondary_leds() {
 #else
                        0);
 #endif
+    k1_fe_gx_apply_secondary_base_coat(k1_fe_gx_cache(true), SECONDARY_LED_COUNT,
+                                       SECONDARY_BASE_COAT, VP_FIX_SECONDARY_CLEAN,
+                                       SECONDARY_BASE_COAT_INTENSITY);
     // The primary emitter limits and packs both edges together.
 #elif defined(K1_B489_WS2816_V1)
     k1_b489_prepare_native(leds_scaled_secondary, SECONDARY_LED_COUNT,

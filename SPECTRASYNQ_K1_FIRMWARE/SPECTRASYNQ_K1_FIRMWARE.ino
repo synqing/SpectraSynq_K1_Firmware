@@ -291,7 +291,22 @@ void restore_render_runtime(const RenderRuntimeSnapshot& snapshot) {
 // already copied this channel's history into leds_16 (waveform-family modes
 // re-seed lazily if it has not). Behaviour is identical to the prior inline
 // chain; nothing about the per-mode orchestration changed.
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool response);
+#endif
 void dispatch_legacy_lightshow(uint8_t mode, RenderChannelState& channel, bool history_seeded) {
+  #ifdef K1_FE_BLOOM_PITCH_PULSE
+  if (mode == LIGHT_MODE_BLOOM || mode == LIGHT_MODE_BLOOM_RESPONSE) {
+    const bool response = mode == LIGHT_MODE_BLOOM_RESPONSE;
+    if (render_fe_bloom_motion(*channel.effect, channel.history, response)) return;
+    if (response) {
+      channel.effect->bloom_motion.active = false;
+      light_mode_bloom(channel.history, SQ15x16(1.0), true);
+      return;
+    }
+  }
+  channel.effect->bloom_motion.active = false;
+#endif
   if (mode == LIGHT_MODE_GDFT) {
     light_mode_gdft();
   } else if (mode == LIGHT_MODE_GDFT_CHROMAGRAM) {
@@ -341,7 +356,7 @@ void dispatch_legacy_lightshow(uint8_t mode, RenderChannelState& channel, bool h
   } else if (mode == LIGHT_MODE_VU) {
     light_mode_vu(*channel.vu_level_smooth, *channel.vu_max_level);
   } else if (mode == LIGHT_MODE_AURORA) {
-    light_mode_aurora(channel.history);
+    light_mode_aurora(channel.history, *channel.effect);
   } else if (mode == LIGHT_MODE_COMET) {
     if (!history_seeded) {
       memcpy(leds_16, channel.history, sizeof(CRGB16) * NATIVE_RESOLUTION);
@@ -546,11 +561,10 @@ void store_render_channel_output(RenderChannelState& channel) {
 void render_queue_xfade_overlay(bool secondary) {
   float gain_out = 1.0f;
   float gain_in = 0.0f;
-  uint8_t incoming_mode = 0;
-  float incoming_prism = 0.0f;
+  K1ChannelPreset incoming;
   const uint32_t now_ms = uint32_t(esp_timer_get_time() / 1000);
   if (!k1_queue_xfade_overlay_begin(secondary, now_ms, &gain_out, &gain_in,
-                                    &incoming_mode, &incoming_prism)) {
+                                    &incoming)) {
     return;
   }
 
@@ -578,17 +592,19 @@ void render_queue_xfade_overlay(bool secondary) {
   channel.vu_max_level = &scratch->vu_max_level;
   channel.effect = &scratch->effect;
 
-  // The incoming fields were temp-applied by overlay_begin(), so a freshly
-  // built params snapshot carries the TARGET configuration for this pass.
-  RenderParams xfade_params = secondary ? build_secondary_render_params()
-                                        : build_primary_render_params();
+  // Incoming controls belong to this render pass alone.
+  const RenderParams xfade_params = build_xfade_render_params(incoming);
   push_render_params(&xfade_params);
-  render_lightshow_for_channel(incoming_mode, channel);
-  if (!VP_FIX_PRISM_DEFAULT_OFF && incoming_prism > 0) {
-    apply_prism_effect(incoming_prism, 0.25);
+  render_lightshow_for_channel(incoming.lightshow_mode, channel);
+  if (!VP_FIX_PRISM_DEFAULT_OFF && incoming.prism_count > 0
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+          && !channel.effect->bloom_motion.active
+#endif
+         ) {
+    apply_prism_effect(incoming.prism_count, 0.25,
+                       secondary ? CONFIG.SATURATION : incoming.saturation);
   }
   pop_render_params();
-  k1_queue_xfade_overlay_end(secondary);  // restore the outgoing live fields
 
 #ifdef K1_EFFECT_FRAMEWORK_V1
   // P4: centre-origin TransitionEngine drives the crossfade. Source = outgoing
@@ -699,6 +715,7 @@ void setup() {
     memset(waveform_history, 0, wh_bytes);
   }
 
+  ENABLE_SECONDARY_LEDS = true;  // Dual-channel default; a saved show can override it.
   init_system();  // (system.h) Initialize all hardware and arrays
   prepare_config_save_file();  // Open once before the render task starts.
 #ifdef K1_COLOUR_LAB_V1
@@ -744,6 +761,9 @@ void setup() {
   g_rotate8_available = false;
 #endif
 
+#ifdef K1_FE_BOARD_V1
+  k1_fe_publish_shift_switches(CONFIG.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#endif
   init_secondary_leds();
 #ifdef K1_PLATFORM_P4
   ENABLE_SECONDARY_LEDS = true;  // Two separate 160-px WS2812 strips (GPIO4/5)
@@ -751,8 +771,6 @@ void setup() {
   // almost empty while primary mode 3 fills ~145 px. Clone the live primary
   // so both SPI lanes carry the same occupancy on this lab board.
   SECONDARY_LIGHTSHOW_MODE = CONFIG.LIGHTSHOW_MODE;
-#else
-  ENABLE_SECONDARY_LEDS = true;   // Dual-channel (incl. K1_CUSTOM_LED_V1 dual-206)
 #endif
 #ifdef K1_SCHEDULING_TRACE_V1
   // Establish a non-zero trace epoch before the bootstrap show creates the two
@@ -906,6 +924,7 @@ static void k1_ap_cadence_capture_frame(uint32_t t_now,
 // stays, on the same palette phase whatever the room did before. Called on the
 // audio core at the point the snapshot writer is chosen, before this hop's
 // frame is published, so the first prepared frame is already rendered parked.
+#ifndef K1_FE_BOARD_V1
 static void k1_prepared_colour_phase_hold(bool prepared) {
   static bool parked = false;
   static SQ15x16 live_hue_position = 0;
@@ -924,6 +943,8 @@ static void k1_prepared_colour_phase_hold(bool prepared) {
     parked = false;
   }
 }
+
+#endif
 
 void loop() {
 #ifdef K1_AUDIO_FREEZE_GUARD_V1
@@ -1168,7 +1189,9 @@ void loop() {
     }
 #endif
     k1_authored_tick(t_now);
+#ifndef K1_FE_BOARD_V1
     k1_prepared_colour_phase_hold(k1_authored_suppresses_live_update());
+#endif
     if (k1_authored_suppresses_live_update()) {
       k1_authored_intent_t authored;
       if (k1_authored_intent(&authored)) {
@@ -1291,6 +1314,9 @@ void loop() {
           producer_next.prepared.hz = prepared_status.applied_hz;
         }
       }
+#ifdef K1_FE_BOARD_V1
+      k1_fe_palette_phase_publish(producer_next, producer_next.prepared.active != 0);
+#endif
       producer_next.ap_publish_us = (uint32_t)esp_timer_get_time();
 #ifdef K1_EMU_FIXTURE
       k1_emu_fixture_note_publication(producer_next);
@@ -1328,6 +1354,7 @@ void loop() {
 #endif
   }
 
+#ifndef K1_FE_BOARD_V1
   if (!k1_authored_suppresses_live_update()) {
     if (CONFIG.AUTO_COLOR_SHIFT == true) {  // Automatically cycle colour or palette phase based on spectral changes
       // Use the "novelty" findings of the above function to affect colour shifting when auto-colour shifts are enabled
@@ -1337,6 +1364,8 @@ void loop() {
       hue_shifting_mix = -0.35;
     }
   }
+
+#endif
 
   function_id = 8;
   //lookahead_smoothing();  // (GDFT.h)
@@ -1680,6 +1709,9 @@ void led_thread(void* arg) {
 
       // Render primary channel through the shared channel dispatcher.
       vp_render_secondary_channel = false;
+#ifdef K1_FE_BOARD_V1
+      k1_fe_load_colour_phase(false);
+#endif
 #if ENABLE_VP_PERF_AUDIT || FEATURE_TRACE_RENDER
       vp_perf_stage_start_us = 0;
 #if FEATURE_TRACE_RENDER
@@ -1716,6 +1748,9 @@ void led_thread(void* arg) {
 		        uint8_t bad_primary_mode = bad_director_tick(bad_now_ms);
 		        vpab_primary_render_mode = bad_primary_mode;
 		        RenderParams bad_pp = build_primary_render_params();
+#ifdef K1_FE_BOARD_V1
+		        k1_fe_publish_shift_switches(bad_pp.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#endif
 		        push_render_params(&bad_pp);
 		        render_channel_via_framework(bad_primary_mode, primary_channel);
 		        pop_render_params();
@@ -1750,6 +1785,9 @@ void led_thread(void* arg) {
 	        RenderParams pp = build_primary_render_params();
         k1_smart_director_apply_render_params(smart_output, &pp);
         k1_visual_hooks_apply_render_params(visual_hook_output, &pp);
+#ifdef K1_FE_BOARD_V1
+        k1_fe_publish_shift_switches(pp.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#endif
         push_render_params(&pp);
 #ifdef K1_EFFECT_FRAMEWORK_V1
         render_channel_via_framework(smart_primary_mode, primary_channel);
@@ -1759,6 +1797,9 @@ void led_thread(void* arg) {
         pop_render_params();
       } else {
         RenderParams primary_params = build_primary_render_params();
+#ifdef K1_FE_BOARD_V1
+        k1_fe_publish_shift_switches(primary_params.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#endif
         push_render_params(&primary_params);
 #ifdef K1_EFFECT_FRAMEWORK_V1
         render_channel_via_framework(CONFIG.LIGHTSHOW_MODE, primary_channel);
@@ -1768,7 +1809,11 @@ void led_thread(void* arg) {
         pop_render_params();
       }
 
-      if (!VP_FIX_PRISM_DEFAULT_OFF && CONFIG.PRISM_COUNT > 0) {
+      if (!VP_FIX_PRISM_DEFAULT_OFF && CONFIG.PRISM_COUNT > 0
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+          && !primary_channel.effect->bloom_motion.active
+#endif
+         ) {
         apply_prism_effect(CONFIG.PRISM_COUNT, 0.25);
       }
 
@@ -1815,6 +1860,9 @@ void led_thread(void* arg) {
           // params stack instead of mutating global CONFIG. The modes pull the
           // 9 SECONDARY_* overrides (and primary values for everything else) from
           // active_render_params().
+#ifdef K1_FE_BOARD_V1
+          k1_fe_load_colour_phase(true);
+#endif
           sp = build_secondary_render_params();
           push_render_params(&sp);
           vp_render_secondary_channel = true;
@@ -1824,7 +1872,11 @@ void led_thread(void* arg) {
           render_lightshow_for_channel(SECONDARY_LIGHTSHOW_MODE, secondary_channel);
 #endif
 
-          if (!VP_FIX_PRISM_DEFAULT_OFF && SECONDARY_PRISM_COUNT > 0) {
+          if (!VP_FIX_PRISM_DEFAULT_OFF && SECONDARY_PRISM_COUNT > 0
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+          && !secondary_channel.effect->bloom_motion.active
+#endif
+         ) {
             apply_prism_effect(SECONDARY_PRISM_COUNT, 0.25);
           }
 

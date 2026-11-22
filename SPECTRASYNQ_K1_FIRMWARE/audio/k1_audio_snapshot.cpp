@@ -35,6 +35,13 @@ void k1_audio_snapshot_update(uint32_t frame_ms) {
   next.tempo_novelty = k1_clamp_nonnegative(novelty_linear_curve[k1_previous_spectral_history_index()]);
 #endif
   next.silence = silence;
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  // Experimental fixed reference in pre-gain signed PCM counts. The saved
+  // VU floor uses conditioned waveform units and cannot calibrate this value.
+  constexpr float reference_rms_counts = 128.0f;
+  next.bloom_response_level = silence ? 0.0f : k1_fe_bloom_input_rms_counts / reference_rms_counts;
+  next.bloom_pulse = silence ? 0.0f : fminf(1.0f, k1_fe_bloom_input_rms_counts / reference_rms_counts);
+#endif
 
   float low_sum = 0.0f;
   float mid_sum = 0.0f;
@@ -77,7 +84,7 @@ void k1_audio_snapshot_update(uint32_t frame_ms) {
 
   float chroma_bucket[12] = {};
   for (uint8_t i = 0; i < nyquist_safe_bin_hi; i++) {
-    chroma_bucket[i % 12] += k1_clamp_nonnegative(float(spectrogram[i]));
+    chroma_bucket[(i + CONFIG.NOTE_OFFSET) % 12] += k1_clamp_nonnegative(float(spectrogram[i]));
   }
 
   float chroma_sum = 0.0f;
@@ -92,12 +99,8 @@ void k1_audio_snapshot_update(uint32_t frame_ms) {
   next.chroma_strength = (chroma_sum > 0.0001f) ? (chroma_max / chroma_sum) : 0.0f;
 
 #ifdef K1_CHORD_V2
-  // Carry the pitch-class-aligned 12-bin chroma (not just the scalar peakiness)
-  // so the chord detector sees the harmonic distribution. This is the same
-  // (bin % 12) pitch-class fold the scalar above used (chroma_bucket), restricted
-  // to Nyquist-valid target bins for the current sample rate and NOTE_OFFSET. The
-  // fork notes[] table is semitone-spaced from A1=55 Hz, so bin % 12 is a genuine
-  // pitch class (A-origin).
+  // The note table starts at A1. Fold the absolute note index into its pitch
+  // class so changing the analysis window does not transpose the chord.
   static_assert(K1_CHROMA_PC_BINS == 12, "K1_CHROMA_PC_BINS must be 12");
   for (uint8_t i = 0; i < K1_CHROMA_PC_BINS; i++) {
     next.chroma_pc[i] = chroma_bucket[i];

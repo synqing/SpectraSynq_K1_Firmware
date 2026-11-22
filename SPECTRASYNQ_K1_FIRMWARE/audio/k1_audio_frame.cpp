@@ -7,6 +7,7 @@
 #include "constants.h"
 #include "globals.h"
 #include "k1_audio_snapshot.h"
+#include "k1_afe2.h"
 #include "k1_onset_beat.h"
 #include "k1_tempo.h"
 static portMUX_TYPE k1_audio_frame_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -124,6 +125,11 @@ static void k1_af_copy_frame(K1AudioFrame* dst, const K1AudioFrame* src) {
   dst->dropped_event_records = src->dropped_event_records;
   K1_AF_COPY_SEGMENT();
   dst->prepared = src->prepared;
+#ifdef K1_FE_BOARD_V1
+  memcpy(dst->palette_travel, src->palette_travel, sizeof(dst->palette_travel));
+  memcpy(dst->palette_mix, src->palette_mix, sizeof(dst->palette_mix));
+  dst->afe2_brightness_scale = src->afe2_brightness_scale;
+#endif
   K1_AF_COPY_SEGMENT();
 
 #if !defined(MUTANT_EARLY_GENERATION)
@@ -139,6 +145,9 @@ void k1_audio_frame_publish(const K1AudioFrame& producer_next) {
   const K1TempoEvent tempo = k1_tempo_read();
   const K1OnsetBeatEvent onset = k1_onset_beat_read();
   const K1AudioSnapshot snapshot = k1_audio_snapshot_read();
+#ifdef K1_FE_BOARD_V1
+  const float exposure = k1_afe2_brightness_scale();
+#endif
 #endif
   const uint32_t t_enter = K1_AF_NOW_US();
   K1_AF_ENTER();
@@ -147,6 +156,10 @@ void k1_audio_frame_publish(const K1AudioFrame& producer_next) {
     s_stats.generation_skip_count++;
   }
   k1_af_copy_frame(&s_published, &producer_next);
+  s_published.publish_overwrite_count = s_stats.generation_skip_count;
+#if defined(ARDUINO) && !defined(K1_AUDIO_FRAME_HOST_TEST) && defined(K1_FE_BOARD_V1)
+  s_published.afe2_brightness_scale = exposure;
+#endif
 #if defined(ARDUINO) && !defined(K1_AUDIO_FRAME_HOST_TEST)
   s_pub_tempo = tempo;
   s_pub_onset = onset;
@@ -218,7 +231,7 @@ void k1_audio_frame_stats_reset(void) {
   s_has_publication = false;
   s_have_acquired = false;
   s_last_acquired_generation = 0;
-  memset(&s_published, 0, sizeof(s_published));
+  s_published = K1AudioFrame{};
   K1_AF_EXIT();
 }
 

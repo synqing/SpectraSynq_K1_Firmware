@@ -15,6 +15,7 @@
 // ============================================================================
 
 #include "k1_effect_queue.h"
+#include "render_params.h"
 
 #include <Arduino.h>
 #include <math.h>
@@ -142,14 +143,9 @@ ChannelTransition g_transition[2] = {};
 
 K1QueueXfadeScratch g_xfade_scratch[2];
 
-// Crossfade overlay temp-apply bookkeeping (Core 1 render scope only).
-K1ChannelPreset g_xfade_saved_live[2];
-bool g_xfade_overlay_applied[2] = { false, false };
-
 // --- Field application helpers -------------------------------------------------
 
-// Write the 15 fields to the live channel WITHOUT persistence side effects
-// (used both by the frame-boundary commit and the crossfade temp-apply).
+// Write the 15 fields to the live channel WITHOUT persistence side effects.
 void apply_preset_fields(bool secondary, const K1ChannelPreset& p) {
   if (!secondary) {
     CONFIG.LIGHTSHOW_MODE       = p.lightshow_mode;
@@ -331,15 +327,24 @@ struct PresetSlot {
 PresetSlot g_slots[K1_PRESET_SLOT_COUNT] = {};
 bool g_slots_loaded = false;
 
-bool write_slot_bytes(File& file, const void* data, size_t len) {
-  return file.write(reinterpret_cast<const uint8_t*>(data), len) == len;
+// Encode fields individually to retain the existing file format (no struct padding).
+struct SlotBankBytes {
+  uint8_t bytes[8 + K1_PRESET_SLOT_COUNT * sizeof(PresetSlot)];
+  size_t used = 0;
+};
+
+bool write_slot_bytes(SlotBankBytes& bank, const void* data, size_t len) {
+  if (len > sizeof(bank.bytes) - bank.used) return false;
+  memcpy(bank.bytes + bank.used, data, len);
+  bank.used += len;
+  return true;
 }
 
 bool read_slot_bytes(File& file, void* data, size_t len) {
   return file.read(reinterpret_cast<uint8_t*>(data), len) == len;
 }
 
-bool write_preset_record(File& file, const PresetSlot& slot) {
+bool write_preset_record(SlotBankBytes& file, const PresetSlot& slot) {
   const K1ChannelPreset& p = slot.preset;
   uint8_t valid = slot.valid ? 1 : 0;
   uint8_t mirror = p.mirror_enabled ? 1 : 0;
@@ -424,34 +429,54 @@ bool read_preset_record(File& file, PresetSlot& slot) {
   return true;
 }
 
-bool slots_write_file() {
-  File file = LittleFS.open(K1_PRESET_SLOTS_FILE, FILE_WRITE);
-  if (!file) {
-    return false;
-  }
+bool slots_write_file(uint8_t index, const PresetSlot& replacement) {
+  SlotBankBytes bank{};
   uint32_t magic = K1_PRESET_SLOTS_MAGIC;
   uint16_t version = K1_PRESET_SLOTS_VERSION;
   uint16_t slot_count = K1_PRESET_SLOT_COUNT;
   bool ok = true;
-  ok = ok && write_slot_bytes(file, &magic, sizeof(magic));
-  ok = ok && write_slot_bytes(file, &version, sizeof(version));
-  ok = ok && write_slot_bytes(file, &slot_count, sizeof(slot_count));
+  ok = ok && write_slot_bytes(bank, &magic, sizeof(magic));
+  ok = ok && write_slot_bytes(bank, &version, sizeof(version));
+  ok = ok && write_slot_bytes(bank, &slot_count, sizeof(slot_count));
   for (uint8_t i = 0; ok && i < K1_PRESET_SLOT_COUNT; i++) {
-    ok = write_preset_record(file, g_slots[i]);
+    ok = write_preset_record(bank, i == index ? replacement : g_slots[i]);
   }
+  if (!ok) return false;
+
+  constexpr char temp[] = K1_PRESET_SLOTS_FILE ".tmp";
+  File file = LittleFS.open(temp, FILE_WRITE);
+  if (!file) return false;
+  ok = file.write(bank.bytes, bank.used) == bank.used;
   file.close();
-  return ok;
+
+  // Arduino File::close cannot report a flush failure. Check the staged bytes
+  // before replacing the last good bank in one LittleFS rename.
+  if (ok) {
+    File staged = LittleFS.open(temp, FILE_READ);
+    ok = staged && staged.size() == bank.used;
+    uint8_t chunk[64];
+    for (size_t pos = 0; ok && pos < bank.used;) {
+      size_t count = bank.used - pos;
+      if (count > sizeof(chunk)) count = sizeof(chunk);
+      ok = staged.read(chunk, count) == count &&
+           memcmp(chunk, bank.bytes + pos, count) == 0;
+      pos += count;
+    }
+    staged.close();
+  }
+  if (ok && LittleFS.rename(temp, K1_PRESET_SLOTS_FILE)) return true;
+  LittleFS.remove(temp);
+  return false;
 }
 
-void slots_ensure_loaded() {
+bool slots_ensure_loaded() {
   if (g_slots_loaded) {
-    return;
+    return true;
   }
-  g_slots_loaded = true;  // attempt once per boot; absent file = all-invalid
 
   File file = LittleFS.open(K1_PRESET_SLOTS_FILE, FILE_READ);
   if (!file) {
-    return;  // no slots saved yet — every slot stays invalid
+    return !LittleFS.exists(K1_PRESET_SLOTS_FILE);
   }
 
   uint32_t magic = 0;
@@ -465,7 +490,7 @@ void slots_ensure_loaded() {
       version != K1_PRESET_SLOTS_VERSION ||
       slot_count != K1_PRESET_SLOT_COUNT) {
     file.close();
-    return;  // unrecognised file — fail to defaults (all slots invalid)
+    return false;  // Preserve an unreadable bank.
   }
   PresetSlot loaded[K1_PRESET_SLOT_COUNT] = {};
   for (uint8_t i = 0; ok && i < K1_PRESET_SLOT_COUNT; i++) {
@@ -473,11 +498,13 @@ void slots_ensure_loaded() {
   }
   file.close();
   if (!ok) {
-    return;
+    return false;
   }
   for (uint8_t i = 0; i < K1_PRESET_SLOT_COUNT; i++) {
     g_slots[i] = loaded[i];
   }
+  g_slots_loaded = true;
+  return true;
 }
 
 }  // namespace
@@ -595,26 +622,34 @@ void k1_queue_disarm_all() {
   queue_unlock();
 }
 
-bool k1_queue_request_commit(bool cued, uint32_t now_ms) {
+static bool publish_armed_drafts(bool cued, uint32_t now_ms, uint8_t channel_mask) {
   ChannelDraft* drafts = g_draft[producer_slot()];
-  if (!drafts[K1Q_PRIMARY].armed && !drafts[K1Q_SECONDARY].armed) {
-    return false;  // nothing armed by this caller: nothing to publish
-  }
   queue_lock();
+  bool published = false;
   for (uint8_t ch = 0; ch < 2; ch++) {
-    if (drafts[ch].armed) {
+    if ((channel_mask & (1u << ch)) && drafts[ch].armed) {
       g_mailbox.preset[ch] = drafts[ch].preset;  // complete preset, latest wins
       g_mailbox.armed[ch] = true;
+      drafts[ch].armed = false;  // the next edit re-seeds this channel
+      published = true;
     }
   }
-  g_mailbox.cued = cued;
-  g_mailbox.request_ms = now_ms;
-  g_mailbox.seq = ++g_mailbox_seq;
-  g_mailbox.pending = true;
+  if (published) {
+    g_mailbox.cued = cued;
+    g_mailbox.request_ms = now_ms;
+    g_mailbox.seq = ++g_mailbox_seq;
+    g_mailbox.pending = true;
+  }
   queue_unlock();
-  drafts[K1Q_PRIMARY].armed = false;   // published: the next edit re-seeds
-  drafts[K1Q_SECONDARY].armed = false;
-  return true;
+  return published;
+}
+
+bool k1_queue_request_commit(bool cued, uint32_t now_ms) {
+  return publish_armed_drafts(cued, now_ms, (1u << K1Q_PRIMARY) | (1u << K1Q_SECONDARY));
+}
+
+bool k1_queue_request_immediate_commit(bool secondary, uint32_t now_ms) {
+  return publish_armed_drafts(false, now_ms, 1u << channel_index(secondary));
 }
 
 bool k1_queue_commit_pending() {
@@ -664,19 +699,19 @@ bool k1_preset_slot_save(uint8_t slot_index, bool from_secondary) {
   if (slot_index >= K1_PRESET_SLOT_COUNT) {
     return false;
   }
-  slots_ensure_loaded();
-  g_slots[slot_index].preset = k1_queue_capture_live(from_secondary);
-  g_slots[slot_index].valid = true;
-  // Immediate write (spec §3: rare operation, no debounce). Runs on the
-  // serial/loop core — never on the render task.
-  return slots_write_file();
+  if (!slots_ensure_loaded()) return false;
+  const PresetSlot replacement{true, k1_queue_capture_live(from_secondary)};
+  if (!slots_write_file(slot_index, replacement)) return false;
+  g_slots[slot_index] = replacement;
+  g_slots_loaded = true;
+  return true;
 }
 
 bool k1_preset_slot_get(uint8_t slot_index, K1ChannelPreset* out) {
   if (slot_index >= K1_PRESET_SLOT_COUNT || out == nullptr) {
     return false;
   }
-  slots_ensure_loaded();
+  if (!slots_ensure_loaded()) return false;
   if (!g_slots[slot_index].valid) {
     return false;
   }
@@ -688,7 +723,7 @@ bool k1_preset_slot_valid(uint8_t slot_index) {
   if (slot_index >= K1_PRESET_SLOT_COUNT) {
     return false;
   }
-  slots_ensure_loaded();
+  if (!slots_ensure_loaded()) return false;
   return g_slots[slot_index].valid;
 }
 
@@ -762,9 +797,27 @@ void k1_effect_queue_frame_tick(uint32_t now_ms) {
   queue_unlock();
 }
 
+RenderParams build_xfade_render_params(const K1ChannelPreset& incoming) {
+  RenderParams p = build_primary_render_params();
+  p.LIGHTSHOW_MODE      = incoming.lightshow_mode;
+  p.PHOTONS             = incoming.photons;
+  p.CHROMA              = incoming.chroma;
+  p.MOOD                = incoming.mood;
+  p.SATURATION          = incoming.saturation;
+  p.MIRROR_ENABLED      = incoming.mirror_enabled;
+  p.AUTO_COLOR_SHIFT    = incoming.auto_color_shift;
+  p.INCANDESCENT_FILTER = incoming.incandescent_filter;
+  p.INCANDESCENT_MODE   = incoming.incandescent_mode;
+  p.PALETTE_MODE_ENABLED = incoming.palette_mode_enabled;
+  p.PALETTE_INDEX        = incoming.palette_index;
+  p.xfade_incoming      = true;
+  p.xfade_prism_count   = incoming.prism_count;
+  return p;
+}
+
 bool k1_queue_xfade_overlay_begin(bool secondary, uint32_t now_ms,
                                   float* gain_out, float* gain_in,
-                                  uint8_t* incoming_mode, float* incoming_prism) {
+                                  K1ChannelPreset* incoming) {
   const uint8_t ch = channel_index(secondary);
   ChannelTransition& tr = g_transition[ch];
   if (tr.phase != K1Q_XFADE) {
@@ -777,25 +830,8 @@ bool k1_queue_xfade_overlay_begin(bool secondary, uint32_t now_ms,
   // Equal-power blend (spec §2): sqrt ramps keep perceived energy constant.
   *gain_out = sqrtf(1.0f - t);
   *gain_in = sqrtf(t);
-  *incoming_mode = tr.target.lightshow_mode;
-  *incoming_prism = tr.target.prism_count;
-
-  // Temp-apply the incoming fields to the live param sources so the incoming
-  // render pass (build_*_render_params + the SECONDARY_* global reads) sees
-  // the target configuration. Restored in k1_queue_xfade_overlay_end().
-  g_xfade_saved_live[ch] = k1_queue_capture_live(secondary);
-  apply_preset_fields(secondary, tr.target);
-  g_xfade_overlay_applied[ch] = true;
+  *incoming = tr.target;
   return true;
-}
-
-void k1_queue_xfade_overlay_end(bool secondary) {
-  const uint8_t ch = channel_index(secondary);
-  if (!g_xfade_overlay_applied[ch]) {
-    return;
-  }
-  apply_preset_fields(secondary, g_xfade_saved_live[ch]);
-  g_xfade_overlay_applied[ch] = false;
 }
 
 K1QueueXfadeScratch* k1_queue_xfade_scratch(bool secondary) {

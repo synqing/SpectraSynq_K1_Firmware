@@ -158,19 +158,24 @@ void light_mode_percussion_burst(CRGB16* leds_prev_buffer, ChannelEffectState& f
   bool kick_fresh = false, snare_fresh = false, hat_fresh = false;
   float kick_s = 0.0f, snare_s = 0.0f, hat_s = 0.0f;
 #ifdef K1_ONSET_V2
-  if (ev.kick && ev.kick_event_id != fx.pburst_kick_id) {
+  // Permit one missed render without replaying old events after a mode change.
+  constexpr uint32_t PBURST_EVENT_MAX_AGE_MS = 24;
+  if (ev.kick_event_id != fx.pburst_kick_id &&
+      (ev.kick || uint32_t(snap.frame_ms - ev.last_kick_ms) <= PBURST_EVENT_MAX_AGE_MS)) {
     kick_fresh = true;
-    kick_s = pburst_clamp01(ev.kick_strength);
+    kick_s = pburst_clamp01(ev.kick ? ev.kick_strength : ev.last_kick_strength);
   }
   fx.pburst_kick_id = ev.kick_event_id;  // cursor advances even on dropped spawns
-  if (ev.snare && ev.snare_event_id != fx.pburst_snare_id) {
+  if (ev.snare_event_id != fx.pburst_snare_id &&
+      (ev.snare || uint32_t(snap.frame_ms - ev.last_snare_ms) <= PBURST_EVENT_MAX_AGE_MS)) {
     snare_fresh = true;
-    snare_s = pburst_clamp01(ev.snare_strength);
+    snare_s = pburst_clamp01(ev.snare ? ev.snare_strength : ev.last_snare_strength);
   }
   fx.pburst_snare_id = ev.snare_event_id;
-  if (ev.hihat && ev.hihat_event_id != fx.pburst_hihat_id) {
+  if (ev.hihat_event_id != fx.pburst_hihat_id &&
+      (ev.hihat || uint32_t(snap.frame_ms - ev.last_hihat_ms) <= PBURST_EVENT_MAX_AGE_MS)) {
     hat_fresh = true;
-    hat_s = pburst_clamp01(ev.hihat_strength);
+    hat_s = pburst_clamp01(ev.hihat ? ev.hihat_strength : ev.last_hihat_strength);
   }
   fx.pburst_hihat_id = ev.hihat_event_id;
 #else

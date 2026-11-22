@@ -65,7 +65,7 @@
 static const float   TR_TWO_PI_F    = 6.28318530718f;
 static const float   TR_PX_PER_BEAT = 22.0f;  // base flow distance per beat (px @ NR=128), dt-stable
 static const float   TR_DEPTH       = 0.60f;  // intra-beat velocity surge depth (0..1) — the "feel" knob
-static const float   TR_IDLE_DRIFT  = 0.55f;  // px/frame fallback == plain Spectrum-River base (the 10/10 flow)
+static const float   TR_IDLE_PX_PER_S = 66.0f;  // time-scaled fallback == plain Spectrum-River base (the 10/10 flow)
 static const float   TR_DRIFT_FLOOR = 0.30f;  // px/frame absolute floor — the river NEVER stops (Organic Law)
 static const float   TR_DRIFT_MAX   = 3.00f;  // px/frame cap (draw_sprite sanity)
 static const float   TR_CONF_LO     = 0.30f;
@@ -125,11 +125,11 @@ void light_mode_tempo_river_walk(CRGB16* leds_prev_buffer, ChannelEffectState& f
   float env = 1.0f + TR_DEPTH * cosf(TR_TWO_PI_F * t.phase01);
   if (env < 0.0f) env = 0.0f;                                  // never scroll backward
   float tempo_drift = base_px_s * env * dt;                    // px this frame, tempo-locked
-  float idle_drift  = TR_IDLE_DRIFT * nr_scale;                // px/frame, plain River
+  float idle_drift  = TR_IDLE_PX_PER_S * nr_scale * dt;                // px/frame, plain River
   float gate  = tr_smoothstep(TR_CONF_LO, TR_CONF_HI, t.confidence);
   float drift = idle_drift + (tempo_drift - idle_drift) * gate;
-  const float floor_drift = TR_DRIFT_FLOOR * nr_scale;
-  const float max_drift   = TR_DRIFT_MAX   * nr_scale;
+  const float floor_drift = TR_DRIFT_FLOOR * nr_scale * dt * 120.0f;
+  const float max_drift   = TR_DRIFT_MAX   * nr_scale * dt * 120.0f;
   if (drift < floor_drift) drift = floor_drift;               // Organic Law: always flows
   if (drift > max_drift)   drift = max_drift;
 
@@ -164,7 +164,7 @@ void light_mode_tempo_river_walk(CRGB16* leds_prev_buffer, ChannelEffectState& f
   sections.next("river29_transport");
   memset(leds_16, 0, sizeof(CRGB16) * NATIVE_RESOLUTION);
   draw_sprite_upper(leds_16, leds_prev_buffer, NATIVE_RESOLUTION, NATIVE_RESOLUTION,
-              drift, SQ15x16(TR_TRAIL_ALPHA));
+              drift, SQ15x16(powf(TR_TRAIL_ALPHA, dt * 120.0f)));
 
   // Keep the river in the upper (mirror-authoritative) half; clear cross-centre bleed.
   for (uint16_t i = 0; i < HALF; i++) { leds_16[i].r = 0; leds_16[i].g = 0; leds_16[i].b = 0; }

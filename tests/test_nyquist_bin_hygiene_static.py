@@ -227,8 +227,10 @@ class NyquistBinHygieneStaticTest(unittest.TestCase):
             ONSET,
         )
         self.assertIn("sbv2_band_flux(spec, g_v2.prev_spec, K1V2_TRANS_LO, trans_hi)", ONSET)
-        self.assertIn("sbv2_band_flux(spec, g_v2.prev_spec, K1V2_HIHAT_LO, hihat_hi)", ONSET)
-        self.assertIn("sbv2_band_normalise(hihat_flux, K1V2_HIHAT_LO, hihat_hi)", ONSET)
+        self.assertIn("sbv2_band_flux(spec, g_v2.prev_spec, hihat_lo, hihat_hi)", ONSET)
+        self.assertIn("sbv2_band_normalise(hihat_flux, hihat_lo, hihat_hi)", ONSET)
+        self.assertIn("hihat_hi = audio.nyquist_safe_bin_hi;", ONSET)
+        self.assertIn("hihat_lo = hihat_hi - 1;", ONSET)
         self.assertNotIn("hihat_flux / float(K1V2_HIHAT_HI - K1V2_HIHAT_LO)", ONSET)
 
     def test_chroma_fold_excludes_above_nyquist_bins(self):

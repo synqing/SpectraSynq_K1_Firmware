@@ -27,6 +27,10 @@
 #define DFORGE_LATTICE_N 8
 #define PRISM_RING_MAX 6
 
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+#include "k1_bloom_motion.h"
+#endif
+
 struct ChannelEffectState {
   // light_mode_vu_dot() statics  (mode disabled 2026-06-02; fields retained)
   SQ15x16 vu_dot_pos_last;            // was static dot_pos_last = 0.0
@@ -115,8 +119,13 @@ struct ChannelEffectState {
   float    prism_life[PRISM_RING_MAX];        // 1.0 -> 0.0
   float    prism_hue[PRISM_RING_MAX];         // palette/chroma offset per ring
   float    prism_bed_env;
+  uint32_t aurora_last_ms;
   uint32_t prism_last_ms;
   uint32_t prism_last_kick_id;
+  uint32_t prism_last_transient_id;
+  uint32_t prism_last_beat_sequence;
+  uint32_t prism_last_beat_epoch;
+  bool     prism_beat_tick_held;
 
   // light_mode_chroma_constellation() — 12 pitch-class stars (circle-of-fifths
   // positions) on an outward transport. All reset to 0 canonically.
@@ -186,6 +195,9 @@ struct ChannelEffectState {
   float    wfhyb_sat_ema;             // input saturation EMA; reset with this channel
   float    wfhyb_hold_env;            // signal-presence hold envelope (audioConfidence analogue)
   float    wfhyb_sil_scale;           // silence gate envelope (silentScale analogue)
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  K1BloomMotion bloom_motion;
+#endif
 };
 
 // The two per-channel state globals are defined in globals.h (which includes

@@ -101,15 +101,24 @@ void light_mode_snapwave(CRGB16* leds_prev_buffer, ChannelEffectState& fx) {
     leds_16[i].b *= fade;
   }
 
-  for (uint16_t i = 0; i < HALF; i++) {
-    leds_16[i].r = 0;
-    leds_16[i].g = 0;
-    leds_16[i].b = 0;
+  if (rp->MIRROR_ENABLED) {
+    for (uint16_t i = 0; i < HALF; i++) {
+      leds_16[i] = CRGB16{};
+    }
   }
 
-  const float pos = float(HALF) + fx.snap_amp_smooth * float(HALF - 1);
+  // In mirror mode both signs travel outwards from the centre. On an
+  // unmirrored strip retain the signed position across both halves.
+  const float travel = rp->MIRROR_ENABLED ? fabsf(fx.snap_amp_smooth) : fx.snap_amp_smooth;
+  const float pos = float(HALF) + travel * float(HALF - 1);
   float brightness = 0.18f + 0.52f * chroma_peak + 0.26f * fx.snap_peak_env + 0.20f * beat_strength;
   if (chroma_sum <= 0.001f) brightness *= 0.35f;
+  bool input_silent = snap.silence || (peak == 0.0f && chroma_sum <= 0.001f);
+#ifdef K1_FE_BLOOM_PITCH_PULSE
+  // The live peak and chroma carry history. Exact zero pre-gain PCM does not.
+  if (!k1_vp_prepared_active()) input_silent = snap.bloom_response_level == 0.0f;
+#endif
+  if (input_silent) brightness = 0.0f;
   brightness = snap_clamp01(brightness);
 
   const float snap_colour_offset = snap_clamp01(fabsf(fx.snap_amp_smooth)) * SNAP_PALETTE_SPREAD;
@@ -118,7 +127,7 @@ void light_mode_snapwave(CRGB16* leds_prev_buffer, ChannelEffectState& fx) {
   const int reach = int(SNAP_BLOOM_RADIUS + 0.5f);
   for (int d = -reach; d <= reach; d++) {
     const int idx = centre + d;
-    if (idx < int(HALF) || idx >= int(NATIVE_RESOLUTION)) continue;
+    if (idx < (rp->MIRROR_ENABLED ? int(HALF) : 0) || idx >= int(NATIVE_RESOLUTION)) continue;
     const float w = expf(-float(d * d) * SNAP_BLOOM_FALLOFF) * brightness;
     if (w < SNAP_BRIGHT_FLOOR) continue;
     const SQ15x16 weight = SQ15x16(w);

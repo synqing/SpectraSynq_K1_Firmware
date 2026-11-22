@@ -69,7 +69,7 @@ def _failed_open_unlocks(body: str) -> bool:
 
 
 def test_save_config_unlocks_on_failed_open():
-    body = _fn_body(BRIDGE.read_text(encoding="utf-8"), "void save_config()")
+    body = _fn_body(BRIDGE.read_text(encoding="utf-8"), "bool save_config_checked()")
     assert _failed_open_unlocks(body)
 
 

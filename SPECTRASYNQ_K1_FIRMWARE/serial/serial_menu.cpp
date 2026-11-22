@@ -17,6 +17,8 @@
       k1_parse_edge_uniform. Pure leaves: strcmp + K1EdgeMixer* enums only.
 */
 
+#include "k1_afe2.h"
+#include "serial_typed_dispatch.h"
 #include <Arduino.h>
 #ifdef K1_SERIAL_REPLAY_HOST
 #ifndef ESP_RST_UNKNOWN
@@ -1461,7 +1463,7 @@ void serial_adjust_target_mode(int8_t delta) {
     USBSerial.print(serial_mode_name(pending->lightshow_mode));
     USBSerial.println(") - press \\ to commit");
   } else {
-    k1_queue_request_commit(false, millis());
+    k1_queue_request_immediate_commit(target_secondary, millis());
     serial_print_mode_line(target_secondary ? "SECONDARY_MODE" : "MODE",
                            pending->lightshow_mode);
   }
@@ -1504,7 +1506,7 @@ void serial_adjust_target_palette(int8_t delta) {
     USBSerial.print(pending->palette_index);
     USBSerial.println(" - press \\ to commit");
   } else {
-    k1_queue_request_commit(false, millis());
+    k1_queue_request_immediate_commit(target_secondary, millis());
     serial_print_palette_line(target_secondary ? "SECONDARY_PALETTE" : "PALETTE",
                               pending->palette_index);
   }
@@ -1524,6 +1526,17 @@ void serial_toggle_target_palette_mode() {
 const char* serial_queue_channel_name(bool secondary) {
   return secondary ? "SECONDARY" : "PRIMARY";
 }
+// Zero is outside the user-facing range and denotes a malformed selector.
+static int parse_slot_number(const char* text) {
+  int value = 0;
+  for (; *text; ++text) {
+    if (*text < '0' || *text > '9') return 0;
+    value = value * 10 + (*text - '0');
+    if (value > K1_PRESET_SLOT_COUNT) return 0;
+  }
+  return value;
+}
+
 bool serial_queue_slot_arm(uint8_t slot_index, bool target_secondary) {
   K1ChannelPreset preset;
   if (!k1_preset_slot_get(slot_index, &preset)) {
@@ -1553,7 +1566,7 @@ void serial_queue_slot_load(uint8_t slot_index, bool target_secondary) {
     return;
   }
   k1_queue_arm_preset(target_secondary, preset);
-  k1_queue_request_commit(false, millis());
+  k1_queue_request_immediate_commit(target_secondary, millis());
   USBSerial.print("SLOT ");
   USBSerial.print(slot_index + 1);
   USBSerial.print(" -> ");
@@ -3662,6 +3675,24 @@ void parse_command(char* command_buf) {
     // STANDBY_DIMMING STRUCK 2026-08-09 — legacy A/B toggle removed from available options.
     // Validate before committing: atof/atol turned text into 0 (or NaN), which
     // silently changed the silence classifier that also gates automatic saves.
+#if K1_AFE2_V1
+    // k1_afe / k1_afe_gamma / k1_afe_floor — AFE2 exposure controls (audio/k1_afe2.*).
+    // GATE-MATCHED: rows in serial_typed_cmd_table.def, handlers in serial_typed_dispatch.cpp,
+    // and this call-site. Without this hop the commands compile and answer Bad command.
+    else if (strcmp(command_type, "k1_afe") == 0) {
+      serial_typed_k1_afe(command_type, command_data);
+    }
+    else if (strcmp(command_type, "k1_afe_level") == 0) {
+      serial_typed_k1_afe_level(command_type, command_data);
+    }
+    else if (strcmp(command_type, "k1_afe_gamma") == 0) {
+      serial_typed_k1_afe_gamma(command_type, command_data);
+    }
+    else if (strcmp(command_type, "k1_afe_floor") == 0) {
+      serial_typed_k1_afe_floor(command_type, command_data);
+    }
+#endif
+
     else if (strcmp(command_type, "silence_enter") == 0) {
       float value = 0.0f;
       if (!vp_parse_float(command_data, &value)) {
@@ -3912,7 +3943,7 @@ void parse_command(char* command_buf) {
 
     // Set CONFIG preset ----------------------------
     // Extracted VERBATIM to serial_cmd_dispatch_preset() in serial_cmd_handlers.cpp:
-    // the single "preset" command (5 theme names -> set_preset() + save_config_delayed()).
+    // the single "preset" command (theme or pairing name -> set_preset() + save_config_delayed()).
     // Returns true iff command_type == "preset" (the body ran); false to fall through to
     // the remaining ladder. UNGATED. Behaviour-preserving — proven byte-for-byte by the
     // serial_struct structural-contract gate (the function-call families the replay
@@ -3951,7 +3982,7 @@ void parse_command(char* command_buf) {
           channel_ok = false;
         }
       }
-      int slot_number = atoi(command_data);
+      const int slot_number = parse_slot_number(command_data);
       if (!channel_ok || slot_number < 1 || slot_number > K1_PRESET_SLOT_COUNT) {
         bad_command(command_type, command_data);
       } else {
@@ -3979,7 +4010,7 @@ void parse_command(char* command_buf) {
           channel_ok = false;
         }
       }
-      int slot_number = atoi(command_data);
+      const int slot_number = parse_slot_number(command_data);
       if (!channel_ok || slot_number < 1 || slot_number > K1_PRESET_SLOT_COUNT) {
         bad_command(command_type, command_data);
       } else {
@@ -4191,7 +4222,7 @@ void cmd_authored_status() {
       "AUTHORED_STATUS state=%d epoch=%lu applied_seq=%lu applied_t_us=%llu "
       "applied_ms=%lu hz=%u now_ms=%lu frames_applied=%lu frames_rejected=%lu "
       "frames_duplicate=%lu seq_gaps=%lu rx_frames_ok=%lu rx_frames_bad=%lu "
-      "rx_dropped_bytes=%lu rx_cmd_aborts=%lu sessions=%lu exits=%lu\n",
+      "rx_dropped_bytes=%lu rx_cmd_aborts=%lu sessions=%lu exits=%lu holds=%lu\n",
       (int)st.state, (unsigned long)st.epoch, (unsigned long)st.applied_seq,
       (unsigned long long)st.applied_t_us, (unsigned long)st.applied_ms,
       (unsigned)st.applied_hz, (unsigned long)millis(),
@@ -4199,7 +4230,7 @@ void cmd_authored_status() {
       (unsigned long)st.frames_duplicate, (unsigned long)st.seq_gaps,
       (unsigned long)n.frames_ok, (unsigned long)n.frames_bad,
       (unsigned long)n.dropped_bytes, (unsigned long)n.cmd_aborts,
-      (unsigned long)n.sessions, (unsigned long)n.exits);
+      (unsigned long)n.sessions, (unsigned long)n.exits, (unsigned long)st.holds);
   tx_end();
 }
 
@@ -4225,6 +4256,9 @@ static void k1_serial_rx_act(k1_prsm_rx_event_t& rx_event, uint32_t t_now) {
 #endif
       break;
     case K1_PRSM_RX_SESSION_EXIT:
+      // The show is over: the microphone takes the picture back now, without
+      // waiting out the frame-loss hold.
+      k1_authored_release();
       tx_begin();
       USBSerial.println("PRSM_SESSION: interactive");
       tx_end();

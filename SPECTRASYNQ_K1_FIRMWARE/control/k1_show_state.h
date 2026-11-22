@@ -30,7 +30,7 @@ K1ShowState k1_show_state_capture_live();
 // Apply fields without CONFIG persistence side effects (boot / restore path).
 void k1_show_state_apply(const K1ShowState& state);
 
-// Write /SHOW_STATE_V1.BIN and immediately flush primary CONFIG via save_config().
+// Flush primary CONFIG, then write /SHOW_STATE_V1.BIN. Either write can fail.
 // Returns false if the LittleFS write failed (CONFIG save is still attempted
 // only after a successful blob write so a half-written show blob is not paired
 // with a fresh CONFIG).

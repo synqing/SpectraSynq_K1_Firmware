@@ -72,6 +72,12 @@ struct K1AudioFrame {
 
   // --- prepared-show playback (all zero while the live microphone drives) ----
   K1PreparedPlayback prepared;
+#ifdef K1_FE_BOARD_V1
+  // AP produces both edges in this generation; VP reads one coherent pair.
+  float palette_travel[2];
+  float palette_mix[2];
+  float afe2_brightness_scale = 1.0f;
+#endif
 };
 
 static_assert(sizeof(K1AudioFrame) <= 512,

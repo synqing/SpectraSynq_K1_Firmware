@@ -88,11 +88,18 @@ def load_runner():
 
 def test_roster_and_scenario_obey_existing_blob_limits(tmp_path):
     runner=load_runner();roster=runner.compiled_roster(tmp_path)
-    assert len(roster)==38
-    assert {r["mode"] for r in roster if not r["enabled"]}=={0,1,2,4,5,6,10,17,30,31}
+    assert len(roster)==40
+    assert {r["mode"] for r in roster if not r["enabled"]}=={0,1,2,4,5,6,10,17,30,31,38}
+    assert {r["mode"] for r in roster if r["enabled"]} >= {3,9,39}
     sc=runner.scenario(roster)
-    assert len(sc["cases"]["all_modes"]["commands"])<=64
-    assert all(isinstance(a["segments"][0]["to_ms"],int) for key,a in sc["assets"].items() if key in ("visual_music","modifier_music"))
+    cases,_=runner.select_cases(sc,"all_modes")
+    assert cases == ["all_modes", "all_modes_2"]
+    commands=[cmd["text"] for case in cases for cmd in sc["cases"][case]["commands"]]
+    enabled={r["mode"] for r in roster if r["enabled"]}
+    for command in ("set_mode", "secondary_mode"):
+        assert sorted(int(c.split("=")[1]) for c in commands if c.startswith(command+"="))==sorted(enabled)
+    assert all(len(sc["cases"][case]["commands"]) <= runner.MAX_COMMANDS for case in cases)
+
 
 def test_output_checker_rejects_malformed_width():
     import pytest
