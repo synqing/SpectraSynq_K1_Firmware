@@ -1834,7 +1834,8 @@ void led_thread(void* arg) {
 #endif
       
       // Render secondary channel with its own state and restore primary runtime afterwards.
-      if (ENABLE_SECONDARY_LEDS) {
+      const bool vp_secondary_on = ENABLE_SECONDARY_LEDS;  // read once: the upper-edge pass below needs the same answer
+      if (vp_secondary_on) {
 #if ENABLE_VP_PERF_AUDIT || FEATURE_TRACE_RENDER
         int64_t vp_perf_secondary_start_us = 0;
 #if FEATURE_TRACE_RENDER
@@ -1904,32 +1905,6 @@ void led_thread(void* arg) {
           restore_render_runtime(render_snapshot);
         }
 
-        // Symmetric dual-edge (A lane): the primary frame is now restored into
-        // leds_16, so apply the PRIMARY-edge transform to it — making BOTH edges
-        // shift about the 79/80 centre instead of only the secondary. Gated on the
-        // dual-edge mode (ONE_SIDED = primary untouched = byte-inert default) and on
-        // the edge being enabled. NEVER touches leds_16_secondary; uses the SAME
-        // frozen colour transform baked at the mirrored primary angle, with the same
-        // strength scaling the secondary got (vpab_edge_effective_config). Its cost
-        // lands in the vp_perf.secondary_render bucket (both edge transforms) and the
-        // total vp_render_us frame time.
-        bool k1_stm_needs_primary = false;
-#ifdef K1_STM
-        // STM modes modulate BOTH strips (STM_DUAL: primary <- temporal energy);
-        // they run even under ONE_SIDED, so the primary transform must fire for
-        // them independently of the dual-edge gate.
-        k1_stm_needs_primary =
-            (vpab_edge_effective_config.mode == K1_EDGE_MIXER_STM_DUAL ||
-             vpab_edge_effective_config.mode == K1_EDGE_MIXER_STM_SPECTRAL_MAP);
-#endif
-        if (vpab_edge_effective_config.enabled &&
-            (vpab_edge_effective_config.dualEdge != K1_EDGE_DUAL_ONE_SIDED ||
-             k1_stm_needs_primary)) {
-          K1_TRACE_SCOPE("vp_primary_edge");
-          k1_edgemixer_apply_primary(leds_16, NATIVE_RESOLUTION, vpab_edge_effective_config);
-          clip_led_values(leds_16);
-        }
-
 #if ENABLE_VP_PERF_AUDIT
         if (vp_perf.running && vp_perf_secondary_start_us != 0) {
           vp_perf_record(vp_perf.secondary_render, uint32_t(esp_timer_get_time() - vp_perf_secondary_start_us));
@@ -1939,6 +1914,37 @@ void led_thread(void* arg) {
 	        K1_TRACE_COUNTER("vp_secondary_render_us", uint32_t(esp_timer_get_time() - vp_perf_secondary_start_us));
 #endif
 	      }
+
+      // Symmetric dual-edge (A lane): apply the PRIMARY-edge transform to leds_16
+      // (restored above when the secondary rendered) — making BOTH edges shift
+      // about the 79/80 centre. Gated on the dual-edge mode (ONE_SIDED = primary
+      // untouched = byte-inert default) and on the edge being enabled. NEVER
+      // touches leds_16_secondary; uses the SAME frozen colour transform baked at
+      // the mirrored primary angle, with the same hook strength scaling the
+      // secondary got (vpab_edge_effective_config). 23 Nov 2026: moved out of the
+      // secondary block so it also runs with the lower edge switched off (it used
+      // to need the lower edge enabled; vp-audit D12). With the lower edge on, the
+      // operations and their order are unchanged; its cost now lands in the total
+      // vp_render_us frame time only, not the secondary_render bucket.
+      if (!vp_secondary_on && vpab_edge_base_config.enabled) {
+        vpab_edge_effective_config = k1_visual_hooks_apply_edge_config(visual_hook_output, vpab_edge_base_config);
+      }
+      bool k1_stm_needs_primary = false;
+#ifdef K1_STM
+      // STM modes modulate BOTH strips (STM_DUAL: primary <- temporal energy);
+      // they run even under ONE_SIDED, so the primary transform must fire for
+      // them independently of the dual-edge gate.
+      k1_stm_needs_primary =
+          (vpab_edge_effective_config.mode == K1_EDGE_MIXER_STM_DUAL ||
+           vpab_edge_effective_config.mode == K1_EDGE_MIXER_STM_SPECTRAL_MAP);
+#endif
+      if (vpab_edge_effective_config.enabled &&
+          (vpab_edge_effective_config.dualEdge != K1_EDGE_DUAL_ONE_SIDED ||
+           k1_stm_needs_primary)) {
+        K1_TRACE_SCOPE("vp_primary_edge");
+        k1_edgemixer_apply_primary(leds_16, NATIVE_RESOLUTION, vpab_edge_effective_config);
+        clip_led_values(leds_16);
+      }
 
 #if ENABLE_VPAB_PROBE
 	      VPABRenderContext vpab_context = {

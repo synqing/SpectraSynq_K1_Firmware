@@ -224,9 +224,12 @@ class SmartVisualEngineStaticTest(unittest.TestCase):
         self.assertIsNotNone(edge_mode_body)
         self.assertIsNotNone(edge_strength_body)
         self.assertNotIn("config.mode = K1_EDGE_MIXER_ANALOGOUS", edge_enabled_body.group(0))
-        self.assertNotIn("config.enabled = mode != K1_EDGE_MIXER_OFF", edge_mode_body.group(0))
         self.assertNotIn("config.mode = K1_EDGE_MIXER_ANALOGOUS", edge_strength_body.group(0))
-        self.assertIn("config.enabled = false", edge_mode_body.group(0))
+        self.assertNotIn("config.enabled", edge_strength_body.group(0))
+        # 23 Nov 2026 (vp-audit fault 1): edge_mode follows hotkey G. Choosing a
+        # colour mode switches the mixer on, choosing off switches it off. The old
+        # pin (edge_mode never enables) left the mixer dark after edge_mode=off.
+        self.assertIn("config.enabled = (mode != K1_EDGE_MIXER_OFF)", edge_mode_body.group(0))
 
     def test_runtime_capture_scripts_restore_safe_state(self):
         capture = read(ROOT / "scripts" / "regression-harness" / "smart_edge_runtime_capture.py")
@@ -411,7 +414,6 @@ class SmartVisualEngineStaticTest(unittest.TestCase):
             "edge.strength = 0.350f",
             "edge.strength = 0.650f",
             "edge.mode = K1_EDGE_MIXER_OFF",
-            "edge.strength = 0.0f",
             "k1_smart_director_set_config(smart)",
             "k1_visual_hooks_set_config(hooks)",
             "k1_edgemixer_set_config(edge)",

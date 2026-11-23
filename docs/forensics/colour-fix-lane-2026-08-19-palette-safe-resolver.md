@@ -73,6 +73,13 @@ shippable envs.
 
 `:secondary_palette_mode=` is unchanged (explicit-target escape hatch).
 
+> **Superseded 23 Nov 2026 (S31 VP fix lane, `docs/forensics/runtime-evidence/20261123-vp-audit/FIX-PLAN.md` Task 3).**
+> `:palette_mode=` again always sets the primary (upper) edge. With the encoders on the lower edge (the
+> Captain's saved startup), the routing above made `palette_mode` silently change the lower edge, one of
+> the controls he reported as not taking effect. `:secondary_palette_mode=` sets the lower edge; the `/`
+> hotkey still follows the encoder target. This routing was this lane's own call, not part of the
+> Captain's 19 Aug directive above.
+
 ## EDGE_EFFECTIVE echo
 
 `k1_print_edge_status` adds:

@@ -31,7 +31,7 @@ inline const K1Tunable K1_TUNABLES[K1_TUNABLE_COUNT] = {
   { "SECONDARY_MOOD", K1_TUNE_F32, (void*)&SECONDARY_MOOD, "" },
   { "SECONDARY_PALETTE_INDEX", K1_TUNE_U8, (void*)&SECONDARY_PALETTE_INDEX, "boot palette lock (2026-08-05): K1_Naberius_Gold_gp" },
   { "SECONDARY_PALETTE_MODE_ENABLED", K1_TUNE_BOOL, (void*)&SECONDARY_PALETTE_MODE_ENABLED, "boot palette lock (2026-08-05): palette mode ON" },
-  { "SECONDARY_PRISM_COUNT", K1_TUNE_F32, (void*)&SECONDARY_PRISM_COUNT, "" },
+  { "SECONDARY_PRISM_COUNT", K1_TUNE_F32, (void*)&SECONDARY_PRISM_COUNT, "23 Nov 2026: 0 = prism off by default (see VP_FIX_PRISM_DEFAULT_OFF)" },
   { "SECONDARY_REVERSE_ORDER", K1_TUNE_BOOL, (void*)&SECONDARY_REVERSE_ORDER, "" },
   { "SECONDARY_SATURATION", K1_TUNE_F32, (void*)&SECONDARY_SATURATION, "" },
   { "SILENCE_DWELL_MS", K1_TUNE_U32, (void*)&SILENCE_DWELL_MS, "continuous quiet (ms) before the plate darkens" },

@@ -161,20 +161,17 @@ bool serial_cmd_dispatch_pure_setter(const char* command_type, char* command_dat
     else if (strcmp(command_type, "palette_mode") == 0) {
       bool value = false;
       if (vp_parse_bool(command_data, &value)) {
-        if (!secondaryMode) {
-          CONFIG.PALETTE_MODE_ENABLED = value;
-          save_config_delayed();
-          tx_begin();
-          USBSerial.print("PALETTE_MODE (primary): ");
-          USBSerial.println(CONFIG.PALETTE_MODE_ENABLED ? "on" : "off");
-          tx_end();
-        } else {
-          SECONDARY_PALETTE_MODE_ENABLED = value;
-          tx_begin();
-          USBSerial.print("PALETTE_MODE (secondary): ");
-          USBSerial.println(SECONDARY_PALETTE_MODE_ENABLED ? "on" : "off");
-          tx_end();
-        }
+        // Always the primary (upper) edge, like palette_index and every other
+        // typed primary setter; secondary_palette_mode sets the lower edge. Until
+        // 23 Nov 2026 this one command followed the encoder target
+        // (secondary_control) and silently hit the lower edge (vp-audit fault 3).
+        // The '/' hotkey still follows the encoder target.
+        CONFIG.PALETTE_MODE_ENABLED = value;
+        save_config_delayed();
+        tx_begin();
+        USBSerial.print("PALETTE_MODE (primary): ");
+        USBSerial.println(CONFIG.PALETTE_MODE_ENABLED ? "on" : "off");
+        tx_end();
       } else {
         bad_command(command_type, command_data);
       }
@@ -1170,9 +1167,10 @@ bool serial_cmd_dispatch_edge_mixer(const char* command_type, char* command_data
       if (k1_parse_edge_mode(command_data, &mode)) {
         K1EdgeMixerConfig config = k1_edgemixer_config();
         config.mode = mode;
-        if (mode == K1_EDGE_MIXER_OFF) {
-          config.enabled = false;
-        }
+        // Same rule as hotkey G (serial_edge_cycle_mode): a colour mode is
+        // visible, off is disabled. Until 23 Nov 2026 a colour mode left the
+        // mixer off after edge_mode=off (vp-audit VP-SIM-RESULTS fault 1).
+        config.enabled = (mode != K1_EDGE_MIXER_OFF);
         k1_edgemixer_set_config(config);
         k1_print_edge_status();
         k1_edge_echo_if_coerced(config);
@@ -1668,6 +1666,10 @@ bool serial_cmd_dispatch_secondary(const char* command_type, char* command_data)
       int index = atoi(command_data);
       if (index >= 0 && index < gGradientPaletteCount) {
         SECONDARY_PALETTE_INDEX = index;
+        // Choosing a palette switches palette mode on, as palette_index does for
+        // the primary (23 Nov 2026; before, the choice did nothing while the
+        // lower edge's palette mode was off).
+        SECONDARY_PALETTE_MODE_ENABLED = true;
         tx_begin();
         USBSerial.print("SECONDARY_PALETTE_INDEX: ");
         USBSerial.print(SECONDARY_PALETTE_INDEX);

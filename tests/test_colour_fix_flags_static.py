@@ -251,18 +251,23 @@ def test_edge_status_emits_effective_primary_and_secondary():
     assert "k1_edge_effective_name" in menu
 
 
-def test_palette_mode_handler_is_channel_aware():
-    """`:palette_mode=` must obey secondaryMode, matching the hotkey."""
+def test_palette_mode_handler_targets_primary():
+    """`:palette_mode=` always sets the primary (upper) edge, like `:palette_index=`.
+
+    23 Nov 2026 (vp-audit fault 3): the 19 Aug 2026 lane made this one typed
+    command follow secondaryMode, so with the encoders on the lower edge (the
+    Captain's saved startup) `palette_mode` silently changed the lower edge and
+    the upper edge's palette never switched. `:secondary_palette_mode=` sets the
+    lower edge; the '/' hotkey still follows the encoder target.
+    """
     handlers = (ROOT / "SPECTRASYNQ_K1_FIRMWARE" / "serial" /
                 "serial_cmd_handlers.cpp").read_text(encoding="utf-8")
     idx = handlers.find('strcmp(command_type, "palette_mode")')
     assert idx != -1, "palette_mode handler missing"
-    chunk = handlers[idx:idx + 900]
-    assert "secondaryMode" in chunk, (
-        ":palette_mode= still always writes primary"
-    )
-    assert "SECONDARY_PALETTE_MODE_ENABLED" in chunk, (
-        ":palette_mode= does not write the secondary ownership flag"
-    )
+    end = handlers.find('strcmp(command_type, "palette_index")', idx)
+    chunk = handlers[idx:end]
+    assert "CONFIG.PALETTE_MODE_ENABLED = value" in chunk
     assert "PALETTE_MODE (primary)" in chunk
-    assert "PALETTE_MODE (secondary)" in chunk
+    code = "\n".join(line.split("//")[0] for line in chunk.splitlines())
+    assert "secondaryMode" not in code, ":palette_mode= follows the encoder target again"
+    assert "SECONDARY_PALETTE_MODE_ENABLED" not in code

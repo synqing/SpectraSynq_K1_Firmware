@@ -1076,9 +1076,11 @@ bool k1_apply_smart_scene(const char* scene) {
     smart.switch_window_ms = 60000UL;
     smart.max_switches_per_window = 2;
     hooks.enabled = false;
+    // Mixer off, strength kept: a later edge_mode / edge_enabled acts at the
+    // strength it had (until 23 Nov 2026 strength was zeroed here, so every
+    // later edge command stayed dark; vp-audit VP-SIM-RESULTS fault 2).
     edge.enabled = false;
     edge.mode = K1_EDGE_MIXER_OFF;
-    edge.strength = 0.0f;
   } else if (strcmp(scene, "assist") == 0 || strcmp(scene, "control") == 0) {
     smart.enabled = true;
     smart.assist_switching_enabled = true;
@@ -1089,9 +1091,8 @@ bool k1_apply_smart_scene(const char* scene) {
     smart.switch_window_ms = 60000UL;
     smart.max_switches_per_window = 2;
     hooks.enabled = false;
-    edge.enabled = false;
+    edge.enabled = false;  // strength kept, as for "off"
     edge.mode = K1_EDGE_MIXER_OFF;
-    edge.strength = 0.0f;
   } else if (strcmp(scene, "l1") == 0 || strcmp(scene, "accent") == 0) {
     smart.enabled = true;
     smart.assist_switching_enabled = true;
@@ -4325,6 +4326,10 @@ void check_serial(uint32_t t_now) {
       // The queue ran empty: a frame held for its next byte is complete.
       k1_prsm_rx_event_t rx_event;
       k1_prsm_rx_burst_end(&k1_serial_rx, &rx_event);
+      if (rx_event.kind == K1_PRSM_RX_NONE) {
+        // A lone 'P' key press after the quiet guard is the mood-down hotkey.
+        k1_prsm_rx_idle(&k1_serial_rx, t_now, &rx_event);
+      }
       k1_serial_rx_act(rx_event, t_now);
     }
 }

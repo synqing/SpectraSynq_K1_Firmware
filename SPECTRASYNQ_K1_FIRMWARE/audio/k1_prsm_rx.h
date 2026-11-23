@@ -95,6 +95,12 @@ void k1_prsm_rx_push(k1_prsm_rx_t *rx, uint8_t byte, uint32_t now_ms,
 /* Call once when the receive queue has run empty: releases a frame the scanner
  * was holding for its next byte (see k1_prsm_scanner_flush). */
 void k1_prsm_rx_burst_end(k1_prsm_rx_t *rx, k1_prsm_rx_event_t *ev);
+/* Call when the queue is empty and burst_end returned nothing. Outside a
+ * session and a command line, a lone held 'P' (the frame magic's first byte)
+ * followed by K1_PRSM_RX_EXIT_GUARD_MS of quiet is released as hotkey 'P'
+ * (23 Nov 2026: before, that hotkey never reached the menu). A 'P' followed
+ * sooner by another byte is still read as a possible frame start. */
+void k1_prsm_rx_idle(k1_prsm_rx_t *rx, uint32_t now_ms, k1_prsm_rx_event_t *ev);
 
 #ifdef __cplusplus
 }

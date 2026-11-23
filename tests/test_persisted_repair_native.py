@@ -232,7 +232,7 @@ def test_legacy_nonfinite_values_never_reach_live_state(exe, written, tmp_path):
     assert _f(b, "after_show.BASE_COAT_INTENSITY") == pytest.approx(0.25)
     # Secondary channel: NaN/Inf keep the boot value; healthy ones restore.
     assert _f(b, "after_show.S_PHOTONS") == pytest.approx(1.0)
-    assert _f(b, "after_show.S_PRISM_COUNT") == pytest.approx(1.0)
+    assert _f(b, "after_show.S_PRISM_COUNT") == pytest.approx(0.0)  # compiled default, 0 since 23 Nov 2026
     assert _f(b, "after_show.S_MOOD") == pytest.approx(0.4)
     assert _f(b, "after_show.S_SATURATION") == pytest.approx(0.6)
     # Unrelated settings untouched.

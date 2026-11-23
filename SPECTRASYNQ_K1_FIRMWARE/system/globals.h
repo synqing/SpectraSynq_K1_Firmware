@@ -666,7 +666,13 @@ inline bool BLE_STREAM_ENABLED = false; // gate for 1 Hz [ble_remoted] counters 
 
 inline bool VP_FIX_AGC_SOFT_KNEE = true;
 inline bool VP_FIX_CHROMAGRAM_SPARSENESS = true;
-inline bool VP_FIX_PRISM_DEFAULT_OFF = true;
+// 23 Nov 2026 (Captain: "PRISM mode does not stay on by default, however, the
+// startup configuration just so happens to use it"): prism follows the saved
+// prism count. "Off by default" now comes from the compiled counts (0, in
+// CONFIG_DEFAULTS and SECONDARY_PRISM_COUNT), not from this never-saved switch,
+// which used to block every saved count at every start. vp_profile=candidate
+// still sets it as an explicit diagnostic.
+inline bool VP_FIX_PRISM_DEFAULT_OFF = false;
 inline bool VP_FIX_BLOOM_DECAY = false;
 inline bool VP_FIX_HSV_SOURCE_SAT = true;
 inline bool VP_FIX_SECONDARY_CLEAN = true;
@@ -1233,7 +1239,7 @@ inline float SECONDARY_PHOTONS = 1.0;
 inline float SECONDARY_CHROMA = 0.0;
 inline float SECONDARY_MOOD = 0.05;
 inline float SECONDARY_SATURATION = 1.00;
-inline float SECONDARY_PRISM_COUNT = 1.0;
+inline float SECONDARY_PRISM_COUNT = 0.0;  // 23 Nov 2026: 0 = prism off by default (see VP_FIX_PRISM_DEFAULT_OFF)
 inline float SECONDARY_INCANDESCENT_FILTER = 0.5;
 inline bool SECONDARY_INCANDESCENT_MODE = false;
 inline bool SECONDARY_BASE_COAT = false;

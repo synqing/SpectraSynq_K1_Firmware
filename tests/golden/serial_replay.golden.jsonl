@@ -71,7 +71,7 @@
 {"cmd":"vp_fix1=false","emitted":"sbr{{\nvp_fix1: off\n}}\n","config_delta":{"VP_FIX_AGC_SOFT_KNEE":0.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"vp_agc_soft=true","emitted":"sbr{{\nvp_agc_soft: on\n}}\n","config_delta":{"VP_FIX_AGC_SOFT_KNEE":1.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"vp_fix2=false","emitted":"sbr{{\nvp_fix2: off\n}}\n","config_delta":{"VP_FIX_CHROMAGRAM_SPARSENESS":0.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
-{"cmd":"vp_fix3=false","emitted":"sbr{{\nvp_fix3: off\n}}\n","config_delta":{"VP_FIX_PRISM_DEFAULT_OFF":0.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
+{"cmd":"vp_fix3=false","emitted":"sbr{{\nvp_fix3: off\n}}\n","config_delta":{},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"vp_fix4=true","emitted":"sbr{{\nvp_fix4: on\n}}\n","config_delta":{"VP_FIX_BLOOM_DECAY":1.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"vp_fix5=false","emitted":"sbr{{\nvp_fix5: off\n}}\n","config_delta":{"VP_FIX_HSV_SOURCE_SAT":0.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"vp_secondary_clean=false","emitted":"sbr{{\nvp_secondary_clean: off\n}}\n","config_delta":{"VP_FIX_SECONDARY_CLEAN":0.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
@@ -113,9 +113,9 @@
 {"cmd":"secondary_mirror_enabled=true","emitted":"sbr{{\nSECONDARY_MIRROR_ENABLED: 1\n}}\n","config_delta":{},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"secondary_reverse_order=true","emitted":"sbr{{\nSECONDARY_REVERSE_ORDER: 1\n}}\n","config_delta":{"SECONDARY_REVERSE_ORDER":1.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"secondary_control=true","emitted":"sbr{{\nSECONDARY_CONTROL: ENABLED (encoders control secondary channel)\n}}\n","config_delta":{"secondaryMode":1.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
-{"cmd":"palette_mode=false","emitted":"sbr{{\nPALETTE_MODE (secondary): off\n}}\n","config_delta":{"SECONDARY_PALETTE_MODE_ENABLED":0.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
+{"cmd":"palette_mode=false","emitted":"sbr{{\nPALETTE_MODE (primary): off\n}}\n","config_delta":{"PALETTE_MODE_ENABLED":0.000000},"save_config":false,"save_config_delayed":true,"reboot":false,"bad_command":false}
 {"cmd":"secondary_control=toggle","emitted":"sbr{{\nSECONDARY_CONTROL: DISABLED (encoders control primary channel)\n}}\n","config_delta":{"secondaryMode":0.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
-{"cmd":"secondary_palette_mode=true","emitted":"sbr{{\nSECONDARY_PALETTE_MODE_ENABLED: true\n}}\n","config_delta":{"SECONDARY_PALETTE_MODE_ENABLED":1.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
+{"cmd":"secondary_palette_mode=true","emitted":"sbr{{\nSECONDARY_PALETTE_MODE_ENABLED: true\n}}\n","config_delta":{},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"secondary_palette_index=2","emitted":"sbr{{\nSECONDARY_PALETTE_INDEX: 2 (es_ocean_breeze_036_gp)\n}}\n","config_delta":{"SECONDARY_PALETTE_INDEX":2.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"secondary_base_coat=true","emitted":"sbr{{\nSECONDARY_BASE_COAT: 1\n}}\n","config_delta":{"SECONDARY_BASE_COAT":1.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}
 {"cmd":"secondary_photons=2.0","emitted":"sbr{{\nSECONDARY_PHOTONS: 1.000000\n}}\n","config_delta":{"SECONDARY_PHOTONS":1.000000},"save_config":false,"save_config_delayed":false,"reboot":false,"bad_command":false}

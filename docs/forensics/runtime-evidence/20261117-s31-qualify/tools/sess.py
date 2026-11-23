@@ -96,6 +96,8 @@ def main():
                 sys.exit("ABORT: a --no-serial plan cannot send commands")
             check_cmd(act["cmd"], a.allow)
         if "hotkey" in act:
+            if act["hotkey"] in ("p", "P") and not a.no_serial:
+                continue    # mood up / down (23 Nov 2026, VP fix lane: proves 'P' is no longer swallowed)
             if act["hotkey"] not in ("N", "Y") or not a.captain_said_room_is_quiet or a.no_serial:
                 sys.exit("ABORT: calibration hotkeys need --captain-said-room-is-quiet (the Captain's own go)")
         if "play" in act and not os.path.exists(os.path.join(plan_dir, act["play"])):

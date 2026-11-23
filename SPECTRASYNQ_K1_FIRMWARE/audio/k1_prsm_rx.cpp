@@ -193,3 +193,18 @@ void k1_prsm_rx_burst_end(k1_prsm_rx_t *rx, k1_prsm_rx_event_t *ev) {
     rx->n.frames_bad++;
   }
 }
+
+void k1_prsm_rx_idle(k1_prsm_rx_t *rx, uint32_t now_ms, k1_prsm_rx_event_t *ev) {
+  if (!rx || !ev) return;
+  ev->kind = K1_PRSM_RX_NONE;
+  ev->byte = 0;
+  ev->line = rx->cmd;
+  if (rx->binary_session || rx->command_mode || rx->discard_line || !rx->have_rx) return;
+  if (rx->scanner.pending || rx->scanner.fill != 1) return;
+  if ((uint32_t)(now_ms - rx->last_rx_ms) < K1_PRSM_RX_EXIT_GUARD_MS) return;
+  /* Only the first magic byte, 'P', is held and nothing followed it: it was a
+   * key press, not a frame. Release it as the hotkey it is. */
+  k1_prsm_scanner_reset(&rx->scanner);
+  ev->kind = K1_PRSM_RX_HOTKEY;
+  ev->byte = K1_PRSM_MAGIC_0;
+}

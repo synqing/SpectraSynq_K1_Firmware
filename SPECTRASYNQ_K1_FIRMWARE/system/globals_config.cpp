@@ -87,7 +87,7 @@ conf CONFIG = {
   false,               // INCANDESCENT_MODE
   0.00,                // BULB_OPACITY
   1.00,                // SATURATION
-  1.0f,                // PRISM_COUNT
+  0.0f,                // PRISM_COUNT (23 Nov 2026: 0 = prism off by default; was 1.0 behind VP_FIX_PRISM_DEFAULT_OFF)
   false,               // BASE_COAT
   0.00,                // VU_LEVEL_FLOOR
   0.00,                // BASE_COAT_INTENSITY (Default 0.0 = base coat off; user enables via encoder 0. Phase 1 2026-05-20: comment corrected from "full intensity"; the value has always been 0.0.)

@@ -210,6 +210,36 @@ int main(int argc, char **argv) {
     check(!rx.binary_session, "text never opens a binary session");
   }
 
+  /* 1b. Hotkey 'P' (mood down; also the frame magic's first byte), 23 Nov 2026.
+   * A lone 'P' is held as a possible frame start; after the quiet guard the idle
+   * call releases it as the hotkey. Not before the guard, not in a session. */
+  {
+    k1_prsm_rx_t rx; k1_prsm_rx_reset(&rx);
+    Tally t;
+    feed(&rx, "P", 1000, &t);
+    check(t.hotkeys == 0, "lone P is held while a frame may follow");
+    k1_prsm_rx_event_t ev;
+    k1_prsm_rx_idle(&rx, 1000 + K1_PRSM_RX_EXIT_GUARD_MS - 1, &ev);
+    check(ev.kind == K1_PRSM_RX_NONE, "lone P not released before the quiet guard");
+    k1_prsm_rx_idle(&rx, 1000 + K1_PRSM_RX_EXIT_GUARD_MS, &ev);
+    check(ev.kind == K1_PRSM_RX_HOTKEY && ev.byte == 'P', "lone P released as hotkey after the quiet guard");
+    k1_prsm_rx_idle(&rx, 5000, &ev);
+    check(ev.kind == K1_PRSM_RX_NONE, "released P is released once");
+    feed(&rx, "h", 6000, &t);
+    check(t.hotkeys == 1 && t.first_hotkey == 'h' && !rx.binary_session, "next key after a released P is normal");
+  }
+  {
+    k1_prsm_rx_t rx; k1_prsm_rx_reset(&rx);
+    Tally t;
+    const uint8_t bin[1] = {0x01};
+    feed(&rx, bin, 1, 1000, &t, nullptr);
+    check(rx.binary_session, "non-text byte opens a session");
+    feed(&rx, "P", 2000, &t);
+    k1_prsm_rx_event_t ev;
+    k1_prsm_rx_idle(&rx, 9000, &ev);
+    check(ev.kind == K1_PRSM_RX_NONE && t.hotkeys == 0, "P inside a session is never a hotkey");
+  }
+
   /* 2. A clean v1 stream: every frame, nothing else. */
   {
     const std::vector<Bytes> s = synthetic_stream(9000, 600, false);
