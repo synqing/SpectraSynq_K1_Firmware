@@ -1,0 +1,20 @@
+{
+ "what": "sha256 of every frame (160 LEDs x RGB, 16-bit little-endian) of each scenario in tests/test_m18_silence_scroll_host.py, rendered by effects/light_mode_waveform_tempo.cpp built WITHOUT K1_M18_LIVE_SCROLL_V1",
+ "recorded_from": {
+  "commit": "ef377f2d368504fbca917684bce7d0733fb8aefb",
+  "source_sha256": "15940ebaade9ce1e69c045cac87d6d0dfdbf6338375c080df86fd78fa0d1b4b7",
+  "note": "recorded before the DEF-003 fix was applied to the source"
+ },
+ "frame_ms": 5,
+ "frames_sha256": {
+  "clear_live_low": "03a0fb40004e7cd6565769359f3214e68e1d0ed137b43dec074408518d043521",
+  "clear_live_steady": "565d55795041353902c9da2f07254d536febf429cb6610f07039c10390f1d595",
+  "clear_live_unmirrored": "91fe69ea72010f08e4116f6361ef1e4dde8aba3cc44b18ebdeb5827496f99ee1",
+  "latched_live_low": "1ffc007785f65962276cc1c8ce51716c3d8574c6f994ab85fad47eeaf78e39c1",
+  "latched_live_steady": "e0650c3fb00110bc84dcd7c0447d04126dc5564d5f0d00e58354d264bfe5f42b",
+  "latched_live_unmirrored": "5e061f3bf49c53e3c77d8e281fd0d0ff349f31f8b6c970d415adc366c2f6aafb",
+  "not_silent": "0b87b685b3c300f24d879ac5085d80d71a7ef61702d9413672759219667e6078",
+  "probe_path": "f4f81a37445617939e84282bfdf5a9824e4bd764596d2c8f66bf9eaa0c1856c6",
+  "true_silence_drains": "e4894329d77cfc436d6b7b169861395dbe87978fa2fb0147089ca0f77f487d61"
+ }
+}

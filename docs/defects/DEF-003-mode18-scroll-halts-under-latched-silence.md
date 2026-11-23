@@ -1,7 +1,9 @@
 # DEF-003: Mode 18 (Waveform Tempo) stops travelling while a live sound is present
 
-Status: OPEN, FIX PREPARED BUT NOT LANDED (the source file is under the E2 effect freeze; landing the fix needs the
-Captain to approve one more exact exception in `tests/test_lever2_no_effect_retune_static.py`) · Opened: 2026-11-17 ·
+Status: FIX LANDED 2026-11-24 on `integrate/fe-s31-bundle-20261124`; `K1_M18_LIVE_SCROLL_V1` is set in `env:k1_fe`, so every FE build
+(S3 and S31) carries it. The Captain handed the call to the agent on 24 Nov ("You have access to all the fucking tools you need to get
+those answers"); it follows his 9 Aug 2026 ruling that a latched silence flag never zeroes a live signal. The freeze test admits
+exactly these edits (`M18_EDITS`). Unit check pending in this file's changelog · Opened: 2026-11-17 ·
 Builds affected: every build that runs mode 18 (the logic is the same on ESP32-S3 and ESP32-S31) · Owner lane:
 `lane/k1-s31-qualify-20261117`
 

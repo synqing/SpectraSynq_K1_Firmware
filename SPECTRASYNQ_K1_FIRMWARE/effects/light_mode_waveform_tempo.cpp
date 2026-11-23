@@ -26,6 +26,15 @@
 //     dark gate (presence loss / silence) the reactive fade also stops
 //     when peak≈0 (fade→1.0), which freezes the last frame — see dark_gate below.
 //
+// DEF-003 (17 Nov 2026, docs/defects/DEF-003-mode18-scroll-halts-under-latched-silence.md):
+//   the scroll was halted on the RAW silence flag while the dark gate below treats
+//   "flag set but a live peak present" as live (Captain ruling, 9 Aug 2026: a latched
+//   silence flag never zeroes a live signal). With the flag latched and a steady or soft
+//   sound present the dot kept being painted but the picture stopped travelling until a
+//   sharp sound cleared the flag. Measured on the bare S31-Zero: 1.5 LEDs/s with the flag
+//   set against 29 LEDs/s with it clear. K1_M18_LIVE_SCROLL_V1 makes the scroll use the
+//   same live test as the dark gate. Without the flag the code is unchanged.
+//
 // Bench Unit 2 / IM73D dark-plate (2026-08-09 Captain correction — mode 18):
 //   Prior agents chased WAVEFORM_HYBRID_K1 (32). On WAVEFORM TEMPO the glass
 //   stayed dead while AP peak_scaled/lock were healthy because (1) presence
@@ -150,7 +159,12 @@ static CRGB16 tempo_peak_fallback_colour(const RenderParams* rp, bool render_sec
 // continuous, tempo-locked, phase-shaped VELOCITY, stepping EVERY frame. Any
 // MAPPING draws after. Feature-agnostic; this is the engine, the mode below is one
 // demo of it.
+#ifdef K1_M18_LIVE_SCROLL_V1
+static void tempo_scroll_step(float& accum, uint32_t& last_ms, const RenderParams* rp,
+                              float live_peak) {
+#else
 static void tempo_scroll_step(float& accum, uint32_t& last_ms, const RenderParams* rp) {
+#endif
   // ── Deterministic path under the VP probe (led_thread halted) ──────────────
   // Use a fixed dt and a frozen synthetic tempo so a probe render is reproducible.
   const bool probe = led_thread_halt;
@@ -201,7 +215,14 @@ static void tempo_scroll_step(float& accum, uint32_t& last_ms, const RenderParam
   // override (floor 0.55 when t.locked) lived here. It existed only to
   // compensate for the tombstoned 0.28 lock floor, so it goes with it — see
   // audio/k1_audio_profile.h. Confidence is the sole velocity gate again.
+#ifdef K1_M18_LIVE_SCROLL_V1
+  // DEF-003: halt only in TRUE silence, the same test the dark gate uses. A latched
+  // silence flag with a live peak keeps the idle scroll, so the picture keeps travelling.
+  const bool scroll_silent = a.silence && live_peak < TEMPO_PRESENCE_FLOOR;
+  float idle_px_s = scroll_silent ? 0.0f : TEMPO_IDLE_RATE;
+#else
   float idle_px_s = a.silence ? 0.0f : TEMPO_IDLE_RATE;      // halt in true silence
+#endif
   float rate_px_s = idle_px_s + (tempo_px_s - idle_px_s) * gate;
 
   accum += rate_px_s * dt;
@@ -247,7 +268,11 @@ void light_mode_waveform_tempo(ChannelEffectState& fx) {
   }
 
   // MOTION — the tempo-locked continuous scroll velocity (steps every frame).
+#ifdef K1_M18_LIVE_SCROLL_V1
+  tempo_scroll_step(fx.tempo_scroll_accum, fx.tempo_last_ms, rp, peak);
+#else
   tempo_scroll_step(fx.tempo_scroll_accum, fx.tempo_last_ms, rp);
+#endif
 
   if (dark_gate) {
 #ifdef M18_DARK_DIAG

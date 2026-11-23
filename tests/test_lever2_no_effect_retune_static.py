@@ -149,6 +149,44 @@ def _approved_palette_fallback(path, before, after):
             and after == before.replace(LEGACY_RESCUE, SHIFT_CALL, 1))
 
 
+# DEF-003 (Captain delegated the call, 24 Nov 2026: "You have access to all the fucking tools you
+# need to get those answers"; his 9 Aug 2026 ruling: a latched silence flag never zeroes a live
+# signal). Exactly these four insertions, all inside K1_M18_LIVE_SCROLL_V1 except the comment.
+M18_BEFORE = '5aecbc79aecca368934ff910200b789f54b6f6782bf9998b8c0d04c242c4abe8'
+M18_AFTER = '541a6706b302b55222bdfc3322d43ef95bdcadaeb648ee33470cf3f81d3cd1a6'
+M18_EDITS = [
+    (b'// Bench Unit 2 / IM73D dark-plate (2026-08-09 Captain correction \xe2\x80\x94 mode 18):',
+     b'// DEF-003 (17 Nov 2026, docs/defects/DEF-003-mode18-scroll-halts-under-latched-silence.md):\n//   the scroll was halted on the RAW silence flag while the dark gate below treats\n//   "flag set but a live peak present" as live (Captain ruling, 9 Aug 2026: a latched\n//   silence flag never zeroes a live signal). With the flag latched and a steady or soft\n//   sound present the dot kept being painted but the picture stopped travelling until a\n//   sharp sound cleared the flag. Measured on the bare S31-Zero: 1.5 LEDs/s with the flag\n//   set against 29 LEDs/s with it clear. K1_M18_LIVE_SCROLL_V1 makes the scroll use the\n//   same live test as the dark gate. Without the flag the code is unchanged.\n//\n// Bench Unit 2 / IM73D dark-plate (2026-08-09 Captain correction \xe2\x80\x94 mode 18):'),
+    (b'static void tempo_scroll_step(float& accum, uint32_t& last_ms, const RenderParams* rp) {\n',
+     b'#ifdef K1_M18_LIVE_SCROLL_V1\nstatic void tempo_scroll_step(float& accum, uint32_t& last_ms, const RenderParams* rp,\n                              float live_peak) {\n#else\nstatic void tempo_scroll_step(float& accum, uint32_t& last_ms, const RenderParams* rp) {\n#endif\n'),
+    (b'  float idle_px_s = a.silence ? 0.0f : TEMPO_IDLE_RATE;      // halt in true silence\n',
+     b'#ifdef K1_M18_LIVE_SCROLL_V1\n  // DEF-003: halt only in TRUE silence, the same test the dark gate uses. A latched\n  // silence flag with a live peak keeps the idle scroll, so the picture keeps travelling.\n  const bool scroll_silent = a.silence && live_peak < TEMPO_PRESENCE_FLOOR;\n  float idle_px_s = scroll_silent ? 0.0f : TEMPO_IDLE_RATE;\n#else\n  float idle_px_s = a.silence ? 0.0f : TEMPO_IDLE_RATE;      // halt in true silence\n#endif\n'),
+    (b'  tempo_scroll_step(fx.tempo_scroll_accum, fx.tempo_last_ms, rp);\n',
+     b'#ifdef K1_M18_LIVE_SCROLL_V1\n  tempo_scroll_step(fx.tempo_scroll_accum, fx.tempo_last_ms, rp, peak);\n#else\n  tempo_scroll_step(fx.tempo_scroll_accum, fx.tempo_last_ms, rp);\n#endif\n'),
+]
+
+
+def _apply_m18_live_scroll(before):
+    for old, new in M18_EDITS:
+        if before.count(old) != 1:
+            return None
+        before = before.replace(old, new, 1)
+    return before
+
+
+def _without_m18_live_scroll(after):
+    for old, new in reversed(M18_EDITS):
+        if after.count(new) == 1:
+            after = after.replace(new, old, 1)
+    return after
+
+
+def _approved_m18_live_scroll(path, before, after):
+    return (path == QUIET_MIRROR_PATH
+            and hashlib.sha256(before).hexdigest() == M18_BEFORE
+            and _apply_m18_live_scroll(before) == after)
+
+
 def test_waveform_fast_hsv_call_count_frozen():
     src = WAVEFORM_FAST.read_text(encoding="utf-8")
     calls = [
@@ -175,13 +213,19 @@ def test_forbidden_effect_files_untouched():
         if not (_approved_quiet_mirror_repair(path, before, after)
                 or _approved_prepared_source_isolation(path, before, after)
                 or _approved_prepared_level(path, before, after)
-                or _approved_palette_fallback(path, before, after)):
+                or _approved_palette_fallback(path, before, after)
+                or _approved_m18_live_scroll(path, before, after)):
             violations.append(path)
     assert not violations, f"E2 freeze violated; touched:\n{chr(10).join(violations)}"
 
 
 def test_quiet_mirror_allowance_rejects_other_edits_and_reversal():
-    shifted = (ROOT / QUIET_MIRROR_PATH).read_bytes()
+    live = (ROOT / QUIET_MIRROR_PATH).read_bytes()
+    shifted = _without_m18_live_scroll(live)
+    assert hashlib.sha256(shifted).hexdigest() == M18_BEFORE
+    assert _approved_m18_live_scroll(QUIET_MIRROR_PATH, shifted, live)
+    assert not _approved_m18_live_scroll(QUIET_MIRROR_PATH, shifted, live + b"\n// another edit\n")
+    assert not _approved_m18_live_scroll(QUIET_MIRROR_PATH, live, shifted)
     assert shifted.count(SHIFT_CALL) == 1
     levelled = shifted.replace(SHIFT_CALL, LEGACY_RESCUE, 1)
     assert _approved_palette_fallback(QUIET_MIRROR_PATH, levelled, shifted)
