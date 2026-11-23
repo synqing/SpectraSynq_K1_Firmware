@@ -978,6 +978,10 @@ static void k1_edge_apply_palette_run(CRGB16* buf, uint16_t count,
   portEXIT_CRITICAL(&k1_edge_config_mux);
 
   const float inv = 1.0f - satRetain;
+#ifdef K1_VP_AB_V1
+  const bool ab_nearest = VP_AB_EDGE_PALETTE;   // read once per strip pass
+  const float ab_drift = ab_nearest ? float(hue_position) : 0.0f;
+#endif
   for (uint16_t i = 0; i < count; i++) {
     float amount = config.spatialUniform ? strength
                                          : strength * k1_edge_mask(i, count);
@@ -993,17 +997,42 @@ static void k1_edge_apply_palette_run(CRGB16* buf, uint16_t count,
       continue;
     }
 
-    float hue01 = 0.0f;
-    if (!k1_palette_rgb_hue01(pr, pg, pb, &hue01)) {
-      continue;
-    }
+    float u = 0.0f;
+#ifdef K1_VP_AB_V1
+    if (ab_nearest) {
+      // BENCH A/B (decision 1): the pixel's palette place is the nearest of 128
+      // palette samples after brightness is normalised (the 64-bin hue table fills
+      // 12 of 64 bins on palette 40), plus a drift with the auto colour-shift phase.
+      const float inv_mx = 1.0f / mx;
+      const float nr = pr * inv_mx, ng = pg * inv_mx, nb = pb * inv_mx;
+      uint16_t best = 0;
+      float best_d = 1.0e9f;
+      for (uint16_t s = 0; s < K1_PALETTE_EDGE_LUT_SAMPLES; s++) {
+        const float dr = nr - vocab->samp[s][0];
+        const float dg = ng - vocab->samp[s][1];
+        const float db = nb - vocab->samp[s][2];
+        const float d = dr * dr + dg * dg + db * db;
+        if (d < best_d) {
+          best_d = d;
+          best = s;
+        }
+      }
+      u = float(best) / float(K1_PALETTE_EDGE_LUT_SAMPLES - 1) + delta + ab_drift;
+    } else
+#endif
+    {
+      float hue01 = 0.0f;
+      if (!k1_palette_rgb_hue01(pr, pg, pb, &hue01)) {
+        continue;
+      }
 
-    int bin = (int)floorf(hue01 * float(K1_PALETTE_EDGE_HUE_BINS));
-    if (bin < 0) bin = 0;
-    if (bin >= (int)K1_PALETTE_EDGE_HUE_BINS) {
-      bin = (int)K1_PALETTE_EDGE_HUE_BINS - 1;
+      int bin = (int)floorf(hue01 * float(K1_PALETTE_EDGE_HUE_BINS));
+      if (bin < 0) bin = 0;
+      if (bin >= (int)K1_PALETTE_EDGE_HUE_BINS) {
+        bin = (int)K1_PALETTE_EDGE_HUE_BINS - 1;
+      }
+      u = vocab->hue_to_u[bin] + delta;
     }
-    float u = vocab->hue_to_u[bin] + delta;
     u -= floorf(u);
     if (u < 0.0f) u += 1.0f;
 

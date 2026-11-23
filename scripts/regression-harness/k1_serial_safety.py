@@ -85,7 +85,7 @@ __all__ = [
 
 TYPED_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def"
 BARE_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_cmd_table.def"
-TYPED_DEF_BLOB_SHA = "cfb7765419dce7d1cdc5e7b513e46cb7d385e399"  # 2026-11-11 fe-rc3 merge: typed table = fe/k1-afe2 (k1_afe rows); bare table = bd5d5a83
+TYPED_DEF_BLOB_SHA = "30263da1479cef8f76968173ec5ca1a5b752d710"  # 2026-11-24: K1_VP_AB_V1 bench rows vp_ab_edge, vp_ab_lower, secondary_square_iter (flag-clean, RAM only)
 BARE_DEF_BLOB_SHA = "c0a494d45e0317aff62f44b63ddff7cdc604d721"  # 2026-11-10: vp_out_test row gated by ENABLE_VP_PROBE_CMD (classification unchanged)
 
 # --------------------------------------------------------------------------
@@ -339,6 +339,7 @@ FLAG_CLEAN_COMMANDS = frozenset({
     "secondary_prism_count",
     "secondary_reverse_order",
     "secondary_saturation",
+    "secondary_square_iter",
     "secondary_status",
     "show_skip",
     "show_state",
@@ -382,6 +383,8 @@ FLAG_CLEAN_COMMANDS = frozenset({
     "vp_all",
     "vp_bloom_alpha",
     "vp_bloom_decay",
+    "vp_ab_edge",
+    "vp_ab_lower",
     "vp_bloom_force_sat",
     "vp_bloom_shift",
     "vp_chroma_gate",

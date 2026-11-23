@@ -823,6 +823,17 @@ bool serial_cmd_dispatch_vp_tuning(const char* command_type, char* command_data)
       vp_set_flag_command(command_type, command_data, &VP_FIX_PRISM_DEFAULT_OFF);
     }
 
+#ifdef K1_VP_AB_V1
+    // BENCH A/B for the Captain's open decisions 1 and 2 (never saved): true = B.
+    else if (strcmp(command_type, "vp_ab_edge") == 0) {
+      vp_set_flag_command(command_type, command_data, &VP_AB_EDGE_PALETTE);
+    }
+
+    else if (strcmp(command_type, "vp_ab_lower") == 0) {
+      vp_set_flag_command(command_type, command_data, &VP_AB_LOWER_OWN);
+    }
+#endif
+
     else if (strcmp(command_type, "vp_bloom_decay") == 0 || strcmp(command_type, "vp_fix4") == 0) {
       vp_set_flag_command(command_type, command_data, &VP_FIX_BLOOM_DECAY);
     }
@@ -1561,6 +1572,22 @@ bool serial_cmd_dispatch_secondary(const char* command_type, char* command_data)
       USBSerial.println(SECONDARY_SATURATION, 6);
       tx_end();
     }
+
+#ifdef K1_VP_AB_V1
+    else if (strcmp(command_type, "secondary_square_iter") == 0) {  // BENCH A/B (decision 2)
+      int32_t value = 0;
+      if (!vp_parse_i32(command_data, &value)) {
+        bad_command(command_type, command_data);
+        return true;
+      }
+      SECONDARY_SQUARE_ITER = constrain(value, 0, 10);
+      tx_begin();
+      USBSerial.print("SECONDARY_SQUARE_ITER: ");
+      USBSerial.print(SECONDARY_SQUARE_ITER);
+      USBSerial.println(VP_AB_LOWER_OWN ? "" : " (used only with vp_ab_lower=true)");
+      tx_end();
+    }
+#endif
 
     else if (strcmp(command_type, "secondary_prism_count") == 0) {
       float value = 0.0f;

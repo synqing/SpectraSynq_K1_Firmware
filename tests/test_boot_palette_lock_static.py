@@ -1,6 +1,12 @@
-"""Boot palette lock: every K1 starts on K1_Naberius_Gold_gp, both channels.
+"""Boot palette: the compiled default is K1_Naberius_Gold_gp; the saved state wins.
 
-Captain standing order, 2026-08-05. The risk this file exists to remove is a
+Captain, 24 Nov 2026: "Boot palette lock need not continue to exist. Boot config is
+whatever the saved light show mode(s) configuration is." The 2026-08-05 lock that
+forced palette 40 over the saved CONFIG on every boot is gone (the last test pins
+that). A unit with nothing saved still starts on palette 40, so the index checks
+below still matter. The risk they remove is a
+SILENT one: K1_BOOT_PALETTE_INDEX is a bare number, and the palette it names is
+decided purely by position in two arrays in visual/Palettes.h. Insert or reorder a
 SILENT one: K1_BOOT_PALETTE_INDEX is a bare number, and the palette it names is
 decided purely by position in two arrays in visual/Palettes.h. Insert or reorder a
 palette and index 40 quietly becomes a different colour -- the firmware still
@@ -102,45 +108,23 @@ def test_compiled_defaults_select_the_boot_palette_on_both_channels():
     ), "SECONDARY_PALETTE_MODE_ENABLED must default to true"
 
 
-def test_boot_lock_is_applied_after_the_persisted_config_is_adopted():
-    """Defaults alone are not enough -- the persisted blob would override them."""
+def test_saved_palette_is_not_overridden_at_boot():
+    """No boot palette lock: boot config is the saved configuration.
+
+    **Source:** Captain, 2026-11-24 (+08), VP fix session -- "Boot palette lock
+    need not continue to exist. Boot config is whatever the saved light show
+    mode(s) configuration is"
+
+    Nothing in load_config() may write the palette fields after the persisted blob
+    is adopted; the saved show file (k1_show_state_load) then sets both edges when
+    it exists.
+    """
     source = read(BRIDGE_FS_H)
-
-    assert "void k1_apply_boot_palette_lock()" in source, (
-        "k1_apply_boot_palette_lock() is missing; without it a device with a saved "
-        "config boots its stored palette instead of the locked one"
+    assert "k1_apply_boot_palette_lock" not in source, (
+        "the boot palette lock is back; it was removed on 2026-11-24"
     )
-
-    lock_body = re.search(
-        r"k1_apply_boot_palette_lock\(\)\s*\{(.*?)\}", source, re.S
-    )
-    assert lock_body, "could not read the body of k1_apply_boot_palette_lock()"
-    body = lock_body.group(1)
-    for field in (
-        "CONFIG.PALETTE_INDEX",
-        "CONFIG.PALETTE_MODE_ENABLED",
-        "SECONDARY_PALETTE_INDEX",
-        "SECONDARY_PALETTE_MODE_ENABLED",
-    ):
-        assert field in body, f"boot palette lock does not set {field}"
-
     load_config = re.search(r"void load_config\(\)\s*\{(.*?)\n\}", source, re.S)
     assert load_config, "could not isolate load_config()"
-    load_body = load_config.group(1)
-
-    calls = load_body.count("k1_apply_boot_palette_lock();")
-    returns = load_body.count("return;")
-    assert calls >= returns + 1, (
-        f"load_config() has {returns} early return(s) and {calls} boot-lock call(s). "
-        "Every exit path -- safe mode, missing config file, and the normal path -- "
-        "must apply the lock, or some boot routes come up on the wrong palette."
-    )
-
-    # The lock must run AFTER the blob is copied into CONFIG, otherwise the
-    # persisted palette overwrites it.
-    last_memcpy = load_body.rfind("memcpy(&CONFIG")
-    last_lock = load_body.rfind("k1_apply_boot_palette_lock();")
-    assert last_lock > last_memcpy, (
-        "k1_apply_boot_palette_lock() must be called after the persisted config is "
-        "copied into CONFIG, or the stored palette wins"
-    )
+    body = load_config.group(1)
+    for field in ("PALETTE_INDEX =", "PALETTE_MODE_ENABLED ="):
+        assert field not in body, f"load_config() writes {field.strip(' =')} after loading"

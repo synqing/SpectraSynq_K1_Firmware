@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K1 Decision Bench</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one column of decision cards; each card = set up the scene, flip A/B (or blind X/Y), record a pick. */
+:root {
+  --bg: #eef0ee; --panel: #ffffff; --fg: #191e20; --muted: #5a6468; --rule: #d3d8d8;
+  --accent: #0e7a6b; --a: #33617f; --b: #a35a12; --good: #1f7a3a; --bad: #b3361f; --chip: #f1f3f2;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #101315; --panel: #171b1e; --fg: #e3e7e7; --muted: #98a3a7; --rule: #2b3236;
+  --accent: #4cc3b1; --a: #7fb4d6; --b: #f0a35a; --good: #5cc27a; --bad: #ef7a62; --chip: #1f2427; color-scheme: dark } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--f-body);
+  padding: 24px max(16px, env(safe-area-inset-left, 0px)) 56px max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+main > * { min-width: 0; }
+h1, h2 { font-family: var(--f-head); font-weight: 600; margin: 0; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 28px; } h2 { font-size: 20px; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font: 500 12px var(--f-data); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 8px; }
+.status { display: flex; flex-wrap: wrap; gap: 8px 16px; font: 13px var(--f-data); color: var(--muted); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); margin-right: 6px; vertical-align: middle; }
+.dot.ok { background: var(--good); }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; display: grid; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.label { font: 500 12px var(--f-data); color: var(--muted); min-width: 92px; }
+button { font: 500 14px var(--f-body); color: var(--fg); background: var(--chip); border: 1px solid var(--rule);
+  border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.on { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.ab { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ab button { padding: 16px 12px; font: 600 18px var(--f-head); display: grid; gap: 2px; text-align: left; }
+.ab button small { font: 400 13px var(--f-body); color: inherit; opacity: .8; }
+.ab button.on.a { background: var(--a); border-color: var(--a); }
+.ab button.on.b { background: var(--b); border-color: var(--b); }
+.blind { border-top: 1px dashed var(--rule); padding-top: 12px; display: grid; gap: 10px; }
+.slider { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.slider span:last-child { font: 13px var(--f-data); text-align: right; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.hint { font-size: 14px; color: var(--muted); }
+.decided { border-left: 3px solid var(--good); }
+pre { margin: 0; font: 12px/1.45 var(--f-data); color: var(--muted); background: var(--chip); border-radius: 6px;
+  padding: 10px; max-height: 170px; overflow: auto; white-space: pre-wrap; }
+table { border-collapse: collapse; font: 13px var(--f-data); width: 100%; }
+th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--rule); }
+th { color: var(--muted); font-weight: 500; }
+.scroll { overflow-x: auto; }
+@media (max-width: 560px) { .slider { grid-template-columns: 1fr 44px; } .slider span:first-child { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">K1 · S31-Zero bench · decision bench</div>
+    <h1>Look at A, look at B, pick</h1>
+    <p>Each card sets up the light so the difference shows, then flips the bench between today's firmware (A) and the proposal (B). Blind rounds hide which is which and record your pick. Nothing here is saved to the unit; "Back to my saved look" puts everything back.</p>
+    <div class="status"><span><span id="dot" class="dot"></span><span id="conn">connecting…</span></span><span id="build">build: …</span></div>
+  </header>
+
+  <section class="card">
+    <div class="eyebrow">Decision 1</div>
+    <h2>Edge colour modes on a palette</h2>
+    <p class="hint">B finds each LED's true place in the palette and lets the colours drift with the auto colour shift. Both stay inside the palette. Pick a palette, then step through the modes in A and in B.</p>
+    <div class="row"><span class="label">Palette</span>
+      <button data-setup="d1" data-cmds="palette_index=42,secondary_palette_index=36">Your palettes (42 / 36)</button>
+      <button data-setup="d1" data-cmds="palette_index=40,secondary_palette_index=40">Palette 40, both edges</button>
+    </div>
+    <div class="row"><span class="label">Edge mode</span>
+      <button data-mode="analogous">analogous</button><button data-mode="complementary">complementary</button>
+      <button data-mode="split">split</button><button data-mode="veil">veil</button>
+      <button data-mode="triadic">triadic</button><button data-mode="tetradic">tetradic</button>
+    </div>
+    <div class="ab" data-ab="d1" data-flag="vp_ab_edge">
+      <button class="a" data-v="false">A · today<small>coarse hue table, fixed</small></button>
+      <button class="b" data-v="true">B · proposal<small>true palette place, drifting</small></button>
+    </div>
+    <div class="blind" data-blind="d1"></div>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">Decision 2</div>
+    <h2>The lower edge's own contrast, chroma and prism saturation</h2>
+    <p class="hint">Set up first: it turns the lower edge's palette off, the colour path these settings drive. In A the upper chroma and contrast sliders also move the lower edge and lower contrast does nothing; in B each edge keeps its own.</p>
+    <div class="row"><span class="label">Set up</span>
+      <button data-setup="d2" data-cmds="secondary_palette_mode=false">Lower edge on its colour path</button>
+    </div>
+    <div class="slider"><span>Lower contrast</span><input id="s-lc" type="range" min="0" max="4" step="1" value="1" data-cmd="secondary_square_iter"><span>1</span></div>
+    <div class="slider"><span>Lower chroma</span><input id="s-lch" type="range" min="0" max="1" step="0.05" value="0" data-cmd="secondary_chroma"><span>0.00</span></div>
+    <div class="slider"><span>Lower saturation</span><input id="s-ls" type="range" min="0" max="1" step="0.05" value="1" data-cmd="secondary_saturation"><span>1.00</span></div>
+    <div class="slider"><span>Upper chroma</span><input id="s-uch" type="range" min="0" max="1" step="0.05" value="0.25" data-cmd="chroma"><span>0.25</span></div>
+    <div class="slider"><span>Upper contrast</span><input id="s-uc" type="range" min="0" max="4" step="1" value="1" data-cmd="square_iter"><span>1</span></div>
+    <div class="ab" data-ab="d2" data-flag="vp_ab_lower">
+      <button class="a" data-v="false">A · today<small>lower edge borrows the upper's</small></button>
+      <button class="b" data-v="true">B · proposal<small>lower edge has its own</small></button>
+    </div>
+    <div class="blind" data-blind="d2"></div>
+  </section>
+
+  <section class="card decided">
+    <div class="eyebrow">Decision 3 · decided</div>
+    <h2>Boot palette lock removed</h2>
+    <p class="hint">This firmware starts on whatever you saved: the saved show sets both edges, and the CONFIG palette is no longer overwritten. A unit with nothing saved still starts on palette 40.</p>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <button id="restore">Back to my saved look</button>
+      <span class="hint" id="restore-msg">Re-sends your saved settings and turns both switches to A.</span>
+    </div>
+    <div class="scroll"><table><thead><tr><th>time (UTC)</th><th>decision</th><th>setup</th><th>you picked</th><th>which was</th></tr></thead><tbody id="picks"></tbody></table></div>
+    <details><summary class="hint">Unit replies</summary><pre id="log"></pre></details>
+  </section>
+</main>
+
+<script>
+const state = { d1: { setup: null, mode: null }, d2: { setup: null }, since: 0 };
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+async function send(cmds) {
+  const r = await fetch("/api/send", { method: "POST", body: JSON.stringify({ cmds }) });
+  return r.json();
+}
+
+// set-up and mode buttons
+$$("[data-setup]").forEach(b => b.addEventListener("click", async () => {
+  $$(`[data-setup="${b.dataset.setup}"]`).forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  state[b.dataset.setup].setup = b.textContent.trim();
+  await send(b.dataset.cmds.split(","));
+}));
+$$("[data-mode]").forEach(b => b.addEventListener("click", async () => {
+  $$("[data-mode]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  state.d1.mode = b.dataset.mode;
+  await send([`edge_mode=${b.dataset.mode}`]);
+}));
+
+// sliders
+let timers = {};
+$$("input[type=range]").forEach(s => s.addEventListener("input", () => {
+  const v = s.step === "1" ? String(parseInt(s.value, 10)) : Number(s.value).toFixed(2);
+  s.nextElementSibling.textContent = v;
+  clearTimeout(timers[s.id]);
+  timers[s.id] = setTimeout(() => send([`${s.dataset.cmd}=${v}`]), 120);
+}));
+
+// A/B switches
+function showAB(group, val) {
+  $$(`[data-ab="${group}"] button`).forEach(x => x.classList.toggle("on", x.dataset.v === val));
+}
+$$("[data-ab] button").forEach(b => b.addEventListener("click", async () => {
+  const g = b.closest("[data-ab]");
+  showAB(g.dataset.ab, b.dataset.v);
+  await send([`${g.dataset.flag}=${b.dataset.v}`]);
+}));
+
+// blind rounds: X and Y map to A and B at random; the mapping is shown only after the pick
+function blindIdle(box) {
+  box.innerHTML = `<div class="row"><span class="label">Blind round</span><button data-act="start">Start a blind round</button>
+    <span class="hint">Hides which version is showing.</span></div>`;
+  $("[data-act=start]", box).addEventListener("click", () => blindRun(box));
+}
+function blindRun(box) {
+  const g = box.dataset.blind, ab = $(`[data-ab="${g}"]`);
+  const map = Math.random() < 0.5 ? { X: "false", Y: "true" } : { X: "true", Y: "false" };
+  ab.style.visibility = "hidden";
+  box.innerHTML = `<div class="row"><span class="label">Blind round</span>
+      <button data-show="X">Show X</button><button data-show="Y">Show Y</button></div>
+    <div class="row"><span class="label">Your pick</span>
+      <button data-pick="X">I prefer X</button><button data-pick="Y">I prefer Y</button><button data-pick="same">Can't tell</button></div>`;
+  $$("[data-show]", box).forEach(b => b.addEventListener("click", async () => {
+    $$("[data-show]", box).forEach(x => x.classList.toggle("on", x === b));
+    await send([`${ab.dataset.flag}=${map[b.dataset.show]}`]);
+  }));
+  $$("[data-pick]", box).forEach(b => b.addEventListener("click", async () => {
+    const p = b.dataset.pick;
+    const means = p === "same" ? "can't tell" : (map[p] === "true" ? "B · proposal" : "A · today");
+    await fetch("/api/pick", { method: "POST", body: JSON.stringify({
+      decision: g === "d1" ? "1 edge modes on a palette" : "2 lower edge's own settings",
+      setup: state[g].setup, mode: g === "d1" ? state.d1.mode : null, blind: true,
+      mapping: { X: map.X === "true" ? "B" : "A", Y: map.Y === "true" ? "B" : "A" }, picked: p, picked_means: means }) });
+    ab.style.visibility = "";
+    showAB(g, "false"); await send([`${ab.dataset.flag}=false`]);
+    box.innerHTML = `<div class="row"><span class="label">Recorded</span><span>${p === "same" ? "Can't tell" : "You picked " + p + ": that was " + means}.</span>
+      <button data-act="again">Another round</button></div>`;
+    $("[data-act=again]", box).addEventListener("click", () => blindRun(box));
+    loadPicks();
+  }));
+}
+$$("[data-blind]").forEach(blindIdle);
+
+// restore
+$("#restore").addEventListener("click", async () => {
+  await fetch("/api/restore", { method: "POST", body: "{}" });
+  showAB("d1", "false"); showAB("d2", "false");
+  $$("[data-setup],[data-mode]").forEach(x => x.classList.remove("on"));
+  $("#restore-msg").textContent = "Your saved look is back (both switches on A).";
+});
+
+// live replies and identity
+async function poll() {
+  try {
+    const r = await fetch(`/api/log?since=${state.since}`);
+    const j = await r.json();
+    $("#dot").classList.add("ok"); $("#conn").textContent = "bench connected (USB)";
+    for (const l of j.lines) {
+      state.since = l.n;
+      const m = l.text.match(/BUILD: .*?git=(\S+).*?env=(\S+)/);
+      if (m) $("#build").textContent = `build: ${m[2]} · git ${m[1]}` + (m[2].startsWith("k1_s31_zero_bench_ab") ? "" : " · NOT the A/B image");
+      const f = l.text.match(/^(vp_ab_edge|vp_ab_lower): (on|off)/);
+      if (f) showAB(f[1] === "vp_ab_edge" ? "d1" : "d2", f[2] === "on" ? "true" : "false");
+    }
+    const log = $("#log");
+    log.textContent = (log.textContent + j.lines.map(l => l.text).join("\n") + (j.lines.length ? "\n" : "")).split("\n").slice(-120).join("\n");
+  } catch (e) {
+    $("#dot").classList.remove("ok"); $("#conn").textContent = "bench not reachable: start ab_bridge.py";
+  }
+}
+async function loadPicks() {
+  try {
+    const j = await (await fetch("/api/picks")).json();
+    $("#picks").innerHTML = j.picks.slice(-12).reverse().map(p =>
+      `<tr><td>${p.utc.slice(11, 19)}</td><td>${p.decision}</td><td>${p.setup || ""}${p.mode ? " · " + p.mode : ""}</td><td>${p.picked}</td><td>${p.picked_means}</td></tr>`).join("");
+  } catch (e) {}
+}
+showAB("d1", "false"); showAB("d2", "false");
+poll(); setInterval(poll, 700); loadPicks();
+</script>
+</body>
+</html>

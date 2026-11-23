@@ -299,25 +299,12 @@ void save_config_delayed() {
 }
 
 // Load configuration from LittleFS
-// Boot palette lock (Captain standing order, 2026-08-05): every K1, bench and main,
-// starts on K1_Naberius_Gold_gp with palette mode ON for both channels.
-//
-// The compiled defaults alone cannot deliver this. CONFIG.PALETTE_INDEX and
-// CONFIG.PALETTE_MODE_ENABLED are inside the persisted blob, so any device that has
-// ever saved a config would restore its old palette over the new default and boot
-// the wrong colour. Forcing after the load — on every exit path, including boot-loop
-// safe mode and a missing/corrupt config file — is what makes "always" true rather
-// than "true on a freshly erased device".
-//
-// The secondary channel's globals are not in the blob (save_configuration() /
-// load_configuration() have no callers), so they already reset each boot; they are
-// set here too so one function states the whole boot contract.
-static inline void k1_apply_boot_palette_lock() {
-  CONFIG.PALETTE_INDEX = K1_BOOT_PALETTE_INDEX;
-  CONFIG.PALETTE_MODE_ENABLED = true;
-  SECONDARY_PALETTE_INDEX = K1_BOOT_PALETTE_INDEX;
-  SECONDARY_PALETTE_MODE_ENABLED = true;
-}
+// Boot configuration is whatever was saved (Captain, 24 Nov 2026: "Boot palette lock
+// need not continue to exist. Boot config is whatever the saved light show mode(s)
+// configuration is"). The 2026-08-05 boot palette lock, which forced palette 40 with
+// palette mode on over the saved CONFIG on every boot path, is removed. A unit with
+// nothing saved still starts on the compiled defaults (palette 40, palette mode on);
+// the saved show file (k1_show_state_load, after this) sets both edges when present.
 
 void load_config() {
   lock_leds();
@@ -329,7 +316,6 @@ void load_config() {
   // and released before the early return.
   if (k1_boot_safe_mode) {
     memcpy(&CONFIG, &CONFIG_DEFAULTS, sizeof(CONFIG));
-    k1_apply_boot_palette_lock();
     USBSerial.println("BOOT_LOOP_GUARD: safe_mode_config=DEFAULTS (RAM only, file intact)");
     unlock_leds();
     return;
@@ -346,7 +332,6 @@ void load_config() {
       USBSerial.print(config_filename);
       USBSerial.println(" for reading!");
     }
-    k1_apply_boot_palette_lock();
     unlock_leds();
     return;
   }
@@ -438,9 +423,6 @@ void load_config() {
 #endif
   k1_look_boot_from_config(CONFIG.LOOK, CONFIG.SECONDARY_LOOK);
 #endif
-
-  // Applied AFTER the persisted blob is adopted, so a stored palette cannot win.
-  k1_apply_boot_palette_lock();
 
   unlock_leds();
   // save_config() takes its own lock_leds()/unlock_leds(); lock_leds() is a
@@ -723,8 +705,8 @@ void init_fs() {
 #if defined(K1_EMU_FIXTURE) && !defined(K1_EMU_UART0)
   // Physical PCM replay boots the compiled defaults, same as the emulator's
   // blank filesystem. The saved show and calibration files stay on flash.
+  // (CONFIG is statically initialised to the compiled defaults.)
   load_ambient_noise_calibration();
-  k1_apply_boot_palette_lock();
 #else
   load_ambient_noise_calibration();
   load_config();

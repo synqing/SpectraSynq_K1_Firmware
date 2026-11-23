@@ -674,6 +674,7 @@ inline bool VP_FIX_CHROMAGRAM_SPARSENESS = true;
 // still sets it as an explicit diagnostic.
 inline bool VP_FIX_PRISM_DEFAULT_OFF = false;
 inline bool VP_FIX_BLOOM_DECAY = false;
+#include "k1_vp_ab.h"  // bench-only A/B switches (K1_VP_AB_V1); see that header
 inline bool VP_FIX_HSV_SOURCE_SAT = true;
 inline bool VP_FIX_SECONDARY_CLEAN = true;
 

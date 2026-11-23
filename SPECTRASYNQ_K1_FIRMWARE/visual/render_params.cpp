@@ -53,6 +53,11 @@ RenderParams build_secondary_render_params() {
   p.AUTO_COLOR_SHIFT    = SECONDARY_AUTO_COLOR_SHIFT;
   p.INCANDESCENT_FILTER = SECONDARY_INCANDESCENT_FILTER;
   p.INCANDESCENT_MODE   = SECONDARY_INCANDESCENT_MODE;
+#ifdef K1_VP_AB_V1
+  if (VP_AB_LOWER_OWN) {
+    p.SQUARE_ITER = SECONDARY_SQUARE_ITER;  // BENCH A/B (decision 2): lower-edge contrast
+  }
+#endif
 
   return p;
 }

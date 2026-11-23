@@ -23,6 +23,11 @@ struct K1PaletteEdgeVocab {
   float g[K1_PALETTE_EDGE_MAX_STOPS];
   float b[K1_PALETTE_EDGE_MAX_STOPS];
   float hue_to_u[K1_PALETTE_EDGE_HUE_BINS];
+#ifdef K1_VP_AB_V1
+  // BENCH A/B (decision 1): the palette sampled at 128 positions, each normalised
+  // to max channel 1, for the nearest-colour palette-place lookup.
+  float samp[K1_PALETTE_EDGE_LUT_SAMPLES][3];
+#endif
   uint32_t generation;  // 0 = never built
 };
 
