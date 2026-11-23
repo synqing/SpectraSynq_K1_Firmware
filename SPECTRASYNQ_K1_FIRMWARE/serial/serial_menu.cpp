@@ -4103,6 +4103,9 @@ void parse_command(char* command_buf) {
         USBSerial.println();
       }
       USBSerial.println("NOTE: This command is deprecated, please use secondary_status instead");
+#ifdef K1_AB_BENCH_V1
+      k1_ab_print_status();  // the unit answers :secondary_status here, not from the typed copy (978b9153)
+#endif
       tx_end();
     }
     
@@ -4207,6 +4210,22 @@ void parse_command(char* command_buf) {
         bad_command(command_type, command_data);
       }
     }
+
+#ifdef K1_AB_BENCH_V1
+    // A/B bench typed rows (k1_ab_bench_serial.cpp). Named here for the same
+    // reason as look_load above: typed `name=value` rows are only reached when
+    // this ladder names them.
+    else if (strcmp(command_type, "hue_drive") == 0 ||
+             strcmp(command_type, "pal_map") == 0 ||
+             strcmp(command_type, "hue_speed") == 0) {
+      const serial_typed_cmd_row_t* typed = serial_typed_cmd_lookup(command_type);
+      if (typed != nullptr) {
+        (void)serial_dispatch_typed_setter(typed, command_type, command_data);
+      } else {
+        bad_command(command_type, command_data);
+      }
+    }
+#endif
 
     else {
       bad_command(command_type, command_data);

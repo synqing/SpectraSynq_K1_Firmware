@@ -431,6 +431,14 @@ void dispatch_legacy_lightshow(uint8_t mode, RenderChannelState& channel, bool h
   } else if (mode == LIGHT_MODE_WFHYB_K1_STEP) {
     light_mode_wfhyb_k1_step(channel.history, *channel.effect);
   }
+#ifdef K1_SB320_BLOOM_V1
+  // Sensory Bridge 3.2.0 Bloom: owns its 8-bit canvas, prism and mirror.
+  // The flag tells the output stage to apply warm filter 0.80 on this edge.
+  k1_sb320_active[vp_render_secondary_channel ? 1 : 0] = (mode == LIGHT_MODE_SB320_BLOOM);
+  if (mode == LIGHT_MODE_SB320_BLOOM) {
+    light_mode_sb320_bloom();
+  }
+#endif
 }
 
 // Seed-prologue + dispatch. Unchanged contract: callers pass the resolved mode
@@ -926,6 +934,12 @@ static void k1_ap_cadence_capture_frame(uint32_t t_now,
 // frame is published, so the first prepared frame is already rendered parked.
 #ifndef K1_FE_BOARD_V1
 static void k1_prepared_colour_phase_hold(bool prepared) {
+#ifdef K1_AB_BENCH_V1
+  // A/B bench: Core 1 parks each edge's phase in k1_ab_load_channel_phase();
+  // the audio core must not write the shared colour globals.
+  (void)prepared;
+  return;
+#endif
   static bool parked = false;
   static SQ15x16 live_hue_position = 0;
   static SQ15x16 live_hue_shifting_mix = 0;
@@ -1356,6 +1370,10 @@ void loop() {
 
 #ifndef K1_FE_BOARD_V1
   if (!k1_authored_suppresses_live_update()) {
+#ifdef K1_AB_BENCH_V1
+    // A/B bench: each edge runs its own colour shift (led_utilities.h).
+    k1_ab_colour_shift_tick(CONFIG.AUTO_COLOR_SHIFT, SECONDARY_AUTO_COLOR_SHIFT);
+#else
     if (CONFIG.AUTO_COLOR_SHIFT == true) {  // Automatically cycle colour or palette phase based on spectral changes
       // Use the "novelty" findings of the above function to affect colour shifting when auto-colour shifts are enabled
       process_color_shift();
@@ -1363,6 +1381,7 @@ void loop() {
       hue_position = 0;
       hue_shifting_mix = -0.35;
     }
+#endif
   }
 
 #endif
@@ -1720,6 +1739,9 @@ void led_thread(void* arg) {
       vp_perf_stage_start_us = vp_perf.running ? esp_timer_get_time() : 0;
 #endif
 #endif
+#ifdef K1_AB_BENCH_V1
+		      k1_ab_load_channel_phase(false, k1_vp_prepared_active());  // edge A's own colour phase
+#endif
 		      RenderChannelState primary_channel = make_primary_channel();
 		      K1VisualHookOutput visual_hook_output = { 1.0f, 1.0f, 1.0f, false };
 		      K1SmartDirectorConfig smart_director_config = k1_smart_director_config();
@@ -1813,6 +1835,9 @@ void led_thread(void* arg) {
 #ifdef K1_FE_BLOOM_PITCH_PULSE
           && !primary_channel.effect->bloom_motion.active
 #endif
+#ifdef K1_SB320_BLOOM_V1
+          && !k1_sb320_active[0]  // 3.2.0 Bloom applies its own prism before its mirror
+#endif
          ) {
         apply_prism_effect(CONFIG.PRISM_COUNT, 0.25);
       }
@@ -1852,6 +1877,10 @@ void led_thread(void* arg) {
           K1_TRACE_SCOPE("vp_secondary_snapshot");
           render_snapshot = capture_render_runtime();
           memcpy(leds_16_primary_snapshot, leds_16, sizeof(CRGB16) * NATIVE_RESOLUTION);
+#ifdef K1_AB_BENCH_V1
+          // Edge B's own colour phase; restore_render_runtime() puts A's back.
+          k1_ab_load_channel_phase(true, k1_vp_prepared_active());
+#endif
         }
 
         {
@@ -1881,6 +1910,9 @@ void led_thread(void* arg) {
 #ifdef K1_FE_BLOOM_PITCH_PULSE
           && !secondary_channel.effect->bloom_motion.active
 #endif
+#ifdef K1_SB320_BLOOM_V1
+          && !k1_sb320_active[1]  // 3.2.0 Bloom applies its own prism before its mirror
+#endif
          ) {
             // The lower edge's prism uses its own saturation (decision 2, 2026-11-24).
             apply_prism_effect(SECONDARY_PRISM_COUNT, 0.25, SECONDARY_SATURATION);
@@ -1889,6 +1921,12 @@ void led_thread(void* arg) {
           // Effects-queue crossfade: blend the incoming secondary state over
           // the outgoing frame while a secondary crossfade is active.
           render_queue_xfade_overlay(true);
+#ifdef K1_AB_BENCH_V1
+          // Edge B's own Bulb (edge A keeps CONFIG.BULB_OPACITY, applied above).
+          if (SECONDARY_BULB_OPACITY > 0.0f) {
+            k1_ab_render_bulb_cover(SECONDARY_BULB_OPACITY);
+          }
+#endif
         }
 
         {

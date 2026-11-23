@@ -1,0 +1,18 @@
+EXACT spiky         drive0==today:yes drive1==EQ:yes over 120000 frames
+RESULT PASS
+EXACT exponential   drive0==today:yes drive1==EQ:yes over 120000 frames
+RESULT PASS
+EXACT tied-plateaus drive0==today:yes drive1==EQ:yes over 120000 frames
+RESULT PASS
+EXACT music-like    drive0==today:yes drive1==EQ:yes over 120000 frames
+RESULT PASS
+MEAN  spiky         drive1=1.5001e-04 drive2=1.5220e-04 ratio=1.0146
+MEAN  exponential   drive1=1.5000e-04 drive2=1.5201e-04 ratio=1.0134
+MEAN  tied-plateaus drive1=1.5000e-04 drive2=1.2623e-04 ratio=0.8415
+MEAN  music-like    drive1=1.5000e-04 drive2=1.5200e-04 ratio=1.0133
+BOOT  equal settings: edges identical for 120000 frames: yes
+ISOL  edge B unchanged while edge A cycled drive/speed/map/auto for 120000 frames: yes
+FOLD  largest step: pal_map=1 0.000200 (sample step 0.0001); pal_map=0 0.999900 at h=-1.0000
+RESULT PASS
+.
+1 passed in 2.63s

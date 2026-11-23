@@ -1,0 +1,157 @@
+{
+ "schema": "k1-emu-scenario/2",
+ "time": {
+  "rate_hz": 12800,
+  "hop_samples": 96,
+  "convention": "hop_end",
+  "coordinate": "replay sample index; a command at hop h applies at sample h*96, before hop h is processed",
+  "elapsed_formula": "app_us = epoch_us + processed_samples * 1000000 / 12800 (64-bit); one full hop = 7500 us"
+ },
+ "fields_doc": {
+  "readme": "tools/esp_emulator/README.md",
+  "deferred": []
+ },
+ "name": "k1-ab-bench-boot-base-20261115",
+ "description": "Today's Main RPL emulator image (k1_main_rpl_emu) on the A/B boot case, for the boot-equals-today comparison.",
+ "profile": {
+  "env": "k1_main_rpl_emu",
+  "product_env": "k1_main_rpl_im69d",
+  "adapter_flags": [
+   "K1_RENDER_TRACE_V1",
+   "K1_EMU_FIXTURE",
+   "K1_EMU_SKIP_EMIT",
+   "K1_EMU_UART0"
+  ],
+  "forbidden_in_product": [
+   "K1_EMU_FIXTURE",
+   "K1_EMU_SKIP_EMIT",
+   "K1_EMU_UART0",
+   "K1_RENDER_TRACE_V1",
+   "K1_B489_WS2816_V1"
+  ],
+  "trace": {
+   "edges": [
+    "A",
+    "B"
+   ],
+   "px": 160,
+   "bpp": 16,
+   "fmt": "rgb16hex",
+   "native_order": "per logical pixel G16BE R16BE B16BE (Lever-2 ws2816_pack_pixel); the rgb16hex dump is R16 G16 B16, a lossless reorder",
+   "boundary": "ws2816_wire and ws2816_wire_secondary after show_secondary_leds() and the primary Lever-2 pack, before FastLED.show() (submission suppressed by K1_EMU_SKIP_EMIT)"
+  },
+  "limiter": "Main RPL Lever-2 packs each edge with budget_proxy = n*3*65535 (identity) and init_leds() returns before FastLED.setMaxPowerInVoltsAndMilliamps(), so the compiled 2500 mA default installs no limit. The production max_current_ma command installs FastLED's shared power limit; the fixture records the scale FastLED would apply at submission per captured frame (limit_scale, power_mw).",
+  "emulator": {
+   "chip": "esp32s3",
+   "psram": "8M",
+   "batch_size": 2000000,
+   "timeout_s": 600
+  }
+ },
+ "tool_lock": "/Users/spectrasynq/SpectraSynq_K1_Firmware/tools/esp_emulator/tool-lock.json",
+ "assets": {
+  "smoke": {
+   "kind": "c_array_inc",
+   "path": "SPECTRASYNQ_K1_FIRMWARE/audio/k1_emu_pcm.inc",
+   "sha256": "cdaddc0bfd3f3bbe5796ce58f8de4f59d30bb2dcc5c4b709d93db8c2f7a3a4e4",
+   "samples": 12288,
+   "qualification": "synthetic_diagnostic",
+   "origin": "R2 smoke PCM (128 hops at 12800 Hz). Its stated source, tools/pcm1808/fixtures/guarded/09_reference_music_excerpt.wav, is declared SYNTHETIC_DETERMINISTIC_NOT_COMMERCIAL by P3_LINE_FIXTURE_MANIFEST.json, so this is a synthetic diagnostic, not a qualified real-music passage."
+  },
+  "loreen_src": {
+   "kind": "inventory_excerpt",
+   "inventory": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/ab_tracks_inventory.json",
+   "fixture_id": "ab_loreen",
+   "excerpt": {
+    "start_ms": 186000,
+    "duration_ms": 22000
+   },
+   "conversion": {
+    "tool": "ffmpeg",
+    "rate_hz": 12800,
+    "channels": 1,
+    "downmix": "ffmpeg -ac 1 (mean of L/R)",
+    "resampler": "ffmpeg default (swr)",
+    "gain": {
+     "peak": 4096,
+     "rule": "loud: excerpt peak 4096"
+    }
+   },
+   "qualification": "real_music",
+   "origin": "Loreen - My Heart Is Refusing Me; loudest 22 s by RMS starts at 186000 ms."
+  },
+  "loreen_pcm": {
+   "kind": "concat",
+   "qualification": "real_music",
+   "segments": [
+    {
+     "asset": "loreen_src",
+     "from_ms": 0,
+     "to_ms": 22000,
+     "label": "original 186.0-208.0 s"
+    }
+   ],
+   "origin": "Loreen - My Heart Is Refusing Me, 22.000 s at loud level."
+  }
+ },
+ "compositions": {},
+ "cases": {
+  "smoke-a": {
+   "purpose": "Corrected normal-profile smoke replay: compiled defaults, normal startup animation and fade, declared epoch 1.0 s (the product's own fade gate), 128 real hops, no tail.",
+   "pcm": "smoke",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   }
+  },
+  "smoke-b": {
+   "purpose": "Fresh repeat of smoke-a in a new process.",
+   "pcm": "smoke",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   }
+  },
+  "boot": {
+   "purpose": "Defaults, no commands: must equal today's k1_main_rpl_emu output.",
+   "pcm": "loreen_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true
+  }
+ },
+ "comparisons": [
+  {
+   "id": "repeat-smoke",
+   "kind": "equal",
+   "a": "smoke-a",
+   "b": "smoke-b",
+   "criterion": "SW02",
+   "label": "fresh repeat, strict equivalence"
+  }
+ ],
+ "planted": {
+  "base_case": "smoke-a"
+ },
+ "historical": [],
+ "host_checks": {
+  "pytest": [],
+  "builds": [],
+  "requires_git": []
+ },
+ "suites": {
+  "default": [
+   "smoke-a",
+   "smoke-b",
+   "boot"
+  ]
+ }
+}

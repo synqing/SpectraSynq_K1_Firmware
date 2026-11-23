@@ -345,7 +345,7 @@ inline CRGB16 palette_manual_colour(const CRGBPalette16& pal, SQ15x16 hue, SQ15x
       h += float(hue_position);
     }
   }
-  h -= floorf(h);
+  h = K1_AB_PAL_MAP(h);
   if (h < 0.0f) h += 1.0f;
 #endif
 
@@ -824,6 +824,9 @@ void light_mode_wfhyb_k1_note(CRGB16* leds_prev_buffer, ChannelEffectState& fx);
 void light_mode_wfhyb_k1_wide(CRGB16* leds_prev_buffer, ChannelEffectState& fx);   // 35: 4x loudness walk + lighter EMA
 void light_mode_wfhyb_k1_sum(CRGB16* leds_prev_buffer, ChannelEffectState& fx);    // 36: 12-note palette sum (mode-7 idiom)
 void light_mode_wfhyb_k1_step(CRGB16* leds_prev_buffer, ChannelEffectState& fx);   // 37: golden-ratio step per musical event
+#ifdef K1_SB320_BLOOM_V1
+void light_mode_sb320_bloom();  // 38: Sensory Bridge 3.2.0 Bloom, bench A/B only (effects/light_mode_sb320_bloom.cpp)
+#endif
 
 inline uint16_t waveform_full_strip_position(float amp) {
   if (amp > 1.0f) amp = 1.0f;
@@ -1203,6 +1206,11 @@ inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
   } else if (mode == LIGHT_MODE_WFHYB_K1_STEP) {
     light_mode_wfhyb_k1_step(leds_16_prev, effect_state_primary);
   }
+#ifdef K1_SB320_BLOOM_V1
+  else if (mode == LIGHT_MODE_SB320_BLOOM) {
+    light_mode_sb320_bloom();   // owns its own per-edge canvas; probe renders primary only
+  }
+#endif
 
 #if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
   vp_probe_uses_injected_phase = previous_override;
@@ -1338,6 +1346,9 @@ inline void vp_run_output_probe() {
   vp_probe_print_mode(LIGHT_MODE_WFHYB_K1_WIDE);
   vp_probe_print_mode(LIGHT_MODE_WFHYB_K1_SUM);
   vp_probe_print_mode(LIGHT_MODE_WFHYB_K1_STEP);
+#ifdef K1_SB320_BLOOM_V1
+  vp_probe_print_mode(LIGHT_MODE_SB320_BLOOM);
+#endif
   USBSerial.println("VPO,ver=1,event=end");
   tx_end(false);
 
@@ -1559,3 +1570,4 @@ inline void vp_run_secondary_bleed_probe() {
     tx_end(false);
   }
 }
+

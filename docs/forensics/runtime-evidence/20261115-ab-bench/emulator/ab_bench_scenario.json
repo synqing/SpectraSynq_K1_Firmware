@@ -1,0 +1,1530 @@
+{
+ "schema": "k1-emu-scenario/2",
+ "time": {
+  "rate_hz": 12800,
+  "hop_samples": 96,
+  "convention": "hop_end",
+  "coordinate": "replay sample index; a command at hop h applies at sample h*96, before hop h is processed",
+  "elapsed_formula": "app_us = epoch_us + processed_samples * 1000000 / 12800 (64-bit); one full hop = 7500 us"
+ },
+ "fields_doc": {
+  "readme": "tools/esp_emulator/README.md",
+  "deferred": []
+ },
+ "name": "k1-ab-bench-20261115",
+ "description": "Build the A/B bench emulator scenario (k1-emu-scenario/2) for six real tracks.",
+ "profile": {
+  "env": "k1_main_rpl_ab_bench_emu",
+  "product_env": "k1_main_rpl_ab_bench",
+  "adapter_flags": [
+   "K1_RENDER_TRACE_V1",
+   "K1_EMU_FIXTURE",
+   "K1_EMU_SKIP_EMIT",
+   "K1_EMU_UART0"
+  ],
+  "forbidden_in_product": [
+   "K1_EMU_FIXTURE",
+   "K1_EMU_SKIP_EMIT",
+   "K1_EMU_UART0",
+   "K1_RENDER_TRACE_V1",
+   "K1_B489_WS2816_V1"
+  ],
+  "trace": {
+   "edges": [
+    "A",
+    "B"
+   ],
+   "px": 160,
+   "bpp": 16,
+   "fmt": "rgb16hex",
+   "native_order": "per logical pixel G16BE R16BE B16BE (Lever-2 ws2816_pack_pixel); the rgb16hex dump is R16 G16 B16, a lossless reorder",
+   "boundary": "ws2816_wire and ws2816_wire_secondary after show_secondary_leds() and the primary Lever-2 pack, before FastLED.show() (submission suppressed by K1_EMU_SKIP_EMIT)"
+  },
+  "limiter": "Main RPL Lever-2 packs each edge with budget_proxy = n*3*65535 (identity) and init_leds() returns before FastLED.setMaxPowerInVoltsAndMilliamps(), so the compiled 2500 mA default installs no limit. The production max_current_ma command installs FastLED's shared power limit; the fixture records the scale FastLED would apply at submission per captured frame (limit_scale, power_mw).",
+  "emulator": {
+   "chip": "esp32s3",
+   "psram": "8M",
+   "batch_size": 2000000,
+   "timeout_s": 600
+  }
+ },
+ "tool_lock": "/Users/spectrasynq/SpectraSynq_K1_Firmware/tools/esp_emulator/tool-lock.json",
+ "assets": {
+  "smoke": {
+   "kind": "c_array_inc",
+   "path": "SPECTRASYNQ_K1_FIRMWARE/audio/k1_emu_pcm.inc",
+   "sha256": "cdaddc0bfd3f3bbe5796ce58f8de4f59d30bb2dcc5c4b709d93db8c2f7a3a4e4",
+   "samples": 12288,
+   "qualification": "synthetic_diagnostic",
+   "origin": "R2 smoke PCM (128 hops at 12800 Hz). Its stated source, tools/pcm1808/fixtures/guarded/09_reference_music_excerpt.wav, is declared SYNTHETIC_DETERMINISTIC_NOT_COMMERCIAL by P3_LINE_FIXTURE_MANIFEST.json, so this is a synthetic diagnostic, not a qualified real-music passage."
+  },
+  "loreen_src": {
+   "kind": "inventory_excerpt",
+   "inventory": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/ab_tracks_inventory.json",
+   "fixture_id": "ab_loreen",
+   "excerpt": {
+    "start_ms": 186000,
+    "duration_ms": 22000
+   },
+   "conversion": {
+    "tool": "ffmpeg",
+    "rate_hz": 12800,
+    "channels": 1,
+    "downmix": "ffmpeg -ac 1 (mean of L/R)",
+    "resampler": "ffmpeg default (swr)",
+    "gain": {
+     "peak": 4096,
+     "rule": "loud: excerpt peak 4096"
+    }
+   },
+   "qualification": "real_music",
+   "origin": "Loreen - My Heart Is Refusing Me; loudest 22 s by RMS starts at 186000 ms."
+  },
+  "loreen_pcm": {
+   "kind": "concat",
+   "qualification": "real_music",
+   "segments": [
+    {
+     "asset": "loreen_src",
+     "from_ms": 0,
+     "to_ms": 22000,
+     "label": "original 186.0-208.0 s"
+    }
+   ],
+   "origin": "Loreen - My Heart Is Refusing Me, 22.000 s at loud level."
+  },
+  "valhalla_src": {
+   "kind": "inventory_excerpt",
+   "inventory": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/ab_tracks_inventory.json",
+   "fixture_id": "ab_valhalla",
+   "excerpt": {
+    "start_ms": 204000,
+    "duration_ms": 22000
+   },
+   "conversion": {
+    "tool": "ffmpeg",
+    "rate_hz": 12800,
+    "channels": 1,
+    "downmix": "ffmpeg -ac 1 (mean of L/R)",
+    "resampler": "ffmpeg default (swr)",
+    "gain": {
+     "peak": 4096,
+     "rule": "loud: excerpt peak 4096"
+    }
+   },
+   "qualification": "real_music",
+   "origin": "Collapz - The Valhalla King; loudest 22 s by RMS starts at 204000 ms."
+  },
+  "valhalla_pcm": {
+   "kind": "concat",
+   "qualification": "real_music",
+   "segments": [
+    {
+     "asset": "valhalla_src",
+     "from_ms": 0,
+     "to_ms": 22000,
+     "label": "original 204.0-226.0 s"
+    }
+   ],
+   "origin": "Collapz - The Valhalla King, 22.000 s at loud level."
+  },
+  "mammoth_src": {
+   "kind": "inventory_excerpt",
+   "inventory": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/ab_tracks_inventory.json",
+   "fixture_id": "ab_mammoth",
+   "excerpt": {
+    "start_ms": 308000,
+    "duration_ms": 22000
+   },
+   "conversion": {
+    "tool": "ffmpeg",
+    "rate_hz": 12800,
+    "channels": 1,
+    "downmix": "ffmpeg -ac 1 (mean of L/R)",
+    "resampler": "ffmpeg default (swr)",
+    "gain": {
+     "peak": 4096,
+     "rule": "loud: excerpt peak 4096"
+    }
+   },
+   "qualification": "real_music",
+   "origin": "Dimitri Vegas & Like Mike - Mammoth; loudest 22 s by RMS starts at 308000 ms."
+  },
+  "mammoth_pcm": {
+   "kind": "concat",
+   "qualification": "real_music",
+   "segments": [
+    {
+     "asset": "mammoth_src",
+     "from_ms": 0,
+     "to_ms": 22000,
+     "label": "original 308.0-330.0 s"
+    }
+   ],
+   "origin": "Dimitri Vegas & Like Mike - Mammoth, 22.000 s at loud level."
+  },
+  "anchor_src": {
+   "kind": "inventory_excerpt",
+   "inventory": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/ab_tracks_inventory.json",
+   "fixture_id": "ab_anchor",
+   "excerpt": {
+    "start_ms": 85000,
+    "duration_ms": 22000
+   },
+   "conversion": {
+    "tool": "ffmpeg",
+    "rate_hz": 12800,
+    "channels": 1,
+    "downmix": "ffmpeg -ac 1 (mean of L/R)",
+    "resampler": "ffmpeg default (swr)",
+    "gain": {
+     "peak": 4096,
+     "rule": "loud: excerpt peak 4096"
+    }
+   },
+   "qualification": "real_music",
+   "origin": "Ahmed Spins - Anchor Point; loudest 22 s by RMS starts at 85000 ms."
+  },
+  "anchor_pcm": {
+   "kind": "concat",
+   "qualification": "real_music",
+   "segments": [
+    {
+     "asset": "anchor_src",
+     "from_ms": 0,
+     "to_ms": 22000,
+     "label": "original 85.0-107.0 s"
+    }
+   ],
+   "origin": "Ahmed Spins - Anchor Point, 22.000 s at loud level."
+  },
+  "secretgame_src": {
+   "kind": "inventory_excerpt",
+   "inventory": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/ab_tracks_inventory.json",
+   "fixture_id": "ab_secretgame",
+   "excerpt": {
+    "start_ms": 111000,
+    "duration_ms": 22000
+   },
+   "conversion": {
+    "tool": "ffmpeg",
+    "rate_hz": 12800,
+    "channels": 1,
+    "downmix": "ffmpeg -ac 1 (mean of L/R)",
+    "resampler": "ffmpeg default (swr)",
+    "gain": {
+     "peak": 1024,
+     "rule": "quiet: excerpt peak 1024"
+    }
+   },
+   "qualification": "real_music",
+   "origin": "Ania Kanwan - The Secret Game; loudest 22 s by RMS starts at 111000 ms."
+  },
+  "secretgame_pcm": {
+   "kind": "concat",
+   "qualification": "real_music",
+   "segments": [
+    {
+     "asset": "secretgame_src",
+     "from_ms": 0,
+     "to_ms": 22000,
+     "label": "original 111.0-133.0 s"
+    }
+   ],
+   "origin": "Ania Kanwan - The Secret Game, 22.000 s at quiet level."
+  },
+  "moonlight_src": {
+   "kind": "inventory_excerpt",
+   "inventory": "/Users/spectrasynq/SpectraSynq_K1_Firmware/_scratch/20261115-ab-bench-emulator/ab_tracks_inventory.json",
+   "fixture_id": "ab_moonlight",
+   "excerpt": {
+    "start_ms": 107000,
+    "duration_ms": 22000
+   },
+   "conversion": {
+    "tool": "ffmpeg",
+    "rate_hz": 12800,
+    "channels": 1,
+    "downmix": "ffmpeg -ac 1 (mean of L/R)",
+    "resampler": "ffmpeg default (swr)",
+    "gain": {
+     "peak": 1024,
+     "rule": "quiet: excerpt peak 1024"
+    }
+   },
+   "qualification": "real_music",
+   "origin": "Moonlight - Where are you now; loudest 22 s by RMS starts at 107000 ms."
+  },
+  "moonlight_pcm": {
+   "kind": "concat",
+   "qualification": "real_music",
+   "segments": [
+    {
+     "asset": "moonlight_src",
+     "from_ms": 0,
+     "to_ms": 22000,
+     "label": "original 107.0-129.0 s"
+    }
+   ],
+   "origin": "Moonlight - Where are you now, 22.000 s at quiet level."
+  }
+ },
+ "compositions": {},
+ "cases": {
+  "smoke-a": {
+   "purpose": "Corrected normal-profile smoke replay: compiled defaults, normal startup animation and fade, declared epoch 1.0 s (the product's own fade gate), 128 real hops, no tail.",
+   "pcm": "smoke",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   }
+  },
+  "smoke-b": {
+   "purpose": "Fresh repeat of smoke-a in a new process.",
+   "pcm": "smoke",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   }
+  },
+  "loreen-pal": {
+   "purpose": "A/B pal on Loreen - My Heart Is Refusing Me (loud).",
+   "pcm": "loreen_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=1"
+    }
+   ]
+  },
+  "loreen-drive": {
+   "purpose": "A/B drive on Loreen - My Heart Is Refusing Me (loud).",
+   "pcm": "loreen_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=2"
+    }
+   ]
+  },
+  "loreen-bloom": {
+   "purpose": "A/B bloom on Loreen - My Heart Is Refusing Me (loud).",
+   "pcm": "loreen_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    }
+   ]
+  },
+  "loreen-plain": {
+   "purpose": "A/B plain on Loreen - My Heart Is Refusing Me (loud).",
+   "pcm": "loreen_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=0"
+    }
+   ]
+  },
+  "valhalla-pal": {
+   "purpose": "A/B pal on Collapz - The Valhalla King (loud).",
+   "pcm": "valhalla_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=1"
+    }
+   ]
+  },
+  "valhalla-drive": {
+   "purpose": "A/B drive on Collapz - The Valhalla King (loud).",
+   "pcm": "valhalla_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=2"
+    }
+   ]
+  },
+  "valhalla-bloom": {
+   "purpose": "A/B bloom on Collapz - The Valhalla King (loud).",
+   "pcm": "valhalla_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    }
+   ]
+  },
+  "valhalla-plain": {
+   "purpose": "A/B plain on Collapz - The Valhalla King (loud).",
+   "pcm": "valhalla_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=0"
+    }
+   ]
+  },
+  "mammoth-pal": {
+   "purpose": "A/B pal on Dimitri Vegas & Like Mike - Mammoth (loud).",
+   "pcm": "mammoth_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=1"
+    }
+   ]
+  },
+  "mammoth-drive": {
+   "purpose": "A/B drive on Dimitri Vegas & Like Mike - Mammoth (loud).",
+   "pcm": "mammoth_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=2"
+    }
+   ]
+  },
+  "mammoth-bloom": {
+   "purpose": "A/B bloom on Dimitri Vegas & Like Mike - Mammoth (loud).",
+   "pcm": "mammoth_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    }
+   ]
+  },
+  "mammoth-plain": {
+   "purpose": "A/B plain on Dimitri Vegas & Like Mike - Mammoth (loud).",
+   "pcm": "mammoth_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=0"
+    }
+   ]
+  },
+  "anchor-pal": {
+   "purpose": "A/B pal on Ahmed Spins - Anchor Point (loud).",
+   "pcm": "anchor_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=1"
+    }
+   ]
+  },
+  "anchor-drive": {
+   "purpose": "A/B drive on Ahmed Spins - Anchor Point (loud).",
+   "pcm": "anchor_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=2"
+    }
+   ]
+  },
+  "anchor-bloom": {
+   "purpose": "A/B bloom on Ahmed Spins - Anchor Point (loud).",
+   "pcm": "anchor_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    }
+   ]
+  },
+  "anchor-plain": {
+   "purpose": "A/B plain on Ahmed Spins - Anchor Point (loud).",
+   "pcm": "anchor_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=0"
+    }
+   ]
+  },
+  "secretgame-pal": {
+   "purpose": "A/B pal on Ania Kanwan - The Secret Game (quiet).",
+   "pcm": "secretgame_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=1"
+    }
+   ]
+  },
+  "secretgame-drive": {
+   "purpose": "A/B drive on Ania Kanwan - The Secret Game (quiet).",
+   "pcm": "secretgame_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=2"
+    }
+   ]
+  },
+  "secretgame-bloom": {
+   "purpose": "A/B bloom on Ania Kanwan - The Secret Game (quiet).",
+   "pcm": "secretgame_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    }
+   ]
+  },
+  "secretgame-plain": {
+   "purpose": "A/B plain on Ania Kanwan - The Secret Game (quiet).",
+   "pcm": "secretgame_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=0"
+    }
+   ]
+  },
+  "moonlight-pal": {
+   "purpose": "A/B pal on Moonlight - Where are you now (quiet).",
+   "pcm": "moonlight_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=14"
+    },
+    {
+     "hop": 0,
+     "text": "palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_mode=true"
+    },
+    {
+     "hop": 0,
+     "text": "palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_palette_index=12"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "pal_map=1"
+    }
+   ]
+  },
+  "moonlight-drive": {
+   "purpose": "A/B drive on Moonlight - Where are you now (quiet).",
+   "pcm": "moonlight_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=2"
+    }
+   ]
+  },
+  "moonlight-bloom": {
+   "purpose": "A/B bloom on Moonlight - Where are you now (quiet).",
+   "pcm": "moonlight_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=1"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "bulb_opacity=0.15"
+    }
+   ]
+  },
+  "moonlight-plain": {
+   "purpose": "A/B plain on Moonlight - Where are you now (quiet).",
+   "pcm": "moonlight_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=38"
+    },
+    {
+     "hop": 0,
+     "text": "prism_count=0"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_prism_count=0"
+    }
+   ]
+  },
+  "boot": {
+   "purpose": "Defaults, no commands: must equal today's k1_main_rpl_emu output.",
+   "pcm": "loreen_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true
+  },
+  "iso-base": {
+   "pcm": "loreen_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "purpose": "Isolation base: A and B BLOOM, B hue_drive=2.",
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=2"
+    }
+   ]
+  },
+  "iso-a": {
+   "pcm": "loreen_pcm",
+   "epoch": {
+    "policy": "declared",
+    "us": 1000000
+   },
+   "capture": {
+    "start_hop": 1600,
+    "end_hop": 2934,
+    "every": 1
+   },
+   "partial_hop": "zero_pad",
+   "trace_novelty": true,
+   "purpose": "Isolation: edge A drive/speed/map change at hop 2000.",
+   "commands": [
+    {
+     "hop": 0,
+     "text": "set_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_mode=3"
+    },
+    {
+     "hop": 0,
+     "text": "secondary_control=true"
+    },
+    {
+     "hop": 0,
+     "text": "hue_drive=2"
+    },
+    {
+     "hop": 2000,
+     "text": "secondary_control=false"
+    },
+    {
+     "hop": 2000,
+     "text": "hue_drive=1"
+    },
+    {
+     "hop": 2000,
+     "text": "hue_speed=3"
+    },
+    {
+     "hop": 2000,
+     "text": "pal_map=1"
+    }
+   ]
+  }
+ },
+ "comparisons": [
+  {
+   "id": "repeat-smoke",
+   "kind": "equal",
+   "a": "smoke-a",
+   "b": "smoke-b",
+   "criterion": "SW02",
+   "label": "fresh repeat, strict equivalence"
+  },
+  {
+   "id": "iso-edge-a",
+   "kind": "isolation",
+   "a": "iso-base",
+   "b": "iso-a",
+   "edge": "A",
+   "from_hop": 2000,
+   "criterion": "SW05",
+   "label": "edge A settings change; edge B must not change"
+  }
+ ],
+ "planted": {
+  "base_case": "smoke-a"
+ },
+ "historical": [],
+ "host_checks": {
+  "pytest": [],
+  "builds": [],
+  "requires_git": []
+ },
+ "suites": {
+  "default": [
+   "smoke-a",
+   "smoke-b",
+   "loreen-pal",
+   "loreen-drive",
+   "loreen-bloom",
+   "loreen-plain",
+   "valhalla-pal",
+   "valhalla-drive",
+   "valhalla-bloom",
+   "valhalla-plain",
+   "mammoth-pal",
+   "mammoth-drive",
+   "mammoth-bloom",
+   "mammoth-plain",
+   "anchor-pal",
+   "anchor-drive",
+   "anchor-bloom",
+   "anchor-plain",
+   "secretgame-pal",
+   "secretgame-drive",
+   "secretgame-bloom",
+   "secretgame-plain",
+   "moonlight-pal",
+   "moonlight-drive",
+   "moonlight-bloom",
+   "moonlight-plain",
+   "boot",
+   "iso-base",
+   "iso-a"
+  ]
+ }
+}

@@ -1,4 +1,4 @@
-"""Actual-code reproduction of the hidden silence veto, without admitting a fix."""
+"""Actual-code check of the silence veto: shipped no longer vetoes music (57186d66)."""
 import importlib.util
 import json
 from pathlib import Path
@@ -21,11 +21,15 @@ def paired(tmp_path_factory):
         results[variant]=q.run_rows(binary,rows,out/"replay.raw")
     return results
 
-def test_actual_shipped_music_is_internally_locked_but_silence_vetoed(paired):
+def test_actual_shipped_music_is_locked_and_no_longer_silence_vetoed(paired):
+    # 2026-11-24: 57186d66 (dense-novelty log ACF) removed the hidden silence veto
+    # this test used to pin (it asserted every scored frame was falsely silent and
+    # no beat was published). Shipped now publishes the lock it holds internally.
     s=q.summary(paired["shipped"])
     assert s["settled_bpm"]==127
-    assert s["internal_lock_frames"]==s["false_silence_frames"]==s["scored_frames"]
-    assert s["published_lock_frames"]==s["beat_ticks"]==0
+    assert s["false_silence_frames"]==0
+    assert s["published_lock_frames"]==s["internal_lock_frames"]>0
+    assert s["beat_ticks"]>0
 
 def test_producer_silence_changes_output_not_tempo_and_is_not_admission(paired):
     old,new=paired["shipped"],paired["silence_only"]

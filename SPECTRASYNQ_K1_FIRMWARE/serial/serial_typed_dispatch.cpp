@@ -1125,6 +1125,9 @@ bool serial_typed_secondary_status(const char* command_type, char* command_data)
         USBSerial.println();
       }
       USBSerial.println("NOTE: This command is deprecated, please use secondary_status instead");
+#ifdef K1_AB_BENCH_V1
+      k1_ab_print_status();
+#endif
       tx_end();
   return true;
 }

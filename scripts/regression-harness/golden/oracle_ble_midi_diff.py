@@ -74,7 +74,12 @@ def enabled_modes(firmware_root: Path | None = None) -> dict:
     mblock = re.search(r"enum\s+\w*[Ll]ight\w*\s*(?::\s*\w+\s*)?\{(.*?)\}", src, re.S)
     ordinals = []
     if mblock:
-        for tok in re.findall(r"(LIGHT_MODE_[A-Z0-9_]+)", mblock.group(1)):
+        # Default-build roster: enumerators inside a bench-only flag block exist
+        # only when that flag is set (2026-11-15: K1_SB320_BLOOM_V1, mode 38).
+        # Product flags (K1_FE_BLOOM_PITCH_PULSE: 38 reserved, 39 Bloom Response)
+        # stay in the roster (2026-11-24 S31 bundle merge).
+        body = re.sub(r"#ifdef\s+K1_SB320_BLOOM_V1\b.*?#endif", "", mblock.group(1), flags=re.S)
+        for tok in re.findall(r"(LIGHT_MODE_[A-Z0-9_]+)", body):
             if tok not in ordinals:
                 ordinals.append(tok)
     dis = re.search(r"light_mode_is_enabled.*?switch.*?\{(.*?)default", src, re.S)

@@ -1,0 +1,59 @@
+Flags-off byte check, base fcdefec5 vs a5f1b4fe (clean tree). Per env: stripped firmware objects + three reproducible ELF sections.
+k1_hardware: objects 76 vs 78; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
+k1_fe: objects 78 vs 80; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
+k1_main_rpl_im69d: objects 76 vs 78; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
+k1_main_rpl_show_bench: objects 76 vs 78; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
+k1_main_rpl_emu: objects 76 vs 78; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
+k1_bench_im69d_hueaud_eq: objects 76 vs 78; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
+
+k1_hardware at 2d6f05fa vs base:
+k1_hardware: objects 76 vs 78; changed 1; only-base 0; only-new 2
+  CHANGED src/serial/serial_menu.cpp.o
+  ONLY-NEW src/effects/light_mode_sb320_bloom.cpp.o
+  ONLY-NEW src/serial/k1_ab_bench_serial.cpp.o
+  section .dram0.data: identical
+  section .iram0.text: identical
+  section .iram0.vectors: identical
+
+serial_menu.cpp is the only changed object; it prints K1_BUILD_EPOCH / K1_BUILD_GIT_HASH (serial_menu.cpp:2310-2329).
+Same-stamp proof: serial_menu.cpp compiled from git archive fcdefec5 and from git archive 2d6f05fa with the identical k1_hardware command line
+(-DK1_BUILD_GIT_HASH="2d6f05fa" -DK1_BUILD_EPOCH=1794721032), objcopy --strip-debug, sha256:
+fccc805391fc6b84c292230dc1be8dfdb766e65e1cb0f76cb047ad2a083ffd41  base.stripped.o
+fccc805391fc6b84c292230dc1be8dfdb766e65e1cb0f76cb047ad2a083ffd41  head.stripped.o
+The two new objects (light_mode_sb320_bloom.cpp.o, k1_ab_bench_serial.cpp.o) have 0 symbols without the flags.

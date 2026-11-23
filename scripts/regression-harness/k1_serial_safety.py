@@ -85,7 +85,7 @@ __all__ = [
 
 TYPED_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def"
 BARE_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_cmd_table.def"
-TYPED_DEF_BLOB_SHA = "bc28d3c549b8e036c3f9d1483d7d484b2d42c823"  # 2026-11-24: secondary_square_iter row (flag-clean, RAM until save_show); A/B bench rows removed
+TYPED_DEF_BLOB_SHA = "4163c21da74d1ae7d86f73918346c71da72d76a7"  # 2026-11-24: S31 bundle merge = bloom-truth table (secondary_square_iter) + fe-release A/B bench rows (K1_AB_BENCH_V1, runtime-only, never saved)
 BARE_DEF_BLOB_SHA = "c0a494d45e0317aff62f44b63ddff7cdc604d721"  # 2026-11-10: vp_out_test row gated by ENABLE_VP_PROBE_CMD (classification unchanged)
 
 # --------------------------------------------------------------------------
@@ -280,6 +280,8 @@ FLAG_CLEAN_COMMANDS = frozenset({
     "get_num_modes",
     "h",
     "help",
+    "hue_drive",
+    "hue_speed",
     "identify",
     "image_id",
     "k1_afe",
@@ -306,6 +308,7 @@ FLAG_CLEAN_COMMANDS = frozenset({
     "paint_stops",
     "paint_sv",
     "paint_target",
+    "pal_map",
     "pcmpair_arm",
     "pcmpair_dump",
     "pcmpair_status",

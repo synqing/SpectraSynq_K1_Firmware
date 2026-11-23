@@ -1334,8 +1334,8 @@ inline void show_leds() {
     k1_i2s_apply_pattern_if_armed(leds_scaled, CONFIG.LED_COUNT);
 #endif
     SQ15x16 k1_inc_r(1.0), k1_inc_g(1.0), k1_inc_b(1.0);
-    if (!CONFIG.INCANDESCENT_MODE && CONFIG.INCANDESCENT_FILTER > 0.0f) {
-      const SQ15x16 mix = SQ15x16(CONFIG.INCANDESCENT_FILTER);
+    if (!CONFIG.INCANDESCENT_MODE && K1_SB320_WARM(0, CONFIG.INCANDESCENT_FILTER) > 0.0f) {
+      const SQ15x16 mix = SQ15x16(K1_SB320_WARM(0, CONFIG.INCANDESCENT_FILTER));
       const SQ15x16 inv = SQ15x16(1.0) - mix;
       k1_inc_r = inv + mix * incandescent_lookup.r;
       k1_inc_g = inv + mix * incandescent_lookup.g;
@@ -3206,9 +3206,9 @@ inline void show_secondary_leds() {
     k1_i2s_apply_pattern_if_armed(leds_scaled_secondary, SECONDARY_LED_COUNT);
 #endif
     SQ15x16 k1_inc_r(1.0), k1_inc_g(1.0), k1_inc_b(1.0);
-    const float sec_filter = (VP_FIX_SECONDARY_CLEAN || SECONDARY_INCANDESCENT_MODE)
+    const float sec_filter = K1_SB320_WARM(1, (VP_FIX_SECONDARY_CLEAN || SECONDARY_INCANDESCENT_MODE)
                                  ? 0.0f
-                                 : SECONDARY_INCANDESCENT_FILTER;
+                                 : SECONDARY_INCANDESCENT_FILTER);
     if (!SECONDARY_INCANDESCENT_MODE && sec_filter > 0.0f) {
       const SQ15x16 mix = SQ15x16(sec_filter);
       const SQ15x16 inv = SQ15x16(1.0) - mix;
@@ -3496,5 +3496,58 @@ inline void quantize_color_secondary(bool temporal_dither) {
     }
   }
 }
+
+#ifdef K1_AB_BENCH_V1
+// ── K1 A/B BENCH: per-channel colour shift (2026-11-15) ────────────────────
+// Replaces the process_color_shift() call on the audio core (Core 0). The
+// shared novelty sample is ranked once; each edge then advances its own phase
+// with its own drive (k1_ab_hue_core.h). Each edge's auto-colour-shift switch
+// gates only that edge: A = CONFIG.AUTO_COLOR_SHIFT, B = SECONDARY_AUTO_COLOR_SHIFT.
+// Core 0 never writes hue_position / hue_shifting_mix under this flag.
+inline void k1_ab_colour_shift_tick(bool a_on, bool b_on) {
+  int16_t rounded_index = spectral_history_index - 1;
+  while (rounded_index < 0) {
+    rounded_index += SPECTRAL_HISTORY_LENGTH;
+  }
+  const SQ15x16 novelty_now = novelty_curve[rounded_index];
+  k1_ab_rank_update(k1_ab_rank, float(novelty_now), silence);
+  const SQ15x16 legacy_target = k1_ab_legacy_target(novelty_now);
+  if (a_on) k1_ab_hue_step(k1_ab_hue[0], legacy_target, k1_ab_rank);
+  else      k1_ab_hue_rest(k1_ab_hue[0]);
+  if (b_on) k1_ab_hue_step(k1_ab_hue[1], legacy_target, k1_ab_rank);
+  else      k1_ab_hue_rest(k1_ab_hue[1]);
+}
+
+// Core 1, at the start of a channel's render pass: make the shared colour
+// globals that every mode reads hold THIS channel's phase. A prepared show
+// parks the phase at its rest value, as k1_prepared_colour_phase_hold() does.
+inline void k1_ab_load_channel_phase(bool secondary, bool prepared_show) {
+  if (prepared_show) {
+    hue_position = 0;
+    hue_shifting_mix = -0.35;
+    return;
+  }
+  const K1AbHueChannel& c = k1_ab_hue[secondary ? 1 : 0];
+  hue_position = c.position;
+  hue_shifting_mix = c.mix;
+}
+
+// render_bulb_cover() with an explicit opacity, for edge B's own Bulb.
+inline void k1_ab_render_bulb_cover(float opacity) {
+  SQ15x16 cover[4] = { 0.25, 1.00, 0.25, 0.00 };
+  SQ15x16 bulb_opacity = opacity;
+  SQ15x16 bulb_opacity_inv = 1.0 - bulb_opacity;
+  for (uint8_t i = 0; i < NATIVE_RESOLUTION; i++) {
+    CRGB16 covered_color = {
+      leds_16[i].r * cover[i % 4],
+      leds_16[i].g * cover[i % 4],
+      leds_16[i].b * cover[i % 4],
+    };
+    leds_16[i].r = leds_16[i].r * bulb_opacity_inv + covered_color.r * bulb_opacity;
+    leds_16[i].g = leds_16[i].g * bulb_opacity_inv + covered_color.g * bulb_opacity;
+    leds_16[i].b = leds_16[i].b * bulb_opacity_inv + covered_color.b * bulb_opacity;
+  }
+}
+#endif  // K1_AB_BENCH_V1
 
 #endif // LED_UTILITIES_H
