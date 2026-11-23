@@ -1,0 +1,5 @@
+{"purpose": "Microphone noise calibration on the S31-Zero, 24 Nov 2026 ~04:40 AWST. Room quiet by measurement (pre-session [AP] max_raw 14-36, no playback); the firmware rejects a too-loud or unsteady room itself (NOISE_CAL_REJECT_SSL_TOO_LOUD / _UNSTABLE).",
+ "seconds": 40,
+ "actions": [{"t": 1, "cmd": ":prsm_exit"}, {"t": 2, "cmd": ":build"},
+             {"t": 8, "hotkey": "N"}, {"t": 9, "hotkey": "Y"},
+             {"t": 38, "mark": "end"}]}

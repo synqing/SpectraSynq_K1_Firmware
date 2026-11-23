@@ -1,0 +1,7 @@
+{"purpose": "DEF-003 check on f5aae42c: upper edge mode 18 (Captain's look), steady quiet 1 kHz tone faded in so the silence flag stays latched; the picture must keep travelling. Read-only, no burst.",
+ "seconds": 40,
+ "actions": [{"t": 1, "cmd": ":prsm_exit"}, {"t": 2, "cmd": ":build"}, {"t": 3, "cmd": ":get_mode"},
+             {"t": 10, "play": "tone1k_quiet_34s.wav"},
+             {"t": 16, "cmd": ":rtrace_arm=16,2"},
+             {"t": 33, "cmd": ":rtrace_status=1"}, {"t": 34, "cmd": ":rtrace_dump=1"},
+             {"t": 34.5, "wait_for": "[RTRACE-END]", "timeout": 240}, {"t": 35, "mark": "end"}]}

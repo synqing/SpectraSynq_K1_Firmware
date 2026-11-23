@@ -97,3 +97,6 @@ plate with the flag on, and the flag's place in the product default is ruled.
 |---|---|---|
 | 2026-11-17 | OPEN, mechanism proven on silicon | b3 render trace, per-second table, camera match |
 | 2026-11-17 | FIX PREPARED, NOT LANDED | host gate red on the old source (7 failed), green on the fix (26 passed); class scan written; blocked by the E2 effect freeze pending the Captain |
+
+## Unit check, 24 Nov 2026
+S31-Zero, image `f5aae42c` (flag on), upper edge mode 18, steady quiet 1 kHz tone with the silence flag latched throughout: travel 10.0 LEDs/s, median 1 LED per 0.2 s, 9 % of steps zero. Before the fix (17 Nov, `ef377f2d`, same tool): 1.5 LEDs/s, median 0, 24 % zero. Evidence: `docs/forensics/runtime-evidence/20261124-s31-bundle/m18-latched-tone/`.
