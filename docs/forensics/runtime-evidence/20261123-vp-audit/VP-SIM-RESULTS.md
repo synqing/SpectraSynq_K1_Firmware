@@ -49,8 +49,12 @@ Every number here is **simulated, not hardware**, except the section "One unit r
 
 - **"Edge colour modes collapse when palette mode is on."** Not on the Captain's palettes (42 upper, 36 lower):
   all six modes differ from mixer-off and from each other on both edges, with palette on and off (no identical
-  pair among 15; smallest pair difference 1.1 of 255 upper, 0.25 lower). The audit modelled palette 40, which was
-  not run here.
+  pair among 15; smallest pair difference 1.1 of 255 upper, 0.25 lower).
+  On the boot palette 40 on both edges (7 more runs): again no identical pair, but some pairs are close. Mean
+  difference between two modes, of 255: triadic/tetradic 1.38 upper, 0.14 lower; complementary/split 1.24 upper,
+  0.42 lower; split/triadic 0.63 upper, 1.06 lower (mean drive of those runs: 31 upper, 24 lower). Veil against
+  any other mode: 5.1-6.9 upper, 3.6-4.2 lower. So "four modes give the same colour" is wrong as stated; "some
+  modes sit close together" is right. Whether close pairs read as the same on the plate is the Captain's eye.
 - **"Bloom ignores mood."** `mood=0.9` on mode 39 changed 1,867 of 1,867 frames on both edges.
 
 ## Notes
@@ -76,3 +80,4 @@ anything on the real LEDs beyond the readback above.
 | Date | Author | Change |
 |---|---|---|
 | 2026-11-23 | agent:claude | Created. |
+| 2026-11-23 | agent:claude | Added the six edge modes on boot palette 40. |

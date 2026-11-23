@@ -12,6 +12,7 @@ Paired simulator runs already tested most of the audit's claims. Read `VP-SIM-RE
   byte-exact, set `K1_ESP_EMU` to the pinned esp-emu). Confirm on the unit only what the simulator cannot show.
 - **Shown in the simulator:** D2 (both halves), D4, D6 (routing), lower-edge mood/chroma/saturation dead, upper-edge
   mood leaking into the lower edge, chroma and saturation dead in Bloom Response.
+- **D1 measured on boot palette 40 too:** no two edge modes give identical light, but some pairs are close (triadic/tetradic differ by a mean 0.14 of 255 on the lower edge; veil differs most). Read §4a's D1 recommendation against these numbers (`VP-SIM-RESULTS.md`), and test any D1 change with the same paired runs (`run_vp.py`, groups `edge-*`, `pal-edge-*`, `p40-edge-*`).
 - **Not reproduced:** D1 on the Captain's palettes 42/36 (all six edge modes differ from each other, palette on and
   off); D9's "Bloom ignores mood" (mood changes every frame).
 - **D3 settled on the unit for the lower edge:** after a restart it kept palette 36, not the lock's 40. The saved
@@ -133,6 +134,63 @@ Numbering matches the audit's §4.
 11. **D11.** Under smart-director autonomy, the primary edge mixer checks `CONFIG.PALETTE_MODE_ENABLED` instead of what the effect rendered with.
 12. **D12.** The primary edge pass only runs when the secondary edge is enabled (`.ino:1837` encloses `:1925-1931`).
 
+## 4a. Captain's decisions, 23 Nov 2026 (binding; quoted where he gave words)
+
+**D1: edge colour modes under a palette.**
+
+Captain: "the whole objective of hue rotation and all 'automatic' colour shifting functions is to produce a high level of visual novelty such that the K1's visual output never becomes stale or predictable." He asked for the auditing agent's recommendation.
+
+Two rules collide here. Bring this to him:
+- The frozen colour contract (Captain, 19 Aug 2026; `director/k1_edgemixer.h:6-17`): the EdgeMixer must not invent hues outside the palette while a palette owns the colour.
+- His novelty goal above.
+
+The recommendation is a **PROPOSAL, NOT APPROVED**. It keeps the contract and makes the modes give real novelty:
+1. **Find the pixel's true place in the palette.**
+   - Replace the coarse hue-to-palette-position table: on palette 40 it fills only 12 of 64 bins (`k1_palette_edge_bridge.cpp:57-121`).
+   - Use instead a nearest-colour search over the palette after brightness is normalised (128 samples). That gives each pixel its true palette position.
+2. **Make each mode a fixed, distinct distance along the palette.**
+   - Complementary is 0.5 of the palette, triadic 1/3, tetradic 1/4, split 5/12, and analogous is the spread as a fraction.
+   - Apply these as edge-to-edge gaps, so SPLIT does not halve them into look-alikes.
+3. **Keep the relation moving.**
+   - Drift the palette offset slowly with the existing auto colour-shift phase. Small steps on strong beats are optional.
+   - This keeps the two edges' relationship changing over time rather than fixed.
+
+If he wants true hue rotation that is allowed to leave the palette, he must lift or amend the 19 Aug contract himself. Show both options as before/after LED captures, scored from the trace.
+
+**D3: boot palette lock against the saved show.**
+
+Captain: this "will depend entirely on the outcome of the identified and resolved ranked defects." Do not change the lock or the boot order first.
+1. Fix and prove the plain bugs (D2, D5, D6, D10, D12) and the decided items below.
+2. Re-run the D3 restart test.
+3. Then present the lock question again, with that evidence.
+
+**D4: prism.**
+
+Captain: "Negative. PRISM mode does not stay on by default, however, the startup configuration just so happens to use it."
+- Prism must be off in the compiled defaults.
+- A prism count that the Captain saved (in the CONFIG blob or the show file) must take effect at startup.
+- What blocks it is `VP_FIX_PRISM_DEFAULT_OFF = true` (`globals.h:669`), which silently overrides any saved prism count.
+
+Implementation direction:
+1. Read the Captain's as-found settings snapshot first to see the saved prism values: `k1_face_engine/s31-truth/sessions/settings-snapshot-asfound-littlefs.bin`, named in registry row 222. Also read the live `:show_state` and `:dump`.
+2. Stop the flag from overriding a user-set prism count.
+3. Make "off by default" come from the compiled prism count, not from a hidden switch. `CONFIG_DEFAULTS.PRISM_COUNT` is 1.0 at `system/globals_config.cpp:90`, and `SECONDARY_PRISM_COUNT` is 1.0 at `globals.h:1236`.
+4. Check the Bloom FE canvas path (`light_mode_bloom.cpp:47`) and the queue crossfade (`.ino:599`) too.
+5. Prove it: restart the board with the startup configuration and capture the trace. Prism must be visible. Then confirm that a device with no saved settings shows no prism.
+
+**D7: lower-edge independence.**
+
+The Captain asked for a recommendation. Independent dual-edge effects are a core product claim (`CLAUDE.md`, "Dual-channel independent effects").
+
+Recommendation (**PROPOSAL, NOT APPROVED**): make the lower edge independent for:
+- **Contrast:** add a secondary `square_iter` and override it in `build_secondary_render_params`.
+- **Chroma:** compute the force-hue state per channel from `rp->CHROMA`, not from the global `chroma_val` / `chromatic_mode` that `knobs.h:58-64` derives from the primary.
+- **Prism saturation:** pass `SECONDARY_SATURATION` at `.ino:1880`.
+
+Persist the new field in the show file with a version bump. Version 1 files must still load, with the new field defaulting to the primary's value.
+
+Bring the secondary base coat (blocked by `VP_FIX_SECONDARY_CLEAN`) to him as its own question. Do not change it unasked.
+
 ## 5. Execution plan
 
 Each step's acceptance is a trace result, not a compile.
@@ -153,11 +211,10 @@ Each step's acceptance is a trace result, not a compile.
 - Do not run `start_noise_cal`.
 - Record CONFIRMED, NOT REPRODUCED or BLOCKED per defect, with the capture file path.
 
-**Step C. Fix plan.** Write it with `/superpowers:writing-plans`. Leave design-level choices to the Captain, offered as visual options. These include:
-- whether edge colour modes should rotate hue even when a palette owns the colour (D1);
-- whether the boot palette lock should stay (D3);
-- whether prism should be unblocked by default and saved (D4);
-- whether the lower edge gets its own `square_iter` and chroma (D7).
+**Step C. Fix plan.** Write it with `/superpowers:writing-plans`. The Captain's decisions in §4a govern it:
+- **D4 is decided.** Make the saved prism count work at startup. Prism stays off in the compiled defaults.
+- **D1 and D7 are recommendations awaiting his sign-off.** Show each as before/after LED captures. Build them only after he approves.
+- **D3 waits** until the other fixes are proven.
 
 Plain bugs need no sign-off; fix them directly:
 - D2: `edge_mode` should set `enabled = (mode != off)`, like the `G` hotkey.
@@ -222,3 +279,4 @@ Plain bugs need no sign-off; fix them directly:
 | Date | Author | Change |
 |---|---|---|
 | 2026-11-23 | agent:claude (VP audit) | Created at the Captain's request when the session's context ran low. |
+| 2026-11-23 | agent:claude (VP audit) | Added §4a, the Captain's decisions: D4 decided (saved prism honoured, compiled defaults off); D3 deferred until the other fixes are proven; D1 and D7 recommendations marked PROPOSAL, NOT APPROVED. Step C updated to match. |
