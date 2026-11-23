@@ -121,11 +121,6 @@ SERIAL_TYPED_CMD("vp_chroma_gate", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0
 SERIAL_TYPED_CMD("vp_fix2", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("vp_prism_off", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("vp_fix3", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0)
-#ifdef K1_VP_AB_V1
-SERIAL_TYPED_CMD("vp_ab_edge", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0)
-SERIAL_TYPED_CMD("vp_ab_lower", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0)
-SERIAL_TYPED_CMD("secondary_square_iter", serial_typed_wrap_secondary, SC_TYPED_ONLY, 0)
-#endif
 SERIAL_TYPED_CMD("vp_bloom_decay", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("vp_fix4", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("vp_hsv_source_sat", serial_typed_wrap_vp_tuning, SC_TYPED_ONLY, 0)
@@ -215,6 +210,7 @@ SERIAL_TYPED_CMD("secondary_photons", serial_typed_wrap_secondary, SC_TYPED_ONLY
 SERIAL_TYPED_CMD("secondary_chroma", serial_typed_wrap_secondary, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("secondary_mood", serial_typed_wrap_secondary, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("secondary_saturation", serial_typed_wrap_secondary, SC_TYPED_ONLY, 0)
+SERIAL_TYPED_CMD("secondary_square_iter", serial_typed_wrap_secondary, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("secondary_prism_count", serial_typed_wrap_secondary, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("secondary_mirror_enabled", serial_typed_wrap_secondary, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("secondary_reverse_order", serial_typed_wrap_secondary, SC_TYPED_ONLY, 0)

@@ -74,15 +74,14 @@ static void k1_palette_edge_rebuild_lut(K1PaletteEdgeVocab* vocab) {
     const float u = (denom > 0.0f) ? (float(s) / denom) : 0.0f;
     float sr, sg, sb;
     k1_palette_vocab_sample(vocab, u, &sr, &sg, &sb);
-#ifdef K1_VP_AB_V1
     {
+      // Normalised palette sample for the edge mixer's nearest-colour lookup.
       const float smx = fmaxf(sr, fmaxf(sg, sb));
       const float k = (smx > 1.0e-6f) ? 1.0f / smx : 0.0f;
       vocab->samp[s][0] = sr * k;
       vocab->samp[s][1] = sg * k;
       vocab->samp[s][2] = sb * k;
     }
-#endif
     float hue01 = 0.0f;
     if (!k1_palette_rgb_hue01(sr, sg, sb, &hue01)) {
       continue;

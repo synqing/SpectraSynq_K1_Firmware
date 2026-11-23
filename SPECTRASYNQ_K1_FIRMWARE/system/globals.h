@@ -674,7 +674,6 @@ inline bool VP_FIX_CHROMAGRAM_SPARSENESS = true;
 // still sets it as an explicit diagnostic.
 inline bool VP_FIX_PRISM_DEFAULT_OFF = false;
 inline bool VP_FIX_BLOOM_DECAY = false;
-#include "k1_vp_ab.h"  // bench-only A/B switches (K1_VP_AB_V1); see that header
 inline bool VP_FIX_HSV_SOURCE_SAT = true;
 inline bool VP_FIX_SECONDARY_CLEAN = true;
 
@@ -1240,6 +1239,9 @@ inline float SECONDARY_PHOTONS = 1.0;
 inline float SECONDARY_CHROMA = 0.0;
 inline float SECONDARY_MOOD = 0.05;
 inline float SECONDARY_SATURATION = 1.00;
+// Lower-edge contrast (decision 2, 2026-11-24). Saved in the show file's extension
+// block; with no saved value it takes the upper edge's CONFIG.SQUARE_ITER at boot.
+inline float SECONDARY_SQUARE_ITER = 1.0f;
 inline float SECONDARY_PRISM_COUNT = 0.0;  // 23 Nov 2026: 0 = prism off by default (see VP_FIX_PRISM_DEFAULT_OFF)
 inline float SECONDARY_INCANDESCENT_FILTER = 0.5;
 inline bool SECONDARY_INCANDESCENT_MODE = false;

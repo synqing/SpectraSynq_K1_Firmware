@@ -16,12 +16,22 @@
 #define K1_SHOW_STATE_MAGIC 0x53534253UL  // 'SBSS' little-endian
 #define K1_SHOW_STATE_VERSION 1U
 
+// Extension block appended AFTER the version-1 CRC (2026-11-24): the lower edge's
+// own contrast. Version-1 readers ignore bytes after the CRC, so older firmware
+// still loads a file that carries it; a file without it (or with a bad block CRC)
+// leaves the lower edge on the upper edge's contrast. Layout: tag (u32), value
+// (f32), CRC-32 of tag+value (u32), all little-endian.
+#define K1_SHOW_STATE_EXT_SQI_TAG 0x31495153UL  // 'SQI1' little-endian
+#define K1_SHOW_STATE_EXT_SQI_BYTES 12u
+
 // Packed on-disk / in-RAM snapshot (channel fields mirror K1ChannelPreset).
 struct K1ShowState {
   K1ChannelPreset primary;
   K1ChannelPreset secondary;
   K1EdgeMixerConfig edge;
   bool enable_secondary;
+  bool has_secondary_square_iter;   // extension block present and valid
+  float secondary_square_iter;      // lower-edge contrast (SECONDARY_SQUARE_ITER)
 };
 
 // Capture live primary + secondary + edge + ENABLE_SECONDARY_LEDS.

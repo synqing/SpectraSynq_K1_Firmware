@@ -4078,6 +4078,8 @@ void parse_command(char* command_buf) {
       USBSerial.println(SECONDARY_MOOD, 6);
       USBSerial.print("SECONDARY_SATURATION: ");
       USBSerial.println(SECONDARY_SATURATION, 6);
+      USBSerial.print("SECONDARY_SQUARE_ITER: ");
+      USBSerial.println(SECONDARY_SQUARE_ITER, 2);
       USBSerial.print("SECONDARY_PRISM_COUNT: ");
       USBSerial.println(SECONDARY_PRISM_COUNT, 2);
       USBSerial.print("SECONDARY_MIRROR_ENABLED: ");

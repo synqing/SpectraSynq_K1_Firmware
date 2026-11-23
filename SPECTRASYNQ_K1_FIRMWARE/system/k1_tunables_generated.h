@@ -6,7 +6,7 @@
 // is excluded — exposing a writer for it would be a control that does nothing.
 #pragma once
 
-#define K1_TUNABLE_COUNT 52
+#define K1_TUNABLE_COUNT 53
 
 inline const K1Tunable K1_TUNABLES[K1_TUNABLE_COUNT] = {
   { "AP_STREAM_ENABLED", K1_TUNE_BOOL, (void*)&AP_STREAM_ENABLED, "" },
@@ -34,6 +34,7 @@ inline const K1Tunable K1_TUNABLES[K1_TUNABLE_COUNT] = {
   { "SECONDARY_PRISM_COUNT", K1_TUNE_F32, (void*)&SECONDARY_PRISM_COUNT, "23 Nov 2026: 0 = prism off by default (see VP_FIX_PRISM_DEFAULT_OFF)" },
   { "SECONDARY_REVERSE_ORDER", K1_TUNE_BOOL, (void*)&SECONDARY_REVERSE_ORDER, "" },
   { "SECONDARY_SATURATION", K1_TUNE_F32, (void*)&SECONDARY_SATURATION, "" },
+  { "SECONDARY_SQUARE_ITER", K1_TUNE_F32, (void*)&SECONDARY_SQUARE_ITER, "" },
   { "SILENCE_DWELL_MS", K1_TUNE_U32, (void*)&SILENCE_DWELL_MS, "continuous quiet (ms) before the plate darkens" },
   { "SILENCE_ENTER_SSL_FRAC", K1_TUNE_F32, (void*)&SILENCE_ENTER_SSL_FRAC, "enter silence below this * SSL (smoothed peak)" },
   { "SILENCE_EXIT_SSL_FRAC", K1_TUNE_F32, (void*)&SILENCE_EXIT_SSL_FRAC, "leave silence above this * SSL (Schmitt gap: exit > enter)" },

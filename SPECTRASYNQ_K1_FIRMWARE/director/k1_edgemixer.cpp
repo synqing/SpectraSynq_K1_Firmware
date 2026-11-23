@@ -978,10 +978,9 @@ static void k1_edge_apply_palette_run(CRGB16* buf, uint16_t count,
   portEXIT_CRITICAL(&k1_edge_config_mux);
 
   const float inv = 1.0f - satRetain;
-#ifdef K1_VP_AB_V1
-  const bool ab_nearest = VP_AB_EDGE_PALETTE;   // read once per strip pass
-  const float ab_drift = ab_nearest ? float(hue_position) : 0.0f;
-#endif
+  // Keep the relation moving: both edges' palette offset drifts with the existing
+  // auto colour-shift phase (read once per strip pass).
+  const float drift = float(hue_position);
   for (uint16_t i = 0; i < count; i++) {
     float amount = config.spatialUniform ? strength
                                          : strength * k1_edge_mask(i, count);
@@ -997,49 +996,38 @@ static void k1_edge_apply_palette_run(CRGB16* buf, uint16_t count,
       continue;
     }
 
-    float u = 0.0f;
-#ifdef K1_VP_AB_V1
-    if (ab_nearest) {
-      // BENCH A/B (decision 1): the pixel's palette place is the nearest of 128
-      // palette samples after brightness is normalised (the 64-bin hue table fills
-      // 12 of 64 bins on palette 40), plus a drift with the auto colour-shift phase.
-      const float inv_mx = 1.0f / mx;
-      const float nr = pr * inv_mx, ng = pg * inv_mx, nb = pb * inv_mx;
-      uint16_t best = 0;
-      float best_d = 1.0e9f;
-      for (uint16_t s = 0; s < K1_PALETTE_EDGE_LUT_SAMPLES; s++) {
-        const float dr = nr - vocab->samp[s][0];
-        const float dg = ng - vocab->samp[s][1];
-        const float db = nb - vocab->samp[s][2];
-        const float d = dr * dr + dg * dg + db * db;
-        if (d < best_d) {
-          best_d = d;
-          best = s;
-        }
+    // The pixel's palette place is the nearest of 128 palette samples after
+    // brightness is normalised (Captain's decision 1, 2026-11-24; the 64-bin hue
+    // table it replaces fills 12 of 64 bins on palette 40, so modes collapsed).
+    const float inv_mx = 1.0f / mx;
+    const float nr = pr * inv_mx, ng = pg * inv_mx, nb = pb * inv_mx;
+    uint16_t best = 0;
+    float best_d = 1.0e9f;
+    for (uint16_t s = 0; s < K1_PALETTE_EDGE_LUT_SAMPLES; s++) {
+      const float dr = nr - vocab->samp[s][0];
+      const float dg = ng - vocab->samp[s][1];
+      const float db = nb - vocab->samp[s][2];
+      const float d = dr * dr + dg * dg + db * db;
+      if (d < best_d) {
+        best_d = d;
+        best = s;
       }
-      u = float(best) / float(K1_PALETTE_EDGE_LUT_SAMPLES - 1) + delta + ab_drift;
-    } else
-#endif
-    {
-      float hue01 = 0.0f;
-      if (!k1_palette_rgb_hue01(pr, pg, pb, &hue01)) {
-        continue;
-      }
-
-      int bin = (int)floorf(hue01 * float(K1_PALETTE_EDGE_HUE_BINS));
-      if (bin < 0) bin = 0;
-      if (bin >= (int)K1_PALETTE_EDGE_HUE_BINS) {
-        bin = (int)K1_PALETTE_EDGE_HUE_BINS - 1;
-      }
-      u = vocab->hue_to_u[bin] + delta;
     }
+    float u = float(best) / float(K1_PALETTE_EDGE_LUT_SAMPLES - 1) + delta + drift;
     u -= floorf(u);
     if (u < 0.0f) u += 1.0f;
 
     float sr, sg, sb;
     k1_palette_vocab_sample(vocab, u, &sr, &sg, &sb);
     const float smx = (sr > sg) ? ((sr > sb) ? sr : sb) : ((sg > sb) ? sg : sb);
-    if (smx > 1.0e-6f) {
+    // A near-black palette position (max channel below a quarter) carries no
+    // reliable tint: rescaling it to the pixel's brightness would show a bright
+    // colour the palette only has as a shadow (e.g. the violet-red passing tint
+    // in palette 40's dark violet-to-gold stretch). The pixel keeps its own colour.
+    if (smx < 0.25f) {
+      continue;
+    }
+    {
       const float scale = mx / smx;
       sr *= scale;
       sg *= scale;

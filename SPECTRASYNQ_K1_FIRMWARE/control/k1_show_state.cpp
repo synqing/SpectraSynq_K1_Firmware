@@ -171,6 +171,8 @@ K1ShowState k1_show_state_capture_live() {
   state.secondary = k1_queue_capture_live(true);
   state.edge = k1_edgemixer_config();
   state.enable_secondary = ENABLE_SECONDARY_LEDS;
+  state.has_secondary_square_iter = true;
+  state.secondary_square_iter = SECONDARY_SQUARE_ITER;
   return state;
 }
 
@@ -179,6 +181,11 @@ void k1_show_state_apply(const K1ShowState& state) {
   k1_queue_apply_fields(true, state.secondary);
   k1_edgemixer_set_config(state.edge);
   ENABLE_SECONDARY_LEDS = state.enable_secondary;
+  // Bit-pattern finite test: an isfinite() here may fold to true under -ffast-math.
+  if (state.has_secondary_square_iter && k1_persist_float_finite(state.secondary_square_iter)) {
+    const float v = state.secondary_square_iter;
+    SECONDARY_SQUARE_ITER = v < 0.0f ? 0.0f : (v > 10.0f ? 10.0f : v);
+  }
 }
 
 size_t k1_show_state_encode(const K1ShowState& state, uint8_t* out, size_t out_cap) {
@@ -207,6 +214,20 @@ size_t k1_show_state_encode(const K1ShowState& state, uint8_t* out, size_t out_c
   const uint32_t crc = show_crc32(payload_start, payload_len);
   if (!write_bytes(cursor, remaining, &crc, sizeof(crc))) {
     return 0;
+  }
+  if (state.has_secondary_square_iter) {
+    // Extension block after the version-1 CRC (see k1_show_state.h).
+    uint8_t* ext_start = cursor;
+    const uint32_t tag = K1_SHOW_STATE_EXT_SQI_TAG;
+    const float value = state.secondary_square_iter;
+    if (!write_bytes(cursor, remaining, &tag, sizeof(tag)) ||
+        !write_bytes(cursor, remaining, &value, sizeof(value))) {
+      return 0;
+    }
+    const uint32_t ext_crc = show_crc32(ext_start, static_cast<size_t>(cursor - ext_start));
+    if (!write_bytes(cursor, remaining, &ext_crc, sizeof(ext_crc))) {
+      return 0;
+    }
   }
   return static_cast<size_t>(cursor - out);
 }
@@ -246,7 +267,22 @@ bool k1_show_state_decode(const uint8_t* data, size_t len, K1ShowState* out) {
   if (show_crc32(payload_start, payload_len) != crc) {
     return false;
   }
-  // Trailing bytes are ignored (forward-compat padding).
+  // Trailing bytes are ignored (forward-compat padding), except the lower-edge
+  // contrast extension block when its tag and CRC check out.
+  state.has_secondary_square_iter = false;
+  if (remaining >= K1_SHOW_STATE_EXT_SQI_BYTES) {
+    const uint8_t* ext_start = cursor;
+    uint32_t tag = 0, ext_crc = 0;
+    float value = 0.0f;
+    if (read_bytes(cursor, remaining, &tag, sizeof(tag)) &&
+        read_bytes(cursor, remaining, &value, sizeof(value)) &&
+        read_bytes(cursor, remaining, &ext_crc, sizeof(ext_crc)) &&
+        tag == K1_SHOW_STATE_EXT_SQI_TAG &&
+        show_crc32(ext_start, sizeof(tag) + sizeof(value)) == ext_crc) {
+      state.has_secondary_square_iter = true;
+      state.secondary_square_iter = value;
+    }
+  }
   state.enable_secondary = (enable != 0);
   *out = state;
   return true;
@@ -279,6 +315,9 @@ bool k1_show_state_save() {
 }
 
 bool k1_show_state_load() {
+  // Boot only (init_fs). Until a saved value says otherwise, the lower edge takes
+  // the upper edge's contrast, which is what it used before it had its own.
+  SECONDARY_SQUARE_ITER = CONFIG.SQUARE_ITER;
   File file = LittleFS.open(K1_SHOW_STATE_FILE, FILE_READ);
   if (!file) {
     return false;

@@ -1867,14 +1867,10 @@ void led_thread(void* arg) {
           sp = build_secondary_render_params();
           push_render_params(&sp);
           vp_render_secondary_channel = true;
-#ifdef K1_VP_AB_V1
-          if (VP_AB_LOWER_OWN) {
-            // BENCH A/B (decision 2): the lower edge's force-hue state from its own
-            // chroma; restore_render_runtime() puts the primary's back after the pass.
-            chromatic_mode = SECONDARY_CHROMA >= 0.95f;
-            chroma_val = chromatic_mode ? SQ15x16(1.0f) : SQ15x16(SECONDARY_CHROMA * 1.05263157f);
-          }
-#endif
+          // The lower edge's force-hue state from its own chroma (decision 2,
+          // 2026-11-24); restore_render_runtime() puts the primary's back after the pass.
+          chromatic_mode = SECONDARY_CHROMA >= 0.95f;
+          chroma_val = chromatic_mode ? SQ15x16(1.0f) : SQ15x16(SECONDARY_CHROMA * 1.05263157f);
 #ifdef K1_EFFECT_FRAMEWORK_V1
           render_channel_via_framework(SECONDARY_LIGHTSHOW_MODE, secondary_channel);
 #else
@@ -1886,13 +1882,8 @@ void led_thread(void* arg) {
           && !secondary_channel.effect->bloom_motion.active
 #endif
          ) {
-#ifdef K1_VP_AB_V1
-            // BENCH A/B (decision 2): the lower edge's prism uses its own saturation.
-            apply_prism_effect(SECONDARY_PRISM_COUNT, 0.25,
-                               VP_AB_LOWER_OWN ? SECONDARY_SATURATION : CONFIG.SATURATION);
-#else
-            apply_prism_effect(SECONDARY_PRISM_COUNT, 0.25);
-#endif
+            // The lower edge's prism uses its own saturation (decision 2, 2026-11-24).
+            apply_prism_effect(SECONDARY_PRISM_COUNT, 0.25, SECONDARY_SATURATION);
           }
 
           // Effects-queue crossfade: blend the incoming secondary state over
