@@ -1,0 +1,224 @@
+---
+abstract: "Handover and execution brief, 23 Nov 2026: visual-pipeline control audit on the S31-Zero bench (k1_s31_zero_bench_trace2). The code audit is done and nothing is fixed. Next: prove each defect on the board with the two-edge render trace, then fix, build, flash and re-capture. Starts with the skills to load; ends with known pitfalls."
+---
+
+# Visual-pipeline controls: handover brief for the next agent
+
+## Update, 23 Nov 2026 (orchestrating session): read this before the plan below
+
+Paired simulator runs already tested most of the audit's claims. Read `VP-SIM-RESULTS.md` in this folder first.
+- **Do not prove defects on the unit with live-microphone hue histograms.** Use the paired S31 simulator runs:
+  `/Volumes/SCPP-Blender/bench/video_phase/k1_face_engine/s31-truth/tools/run_vp.py` (one setting changed per run,
+  byte-exact, set `K1_ESP_EMU` to the pinned esp-emu). Confirm on the unit only what the simulator cannot show.
+- **Shown in the simulator:** D2 (both halves), D4, D6 (routing), lower-edge mood/chroma/saturation dead, upper-edge
+  mood leaking into the lower edge, chroma and saturation dead in Bloom Response.
+- **Not reproduced:** D1 on the Captain's palettes 42/36 (all six edge modes differ from each other, palette on and
+  off); D9's "Bloom ignores mood" (mood changes every frame).
+- **D3 settled on the unit for the lower edge:** after a restart it kept palette 36, not the lock's 40. The saved
+  show file wins.
+- **`:show_state` answers "Bad command" on this image** although it is in the command table. Use
+  `:secondary_status`; there is no readback of the upper edge's palette mode.
+- **The unit holds the Captain's saved settings** (snapshot and restore record:
+  `k1_face_engine/s31-truth/settings.json`, `results/startup-verify.json`). Any unit test changes them: finish with
+  `s31-truth/tools/restore_startup.py set`, `restart`, `verify`.
+- Picture page of every paired run: `k1_face_engine/s31-truth/vp-audit/page/index.html`.
+
+## 1. Load these first, in this order
+
+Load every skill the Captain named for this lane. Each line says what the skill is for here.
+
+| # | Invoke | Why |
+|---|---|---|
+| 1 | `/context-stack` | Loads global rules, the repo's `AGENTS.md` / `CLAUDE.md` / `AGENT_OS.md`, `.claude/CLAUDE.md`, `progress.md`, `docs/spec-index.md` and the registry, in that order, before acting. |
+| 2 | `/firmware-c-cpp` | Master router for K1 C/C++ work. It sends you to the ESP32 references and the repo `AGENTS.md`. |
+| 3 | `/firmware-profiling` | Needed when a fix touches the render loop or the per-pixel edge code: measure frame time before and after. |
+| 4 | `/superpowers:writing-plans` | Write the fix plan as a file before editing code. Keep every task in section 5 in full; plans are never compressed (Captain's mandate). |
+| 5 | `/thinking-red-team` | Attack each fix before flashing: what else reads this variable? What does the restart order do to it? |
+| 6 | `/thinking-second-order` | Several "fixes" change shipping behaviour, for example lifting the palette lock or unblocking prism. Think through what each one causes downstream. |
+| 7 | `/thinking-map-territory` | The audit is a map. The board is the territory. Every finding stays "code says" until a trace confirms it. |
+| 8 | `/context-engineering-router` | Only if you split work across subagents, or the session starts losing context. |
+| 9 | `/workflows` | **Not in the skill list under this name.** The closest are `spectrasynq-workflow` (start or resume governed engineering work) and `workflow-authoring` (Workflow tool scripts only). Use `spectrasynq-workflow`. Do not guess another name. |
+
+Also required by repo and global rules for this kind of work:
+- `bench-hub`: before any flash, monitor or port use on the S31.
+- `instrument-not-captain-eyes`: score the LED capture. Never ask the Captain to look at the plate.
+- `k1-firmware-change-gate`: before editing firmware.
+- `k1-colour-truth`: palette and colour investigation.
+- `k1-measurement-discipline`: before any capture or A/B verdict.
+- `sensorybridge-doctrine`: repo `.claude/CLAUDE.md` requires it for visual-pipeline changes.
+- `esp32-render-path-safety`: no heap use in the render loop.
+- `systematic-debugging`: root cause before fixing.
+- `ship-path-required`, `plain-english-work-summaries`, `no-reapprove-already-given`: reporting rules.
+
+Tools:
+- Bash with `/usr/bin/git` and `/usr/bin/grep`.
+- Read and Edit for source.
+- The context-mode tools for large outputs.
+- `deja` `context_search` for past sessions (history up to 10 Nov 2026 only).
+- No browser or Wi-Fi tooling: Wi-Fi is banned for K1 control. BLE-MIDI or USB serial only.
+
+## 2. Objective
+
+The Captain reports that several visual-pipeline controls do not load or take effect:
+- edge spatial;
+- edge on/off;
+- the EdgeMixer colour modes: analogous, complementary, split, veil, triadic, tetradic;
+- palette mode on/off;
+- prism count;
+- each light-show mode's master controls: photons, chroma, mood, saturation, square_iter (contrast), mirror, reverse, base coat.
+
+He suspects the cause is the order in which these settings are stored, overridden and read.
+
+The job:
+1. Prove each defect on the S31 bench using the two-edge render trace.
+2. Fix the confirmed ones without breaking anything else.
+3. Build, flash to the S31 bench, and confirm each fix with a new trace.
+4. Report in plain English with the ship path.
+
+## 3. Where things stand
+
+**Status:**
+- Done: a read-only code audit.
+- Not done: no fix, no build, no flash, no device test from this lane.
+- Audit report: `docs/forensics/runtime-evidence/20261123-vp-audit/VP-CONTROL-MAP.md`, in this folder. Read it in full. It holds the per-control map, the render-path diagram, the boot order, the defect list with file:line, and one proposed device test per defect.
+- Both files in this folder are uncommitted.
+
+**Source and target:**
+- Repo: `/Users/spectrasynq/SpectraSynq_K1_Firmware-s31-bench`. This is a git worktree that already exists. Work on a branch inside it; never create another worktree or clone.
+- Branch: `lane/k1-s31-bloom-truth`, HEAD `ea876e89`. The firmware content is merge `c011fe26`, unchanged to HEAD (checked).
+- Env: `k1_s31_zero_bench_trace2`. It extends `k1_s31_zero_bench_ws2812`, then `k1_fe_bench_b489`, `k1_fe`, `k1_main_rpl_im69d` and `k1_hardware`.
+- **The S31 is built by `targets/esp32s31/build.sh <env>` (ESP-IDF 6.1), never PlatformIO.** Resolved flags are in `targets/esp32s31/build/k1_s31_zero_bench_trace2/k1_profile.cmake`.
+- Board: S31-Zero bench, MAC `1c:29:04:d0:af:fa`. The port name drifts (`/dev/cu.usbmodem12401` or `112401`); the MAC is the truth.
+- Flash script: `docs/forensics/runtime-evidence/20261117-s31-qualify/tools/flash_s31z.sh` (esptool `--no-stub`, `--after watchdog-reset`).
+- Registry rows: `docs/hardware/device-build-registry.md:34` and `:222`. Update the deployed-state row after every flash.
+
+**Code facts that steer the work** (detail and line numbers are in the audit):
+- Compiled in:
+  - `K1_EDGE_PALETTE_HONOUR_V1`: the edge mixer shifts palette position, not hue, while palette mode is on.
+  - `K1_FE_BLOOM_PITCH_PULSE`: the FE Bloom motion path.
+  - The single-wire 8-bit output path.
+- Not compiled:
+  - `K1_STM`, `K1_EFFECT_FRAMEWORK_V1`, Lever-2/WS2816, `K1_TUNABLE_REGISTRY_V1` (no `:tune`), and all `network/` code.
+  - The control facade is compiled but nothing calls it.
+  - Encoders are off.
+- Boot order:
+  1. `load_config()`.
+  2. The palette lock: palette 40, palette mode on for both edges (`bridge_fs.h:443`).
+  3. `k1_show_state_load()` (`bridge_fs.h:737`), which rewrites all 15 fields per edge plus the edge settings and the secondary-enable flag. The saved show therefore wins over the lock.
+- What survives a restart:
+  - Primary settings: the CONFIG save, except palette index and mode, which the lock and the show file overwrite.
+  - Secondary and edge settings: `save_show` only.
+  - `secondary_control`, the `VP_FIX_*` flags and the smart director: never saved.
+
+## 4. Ranked defects to prove, then fix
+
+Numbering matches the audit's §4.
+1. **D1.** Edge colour modes collapse while palette mode is on, and palette mode is forced on at boot (`k1_edgemixer.cpp:965-1040`, `:1134-1145`, `:1192-1200`).
+2. **D2.** `edge_mode=<colour>` does not re-enable the mixer (`serial_cmd_handlers.cpp:1168-1182`; the `G` hotkey at `serial_menu.cpp:344` does). `smart_scene=off/assist` sets strength to 0 (`serial_menu.cpp:1081`, `:1094`).
+3. **D3.** The saved show overrides the boot palette lock. Edge and secondary settings are RAM-only unless `save_show` is run.
+4. **D4.** Prism is blocked by `VP_FIX_PRISM_DEFAULT_OFF` (`globals.h:669`). It defaults to true, is never saved, and is checked at `.ino:599`, `:1812`, `:1875` and `light_mode_bloom.cpp:47`.
+5. **D5.** The prepared-show receiver swallows the hotkey `P` (`k1_prsm.cpp:123-130`). A non-text byte, or `P`,`R`,x typed within 200 ms, locks out every command until `:prsm_exit` (`k1_prsm_rx.cpp:158-176`).
+6. **D6.** Palette commands route unevenly:
+   - `palette_mode` goes to the secondary edge when `secondaryMode` is on (`serial_cmd_handlers.cpp:161-181`).
+   - `palette_index` forces primary palette on (`:183-195`).
+   - `secondary_palette_index` does not turn secondary palette on (`:1667`).
+7. **D7.** The lower edge is not fully independent:
+   - `SQUARE_ITER` has no secondary value (`render_params.cpp:42-58`).
+   - `chroma_val` and `chromatic_mode` come from `CONFIG.CHROMA` only (`knobs.h:58-64`).
+   - Secondary prism uses the primary saturation (`.ino:1880`).
+   - Secondary base coat is off while `VP_FIX_SECONDARY_CLEAN` is set (`led_utilities.h:3344`).
+8. **D8.** `palette_chroma_colour_with_offset` ignores its `chroma` argument (`lightshow_modes.h:408`).
+9. **D9.** On FE motion, Bloom ignores mood, saturation, chroma and prism. Turning mirror off swaps the renderer instead of un-mirroring (`light_mode_bloom.cpp:27-57`, `:175`).
+10. **D10.** When a queued preset lands, all 15 fields are rewritten from the queue-time copy (`k1_effect_queue.cpp:206-210`, `:294`).
+11. **D11.** Under smart-director autonomy, the primary edge mixer checks `CONFIG.PALETTE_MODE_ENABLED` instead of what the effect rendered with.
+12. **D12.** The primary edge pass only runs when the secondary edge is enabled (`.ino:1837` encloses `:1925-1931`).
+
+## 5. Execution plan
+
+Each step's acceptance is a trace result, not a compile.
+
+**Step A. Orient and identify the board.**
+1. Run the section 1 skills.
+2. Read `VP-CONTROL-MAP.md` and registry rows 34 and 222.
+3. Run `bench-hub` and match the MAC before any port use. Opening the port resets this chip, and RAM-only settings are lost.
+4. Read back `:build`; expect `git=8fe4fd35 epoch=1795389791`.
+5. Read the starting state: the `VPS` status line, `:secondary_status`, an edge echo (`:edge_strength=<current>` prints the full edge status) and `:show_state`. Save it all to a dated scratch folder from `ssq_storage.py scratch "<task>"`.
+
+**Step B. Prove each defect, before changing any code.**
+- Keep one serial session open for the whole run.
+- Use the tests in the audit's §4. Arm with `:rtrace_arm=<seconds>[,<every_n>]` and read with `:rtrace_dump`. The dump holds both edges' final 8-bit bytes before `FastLED.show()`; capacity is 2,000 frames.
+- Use one fixed music track and A/B/A ordering.
+- Score with invariants: a 24-bucket hue histogram per edge, left/right symmetry about LED 79/80, the dark-pixel floor, and the hue gap between the two edges. The mic is live, so frames never repeat exactly.
+- D3 needs a restart, with and without `save_show`. It settles whether the lock or the saved show wins on this unit.
+- Do not run `start_noise_cal`.
+- Record CONFIRMED, NOT REPRODUCED or BLOCKED per defect, with the capture file path.
+
+**Step C. Fix plan.** Write it with `/superpowers:writing-plans`. Leave design-level choices to the Captain, offered as visual options. These include:
+- whether edge colour modes should rotate hue even when a palette owns the colour (D1);
+- whether the boot palette lock should stay (D3);
+- whether prism should be unblocked by default and saved (D4);
+- whether the lower edge gets its own `square_iter` and chroma (D7).
+
+Plain bugs need no sign-off; fix them directly:
+- D2: `edge_mode` should set `enabled = (mode != off)`, like the `G` hotkey.
+- D6: make `secondary_palette_index` match the primary.
+- D5: stop swallowing `P`, for example by only starting frame scanning at `PRSM` with a timing guard. Check the host tests that drive `k1_prsm_rx.cpp` first.
+- D12: move the primary edge pass out of the secondary-only block.
+
+**Step D. Implement, build, flash and confirm.**
+1. Make one fix at a time, small diffs, no heap use in the render path.
+2. Build with `targets/esp32s31/build.sh k1_s31_zero_bench_trace2`.
+3. Repo `pytest` where it applies.
+4. Flash with `flash_s31z.sh` after matching the MAC.
+5. Read back `:build`.
+6. Re-run that defect's trace test once, plus a no-regression trace of the edge-off baseline.
+7. Update the registry row.
+8. Commit on a branch inside this worktree after the gate passes.
+
+**Step E. Report to the Captain.** Plain English: what is fixed and proved by trace, what is left, and the ship path (on silicon, remaining numbered steps, who acts, what flash means shipped).
+
+## 6. Known pitfalls
+
+**Wrong-target risks**
+- **Wrong build system.** The S31 image comes from `targets/esp32s31/build.sh`. A PlatformIO build of the same env is not the flashed artefact. Never flash `k1_fe` or any S3 env to the S31.
+- **Wrong board or port.** Port names drift. Match the MAC `1c:29:04:d0:af:fa`; never switch ports on your own or touch other boards.
+- **The board doesn't start after flashing.** After an RTS reset the app may not start; use `--after watchdog-reset`. Use `--no-stub`.
+
+**Settings that vanish or get overridden**
+- **Opening the port resets the chip.** RAM-only settings disappear: edge, secondary, `VP_FIX`, `secondary_control`. Set them and capture in the same session, or `save_show` first.
+- **The receiver locks.** Never send binary bytes. Avoid typing hotkeys `P` then `R`. If you see `PRSM_SESSION: locked`, wait more than 200 ms, then send `:prsm_exit`.
+- **Palette state at boot is decided by the saved show, not the lock.** Read the state back after every restart before trusting a test.
+- **The effects queue.** If queue mode (`U`) is on, or a transition is running, serial setters can be undone when the queued preset lands. Turn queue mode off for tests.
+
+**Reading the code correctly**
+- **Edge echo against reality.** `EDGE_MODE` can show a colour mode while `EDGE_EFFECTIVE_*` says `off` (mixer disabled or strength 0) or `blocked:vocab_cold`. Trust the effective line and the trace.
+- **The facade is dead code here.** Its `primary.*`, `edge.*` and `secondary.enabled` handlers cannot be reached on this image. Do not "fix" through them or test through them.
+- **No `:tune` on this image** (`K1_TUNABLE_REGISTRY_V1` is not defined). Base-coat intensity is set only with hotkeys `l` / `L`.
+- **Comments in the code are wrong in places.** `render_params.h` says the secondary edge reads the primary palette; the helpers actually read the secondary globals directly. Read the code, not the comment.
+
+**Measuring correctly**
+- **Live mic.** Byte-for-byte A/B comparisons are meaningless. Use the invariants in Step B and A/B/A ordering.
+- **Your own method first.** If a test shows no effect, check the tap, the session state and the boot state before blaming the firmware.
+
+**Captain's standing rules**
+- No planted-fault or mutation testing, and no repeated full-suite reruns. One real test per change. Batch anything the Captain must run into one script.
+- Never auto-fire `start_noise_cal`. Never ask the Captain to look at the LEDs.
+- Never re-ask for approval already given. Don't stop to send status-only messages.
+
+**Shell traps on this Mac**
+- `git` is a wrapper: use `/usr/bin/git`.
+- `grep` is ripgrep: use `/usr/bin/grep` for `-P` / `--include`.
+- `curl` and foreground `sleep` are blocked.
+- Use `/opt/homebrew/opt/python@3.13/bin/python3.13`.
+- No new top-level folders. Scratch goes through `ssq_storage.py scratch`.
+
+**Scope**
+- No Wi-Fi paths for K1 control.
+- Do not touch parked lanes.
+- Change only what is needed to fix these controls.
+
+## Changelog
+
+| Date | Author | Change |
+|---|---|---|
+| 2026-11-23 | agent:claude (VP audit) | Created at the Captain's request when the session's context ran low. |
