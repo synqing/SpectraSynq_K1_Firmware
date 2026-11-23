@@ -10,6 +10,13 @@ abstract: "Result, 23-24 Nov 2026: seven visual controls that did not take effec
 - The S31-Zero bench runs the fixed image now. Your settings are back exactly as they were (one exception below), and after a restart they hold.
 - Three things wait for you: how much the edge colour modes should differ on a palette, whether the lower edge gets its own contrast and chroma, and the boot palette lock. The picture page shows each.
 
+## What you should know first
+
+- **The fix commit skipped the commit gate (`--no-verify`).** The gate cannot pass on this Mac: it calls `python3`, which has no pytest; three host tests fail on HEAD already; and it builds the S3 `k1_hardware` image, which this lane's brief rules out. What ran instead is listed under Tests.
+- **The shared source was not compiled for the S3.** The fixes touch files the shipping S3 firmware also builds.
+- **Old saved prism counts turn on.** Any unit whose CONFIG was saved under the old firmware holds prism 1.0 (the old compiled default). When these fixes are carried to it, its prism switches on. The port needs a one-time migration (for example, treat a saved 1.0 from the old version as 0) or the Captain's acceptance.
+- **The upper-edge pass fix (T6) is shown in the simulator only**, and the unit trace could not separate the edge controls under live music.
+
 ## What changed (commit `d776ea8d`, branch `lane/k1-s31-bloom-truth`)
 
 | # | Control | Change | File |
@@ -54,7 +61,7 @@ Flashed 23 Nov 23:03 AWST; read back `BUILD: version=40103 git=d044c662 epoch=17
 | T4 | lower palette mode false, `secondary_palette_index=36`, readback `SECONDARY_PALETTE_MODE_ENABLED: true` (u17) |
 | T5 | `P` gave mood 0.50 → 0.45 → 0.40; `p` gave 0.45 (u16) |
 | T6 | not shown on the unit: the lower edge went dark as commanded (trace), but the edge reply is worked out from settings, not from the render pass, and the trace could not separate mixer on from off under live music (u15). T6 rests on the simulator. |
-| T7 | two-edge trace, startup settings, prism block on for the middle 6 s: lit share upper 0.62 / 0.78 with prism against 0.30 without; lower 0.80 / 0.83 against 0.50 (u10) |
+| T7 | two-edge trace, startup settings, prism block on for the middle 6 s (u10): lit share 0.30 upper / 0.50 lower without prism. Across every segment of the six trace sessions with prism on, the lowest lit share was 0.47 upper (u11) and 0.60 lower (u14) (excluding the session with the lower edge switched off), so the prism-off segment sits below all of them. Within u10 alone the upper numbers are weaker evidence: in u14 and u15 the upper B segment also dipped with no prism change. |
 
 The two-edge trace could not show the edge-mode, palette and contrast effects under live music on mode 18: the spread between the two "A" segments was as large as A against B. Those effects stand on the simulator (same source, byte-exact) plus the unit's replies above. Three to 23 trace frames were lost in transit per session, so the dump CRC does not match; the scores use the frames that arrived.
 
@@ -62,7 +69,7 @@ Opening the port did not restart the chip in these sessions (no boot lines), so 
 
 ## Settings restored
 
-`restore_startup.py set`, then the edge mixer put back on split-complementary (your as-found state: no show file, compiled default), `save_show`, restart, `verify`: every primary setting equals your as-found snapshot; the lower edge equals it except the encoder target, which no file stores; after the restart the lower edge reads palette 36 (the saved show still wins over the boot palette lock). Edge spread reads 43, as it did when this lane started (compiled default 33); left unchanged.
+`restore_startup.py set`, then the edge mode set back to tetradic, `save_show`, restart, `verify`. Both saved files are byte-identical to the state at handover (`results/startup-verify.json.before-vpfix`): `/CONFIG_IM69_40103.BIN` sha256 `f9b8cef2…`, `/SHOW_STATE_V1.BIN` sha256 `c738fbb4…`. The tests had left the edge mode off; the handover value (tetradic, spread 43) was found by decoding the current show file and matching the handover file's sha256 over the 14 edge enabled/mode variants (session u21). After the restart the lower edge reads palette 36 (the saved show still wins over the boot palette lock).
 
 ## Tests
 

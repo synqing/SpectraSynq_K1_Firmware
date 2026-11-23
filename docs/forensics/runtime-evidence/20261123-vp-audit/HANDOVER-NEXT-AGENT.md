@@ -4,6 +4,10 @@ abstract: "Handover and execution brief, 23 Nov 2026: visual-pipeline control au
 
 # Visual-pipeline controls: handover brief for the next agent
 
+## Update, 24 Nov 2026 (VP fix lane): seven fixes done; read `RESULT.md` first
+
+The plain bugs and the prism decision are fixed (commit `d776ea8d`), proved by paired simulator runs and confirmed on the S31-Zero unit, which now runs that image; the Captain's saved files are byte-identical to handover. Plan: `FIX-PLAN.md`. Result, open decisions and ship path: `RESULT.md`. Decision pictures: https://claude.ai/artifact/DjgzVsraEuYp85ECKgvufJ. Prototypes for D1 and D7 (simulator only): branch `wip/vp-proto-20261123`. Not done: D10, D11, the D1/D7/D3 decisions (waiting for the Captain). Pitfall found: `targets/esp32s31/build.sh` does not pick up a `platformio.ini` flag change until CMake reconfigures (touch `targets/esp32s31/CMakeLists.txt`). Opening the port did not restart the chip in these sessions.
+
 ## Update, 23 Nov 2026 (orchestrating session): read this before the plan below
 
 Paired simulator runs already tested most of the audit's claims. Read `VP-SIM-RESULTS.md` in this folder first.
