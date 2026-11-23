@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """A/B bench for the Captain's open visual decisions on the S31-Zero (k1_s31_zero_bench_ab image).
 
+RETIRED 2026-11-24: decisions 1 and 2 were adopted (commit e91e44f0) and the A/B image and its switches
+were removed; kept as history only. Note: its palette, chroma and contrast commands DO save CONFIG after
+5 s (save_config_delayed), despite what the page said.
+
     /opt/homebrew/bin/python3.14 ab_bridge.py            # then open http://127.0.0.1:8791/
 
 Holds the unit's USB serial port (found by its MAC; refuses any other count than one match) and serves

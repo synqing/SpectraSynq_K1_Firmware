@@ -1,10 +1,22 @@
 ---
-abstract: "Result, 23-24 Nov 2026: seven visual controls that did not take effect on the S31-Zero bench are fixed (commit d776ea8d on lane/k1-s31-bloom-truth), each proved by paired S31 simulator runs that are byte-exact before and after, and confirmed on the unit by the firmware's own replies and, for prism, by the two-edge trace. The Captain's settings are restored and verified. Edge-mode spread, lower-edge independence and the palette lock are open decisions, shown as pictures."
+abstract: "Result, 23-24 Nov 2026: seven visual controls that did not take effect on the S31-Zero bench are fixed (d776ea8d), the boot palette lock is removed (91c8e4b0), and the Captain's decisions 1 and 2 are built in (e91e44f0): edge modes on a palette by nearest palette colour plus drift, and the lower edge's own contrast, chroma and prism saturation. Proved by paired S31 simulator runs and confirmed on the unit; the unit runs e91e44f0 with the Captain's locked-in settings, verified byte-exact."
 ---
 
 # Visual-pipeline controls: what was fixed and how it was proved
 
-## In plain English
+## Update, 24 Nov 2026 02:4x AWST: all three decisions done
+
+- **Decision 3, boot palette lock:** removed (Source: Captain, 2026-11-24 (+08) -- "Boot palette lock need not continue to exist. Boot config is whatever the saved light show mode(s) configuration is"). Commit `91c8e4b0`. A unit with nothing saved still starts on palette 40 (compiled defaults); the simulator's no-settings run is byte-identical.
+- **Decisions 1 and 2:** built in (Source: Captain, 2026-11-24 (+08) -- "Okay let's go with all the proposals and take it from there"). Commit `e91e44f0`; the A/B switches, their two images and the dashboard's purpose are retired (`ab/` kept as history).
+  - Edge modes on a palette: nearest of 128 palette colours, plus drift with the auto colour shift, plus one addition the prototype lacked: palette positions with max channel below 0.25 are skipped. Without it your 19 Aug palette rule's test failed (triadic, one pixel 20.75° off palette 40, limit 15°: a near-black violet-red passing tint shown bright). With it every mode passes (max 6.7°). Palette 40 separation, average of 15 mode pairs (of 255): today 4.23 lower / 4.49 upper, final 5.04 / 5.96; closest pair today 0.25, final 1.66.
+  - Lower edge's own settings: contrast (`:secondary_square_iter`, in `:secondary_status`), chroma, prism saturation. Lower-edge runs equal the tested B byte-exact. Bloom Response contrast is now per edge.
+  - Lower-edge contrast is saved in a CRC'd block after the show file's version-1 CRC, not by a version bump (a bump would make older firmware refuse the whole file). Host test on the real save/load code: block restored, stripped, bad CRC, non-finite value, no file (7 cases).
+- **Your locked-in settings** (Source: Captain, 2026-11-24 (+08) -- "the current configuration is the one to lock in"): snapshotted byte-exact before the flash (`s31-truth/sessions/settings-snapshot-locked-20261124-*`, CONFIG `9c55159b…`, show `af661962…`), byte-identical after flash and restart, and `restore_startup.py verify` finds every value equal. `s31-truth/settings.json` (schema 2) now describes this look, edge mixer included, so restores and the simulator's baseline use it.
+- **Correction:** the A/B dashboard said nothing on it was saved. Its palette, chroma and contrast commands do save CONFIG after 5 s. Your locked-in save came after, so nothing is lost.
+- **Your lower-edge contrast:** your show file was saved by the A/B firmware, which had no slot for it, so the lower edge takes the upper's contrast (2). A different lower contrast needs setting once more and `save_show` on this firmware.
+- **Unit:** `BUILD: version=40103 git=7ea71add epoch=1795457892 env=k1_s31_zero_bench_trace2` (tree identical to `e91e44f0`). Host suite: 2,102 passed, 1 failed (S3 audio qualification, fails identically on HEAD).
+
+## In plain English (23 Nov)
 
 - Seven controls that did nothing, or hit the wrong edge, now work: edge colour modes switch the mixer back on, the smart scene no longer leaves the edges dark, `palette_mode` changes the upper edge, choosing a lower-edge palette switches that palette on, the `P` key lowers mood, the edge mixer still colours the upper edge when the lower edge is off, and your saved prism count shows at startup.
 - The S31-Zero bench runs the fixed image now. Your settings are back exactly as they were (one exception below), and after a restart they hold.

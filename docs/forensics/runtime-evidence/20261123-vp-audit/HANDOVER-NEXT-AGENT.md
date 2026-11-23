@@ -4,7 +4,11 @@ abstract: "Handover and execution brief, 23 Nov 2026: visual-pipeline control au
 
 # Visual-pipeline controls: handover brief for the next agent
 
-## Update, 24 Nov 2026 (VP fix lane): seven fixes done; read `RESULT.md` first
+## Update, 24 Nov 2026 02:4x AWST: all decisions done; read `RESULT.md` first
+
+D1, D3 and D7 are decided and built in (`91c8e4b0`, `e91e44f0`); the unit runs `e91e44f0` with the Captain's locked-in settings (`s31-truth/settings.json` schema 2 and `sessions/settings-snapshot-locked-20261124-*`). Restore and verify against those, never the 23 Nov list. Still open: D10 (queued presets undoing commands), D11 (smart-director autonomy), the S3 port (needs the Captain's go; include a one-time reset of saved prism 1.0 from old firmware). Cursor's serial monitor may hold the unit's port (`lsof -n | grep usbmodem`); do not close another app's session.
+
+## Update, 24 Nov 2026 (VP fix lane): seven fixes done
 
 The plain bugs and the prism decision are fixed (commit `d776ea8d`), proved by paired simulator runs and confirmed on the S31-Zero unit, which now runs that image; the Captain's saved files are byte-identical to handover. Plan: `FIX-PLAN.md`. Result, open decisions and ship path: `RESULT.md`. Decision pictures: https://claude.ai/artifact/DjgzVsraEuYp85ECKgvufJ. Prototypes for D1 and D7 (simulator only): branch `wip/vp-proto-20261123`. Not done: D10, D11, the D1/D7/D3 decisions (waiting for the Captain). Pitfall found: `targets/esp32s31/build.sh` does not pick up a `platformio.ini` flag change until CMake reconfigures (touch `targets/esp32s31/CMakeLists.txt`). Opening the port did not restart the chip in these sessions.
 
