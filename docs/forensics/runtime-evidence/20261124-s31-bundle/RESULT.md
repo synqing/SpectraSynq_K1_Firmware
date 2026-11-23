@@ -34,14 +34,20 @@ abstract: "S31 bundle, 24 Nov 2026. Captain chose the ESP32-S31 and one bundle f
 | Flash to S31-Zero (MAC `1c:29:04:d0:af:fa` checked) | read back `git=835326ca env=k1_s31_zero_bench_trace2@esp32s31` (`flash-trace2-835326ca.txt`) |
 | Captain's settings after flash (`restore_startup.py verify`) | primary and secondary all equal |
 | Frame rate on the unit, music (u43 plan) | 203 / 175 / 156 frames/s against 205 / 176 / 161 before; mixer off / his look / both edges |
-| Two-edge render trace, his look, music (u44) | 709 frames; both edges lit and moving (upper 9 % of LEDs lit, lower 13 %); the mic was quiet and uncalibrated, the same as the 23–24 Nov sessions |
-| Code reach | the merge adds only `K1_SB320_BLOOM_V1` / `K1_AB_BENCH_V1` code; with both off, `K1_SB320_WARM` and `K1_AB_PAL_MAP` reduce to the old expressions |
+| Two-edge render trace, his look, music (u44) | 709 frames; both edges respond to the music with palette colour, mirrored from the centre; peak drive 70/255 (quiet playback, uncalibrated mic, the same as the 23–24 Nov sessions). Picture: `k1_face_engine/s31-truth/vp-audit/unit/u44-bundle-look-835326ca/strip-both-edges.png` |
+| Captain's settings after the u43/u44 sessions (`restore_startup.py verify`, second run) | primary and secondary all equal |
+| Code reach | every changed firmware line (`.ino`, `globals.h`, `led_utilities.h`, `lightshow_modes.h`, `config_types.h`, `system.h`, `EffectRegistry.cpp`, `serial_*`) and both new files sit inside `K1_SB320_BLOOM_V1` / `K1_AB_BENCH_V1`; with both off, `K1_SB320_WARM` and `K1_AB_PAL_MAP` reduce to the old expressions. The bench image is 1,055,728 B, the same size as `e91e44f0` |
+| Release line | local `lane/k1-fe-release` fast-forwarded from `dbeb95cf` to the bundle (`4d2449d8`); not pushed |
 
 ## Not checked
 
 - The u44 dump lost 2 of 711 frames over serial, so its CRC does not match. The frame counts and levels above come from the 709 frames received.
 - There is no earlier trace of the same look to compare brightness with. Instead, the code-reach check shows the S31 env compiles nothing new.
 - The S3 image was built but not run on a device. B489 was not connected.
+- Two items from the VP lane's S3 port plan were not done, because the S31 choice makes them moot:
+  - The one-time reset of prism 1.0 saved by old firmware: FE units are new S31 boards with no old saves.
+  - The S3 simulator run: the S31 code is unchanged (code-reach row above), and the S31 lane ran its simulator set on this code.
+- The B489 Bluetooth radio test measures S3 timing, so it no longer gates the S31 product. BLE-MIDI must be ported to the S31 and tested there.
 - The FE board pin map was not set: which board file JLCPCB made is not recorded.
 
 ## Ship path
