@@ -26,6 +26,7 @@
 
 #include <FS.h>
 #include <LittleFS.h>
+#include "k1_flash_guard.h"  // N1: render park around flash writes
 
 #include "Palettes.h"   // gGradientPaletteCount (slot-load palette clamp)
 #include "k1_tempo.h"   // k1_tempo_read() — any-core-safe value copy
@@ -443,6 +444,7 @@ bool slots_write_file(uint8_t index, const PresetSlot& replacement) {
   }
   if (!ok) return false;
 
+  K1FlashWriteGuard flash_guard;  // N1: park the render task for the whole flash write
   constexpr char temp[] = K1_PRESET_SLOTS_FILE ".tmp";
   File file = LittleFS.open(temp, FILE_WRITE);
   if (!file) return false;

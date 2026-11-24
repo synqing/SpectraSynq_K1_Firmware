@@ -1,0 +1,165 @@
+    0.163	---------------------------
+    0.163	K1 | VER: 40103
+    0.163	---------------------------
+    0.163	
+    0.163	INIT_SERIAL: PASS
+    0.163	INIT FILESYSTEM: PASS
+    0.163	INIT_LEDS: PASS
+    0.163	INIT I2S (channel): PASS
+    0.163	I2S PDM RX INIT: PASS mic=IM73D122 clk=2 din=1 sel=3 level=1 slot=RIGHT dsr=16S
+    0.163	I2S ENABLE: PASS
+    0.268	[PCMCLK] lrck_hz=0.0
+    0.268	[PCMCLK] bclk_hz=0.0
+    0.268	[PCMCLK] ratio=0.000
+    0.268	[PCMCLK] mode=UNKNOWN
+    0.268	[PCMCLK] gate=FAIL
+    0.268	[PCMCLK] reason=NO_CLOCK
+    0.268	[PCMCLK] MCLK=UNMEASURED logic=UNMEASURED_EXTERNALLY jitter=UNMEASURED
+    0.268	[PCM1808] canonical source NOT armed
+    0.268	[FEBOARD] stusb4500=absent fe_board=0 outputs=passive (LED_ENABLE/POWER_PERMIT/heartbeat not driven) jack=ignored source=mic
+    0.268	[FEAUD] source=mic reason=auto_no_fe_board jack=n/a
+    0.268	GENERATING A-WEIGHTS: DONE IN 0.435 MS
+    0.268	GENERATING HANN WINDOW LOOKUP TABLE: DONE IN 2.258 MS
+    0.268	INITIALIZING COCHLEAR AGC: DONE IN 0.060 MS
+    0.268	SYSTEM INIT COMPLETE!
+    0.321	BOOT_LOOP_GUARD: reset_reason=1 fail_count=0 safe_mode=0
+    0.321	WAVEFORM_HISTORY: OK @ 0x50000A1C
+    0.321	INIT_SECONDARY_LEDS: PASS
+    0.321	RUNTIME_TIMING_GUARD: timing_ok=1 sample_rate=12800INTRO: vp_core samples_per_chunk=96 tempo_decim=3
+    0.321	 declared_ap_hz=133.333 declared_nov_hz=44.444 response_gain=1.000 dma_desc=3 ap_core=0 vp_core=1 core_ok=1 vp_task_created=1
+    0.321	RMT_ALLOC: first_show core=1
+    0.321	SUBSONIC HPF: note_offset=12 fc=110.0Hz a=0.94877
+    1.005	#CMD :ap_stream=off
+    1.018	sbr{{
+    1.018	AP_STREAM: off
+    1.018	}}
+    1.502	#CMD :build
+    1.555	sbr{{
+    1.555	BUILD: version=40103 git=597f7403 epoch=1795533013 env=k1_s31_zero_bench_im73d_lockprobe@esp32s31
+    1.555	}}
+    4.003	#MARK show
+    4.205	#CMD :save_show
+    4.224	[LOCKLEDS] wait_us=1390 stale_parked=0 acked=1
+    4.224	[LOCKLEDS] wait_us=1249 stale_parked=1 acked=1
+    4.275	sbr{{
+    4.275	SHOW_STATE_SAVED
+    4.275	}}
+    4.603	#CMD :save_show
+    4.652	[LOCKLEDS] wait_us=2459 stale_parked=0 acked=1
+    4.652	[LOCKLEDS] wait_us=1162 stale_parked=1 acked=1
+    4.652	sbr{{
+    4.652	SHOW_STATE_SAVED
+    4.652	}}
+    5.001	#CMD :save_show
+    5.029	[LOCKLEDS] wait_us=1514 stale_parked=0 acked=1
+    5.081	[LOCKLEDS] wait_us=1208 stale_parked=1 acked=1
+    5.081	sbr{{
+    5.081	SHOW_STATE_SAVED
+    5.081	}}
+    5.405	#CMD :save_show
+    5.453	[LOCKLEDS] wait_us=3553 stale_parked=0 acked=1
+    5.453	[LOCKLEDS] wait_us=1177 stale_parked=1 acked=1
+    5.453	sbr{{
+    5.453	SHOW_STATE_SAVED
+    5.453	}}
+    5.802	#CMD :save_show
+    5.824	[LOCKLEDS] wait_us=554 stale_parked=0 acked=1
+    5.824	[LOCKLEDS] wait_us=1172 stale_parked=1 acked=1
+    5.824	sbr{{
+    5.824	SHOW_STATE_SAVED
+    5.824	}}
+    6.201	#CMD :save_show
+    6.249	[LOCKLEDS] wait_us=558 stale_parked=0 acked=1
+    6.249	[LOCKLEDS] wait_us=1201 stale_parked=1 acked=1
+    6.302	sbr{{
+    6.302	SHOW_STATE_SAVED
+    6.302	}}
+    6.605	#CMD :save_show
+    6.617	[LOCKLEDS] wait_us=3544 stale_parked=0 acked=1
+    6.617	[LOCKLEDS] wait_us=1168 stale_parked=1 acked=1
+    6.667	sbr{{
+    6.667	SHOW_STATE_SAVED
+    6.667	}}
+    7.005	#CMD :save_show
+    7.041	[LOCKLEDS] wait_us=1420 stale_parked=0 acked=1
+    7.041	[LOCKLEDS] wait_us=1175 stale_parked=1 acked=1
+    7.041	sbr{{
+    7.041	SHOW_STATE_SAVED
+    7.041	}}
+    7.400	#CMD :save_show
+    7.406	[LOCKLEDS] wait_us=558 stale_parked=0 acked=1
+    7.460	[LOCKLEDS] wait_us=1163 stale_parked=1 acked=1
+    7.460	sbr{{
+    7.460	SHOW_STATE_SAVED
+    7.460	}}
+    7.804	#CMD :save_show
+    7.840	[LOCKLEDS] wait_us=1413 stale_parked=0 acked=1
+    7.891	[LOCKLEDS] wait_us=1098 stale_parked=1 acked=1
+    7.891	sbr{{
+    7.891	SHOW_STATE_SAVED
+    7.891	}}
+    8.205	#MARK slot
+    8.400	#CMD :slot_save=1,primary
+    8.424	sbr{{
+    8.424	[LOCKLEDS] wait_us=2439 stale_parked=0 acked=1
+    8.479	SLOT 1 SAVED (from PRIMARY)
+    8.479	}}
+    8.805	#CMD :slot_save=1,primary
+    8.859	sbr{{
+    8.859	[LOCKLEDS] wait_us=736 stale_parked=0 acked=1
+    8.859	SLOT 1 SAVED (from PRIMARY)
+    8.859	}}
+    9.203	#CMD :slot_save=1,primary
+    9.235	sbr{{
+    9.235	[LOCKLEDS] wait_us=786 stale_parked=0 acked=1
+    9.285	SLOT 1 SAVED (from PRIMARY)
+    9.285	}}
+    9.602	#CMD :slot_save=1,primary
+    9.655	sbr{{
+    9.655	[LOCKLEDS] wait_us=2815 stale_parked=0 acked=1
+    9.655	SLOT 1 SAVED (from PRIMARY)
+    9.655	}}
+   10.001	#CMD :slot_save=1,primary
+   10.030	sbr{{
+   10.030	[LOCKLEDS] wait_us=4470 stale_parked=0 acked=1
+   10.134	SLOT 1 SAVED (from PRIMARY)
+   10.134	}}
+   10.134	BOOT_LOOP_GUARD: stable_clear=1
+   10.405	#CMD :slot_save=1,primary
+   10.456	sbr{{
+   10.456	[LOCKLEDS] wait_us=4466 stale_parked=0 acked=1
+   10.456	SLOT 1 SAVED (from PRIMARY)
+   10.456	}}
+   10.804	#CMD :slot_save=1,primary
+   10.833	sbr{{
+   10.833	[LOCKLEDS] wait_us=1695 stale_parked=0 acked=1
+   10.884	SLOT 1 SAVED (from PRIMARY)
+   10.884	}}
+   11.204	#CMD :slot_save=1,primary
+   11.253	sbr{{
+   11.253	[LOCKLEDS] wait_us=1497 stale_parked=0 acked=1
+   11.253	SLOT 1 SAVED (from PRIMARY)
+   11.253	}}
+   11.605	#CMD :slot_save=1,primary
+   11.629	sbr{{
+   11.629	[LOCKLEDS] wait_us=3350 stale_parked=0 acked=1
+   11.735	SLOT 1 SAVED (from PRIMARY)
+   11.735	}}
+   12.005	#CMD :slot_save=1,primary
+   12.046	sbr{{
+   12.046	[LOCKLEDS] wait_us=1529 stale_parked=0 acked=1
+   12.046	SLOT 1 SAVED (from PRIMARY)
+   12.046	}}
+   12.400	#MARK tune
+   12.602	#CMD :tune_save
+   12.624	sberr[[
+   12.624	Bad command: tune_save
+   12.624	]]
+   13.005	#CMD :tune_save
+   13.047	sberr[[
+   13.047	Bad command: tune_save
+   13.047	]]
+   13.404	#CMD :tune_save
+   13.414	sberr[[
+   13.414	Bad command: tune_save
+   13.414	]]

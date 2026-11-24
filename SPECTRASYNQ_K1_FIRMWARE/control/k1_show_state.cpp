@@ -12,6 +12,7 @@
 
 #include <FS.h>
 #include <LittleFS.h>
+#include "k1_flash_guard.h"  // N1: render park around flash writes
 
 #include "globals.h"  // ENABLE_SECONDARY_LEDS, CONFIG / SECONDARY_* via capture
 #include "Palettes.h" // gGradientPaletteCount
@@ -299,6 +300,8 @@ bool k1_show_state_save() {
   if (!save_config_checked()) {
     return false;
   }
+  // save_config_checked() has released its own lock_leds(); take a fresh one for this file.
+  K1FlashWriteGuard flash_guard;  // N1: park the render task for the whole flash write
   File file = LittleFS.open(K1_SHOW_STATE_FILE, FILE_WRITE);
   if (!file) {
     return false;

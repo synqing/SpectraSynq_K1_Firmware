@@ -316,6 +316,7 @@ static inline K1LookResult k1_look_ram_clear(uint8_t slot) {
 
 #include <Arduino.h>
 #include <LittleFS.h>
+#include "../control/k1_flash_guard.h"  // N1: render park around flash writes
 #include <esp_heap_caps.h>
 
 #ifndef K1_LOOK_RX_MAX
@@ -423,6 +424,7 @@ static inline bool k1_look_fs_save(uint8_t slot, const uint8_t *bytes, size_t n)
   if (!k1_look_heap_ok("look_save")) {
     return false;
   }
+  K1FlashWriteGuard flash_guard;  // N1: park the render task for the whole flash write
   LittleFS.mkdir("/look");
   char path[24];
   char tmp[28];
@@ -457,7 +459,10 @@ static inline bool k1_look_fs_clear(uint8_t slot) {
   if (k1_look_ram_clear(slot) != K1_LOOK_OK) {
     return false;
   }
-  LittleFS.remove(path);
+  {
+    K1FlashWriteGuard flash_guard;  // N1: park the render task for the whole flash write
+    LittleFS.remove(path);
+  }
   return true;
 }
 
