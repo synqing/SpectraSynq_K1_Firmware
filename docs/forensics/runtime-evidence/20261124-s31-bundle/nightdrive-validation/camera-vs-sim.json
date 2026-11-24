@@ -1,0 +1,21 @@
+{
+ "lag_s": 0.7,
+ "assignment": {
+  "top": "A",
+  "bottom": "B"
+ },
+ "top->sim A": {
+  "width_corr_10Hz": 0.464,
+  "width_corr_0p5s": 0.539,
+  "brightness_corr_0p5s": 0.398,
+  "camera_clipped_share": 0.0,
+  "sim_lit_share": 1.0
+ },
+ "bottom->sim B": {
+  "width_corr_10Hz": 0.227,
+  "width_corr_0p5s": 0.131,
+  "brightness_corr_0p5s": -0.103,
+  "camera_clipped_share": 0.0,
+  "sim_lit_share": 1.0
+ }
+}

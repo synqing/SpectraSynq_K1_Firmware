@@ -1,0 +1,52 @@
+{
+ "unit_trace": {
+  "frames": 1950,
+  "crc_ok": true,
+  "fps": 200.1
+ },
+ "sim": {
+  "frames": 7940,
+  "t0": 59.41,
+  "t1": 118.95,
+  "fps": 133.3
+ },
+ "level": {
+  "unit_counts_rms": 9.72,
+  "unit_readings": 39,
+  "sim_counts_rms": 22.77,
+  "diff_dB": -7.4
+ },
+ "lag_s": 0.55,
+ "upper": {
+  "S1_brightness_corr": -0.215,
+  "S2_lit_share_unit": 1.0,
+  "S2_lit_share_sim": 1.0,
+  "S3_mean_drive_unit": 1.54,
+  "S3_mean_drive_sim": 3.83,
+  "S4_hue_overlap": 0.185
+ },
+ "lower": {
+  "S1_brightness_corr": 0.237,
+  "S2_lit_share_unit": 1.0,
+  "S2_lit_share_sim": 0.994,
+  "S3_mean_drive_unit": 2.97,
+  "S3_mean_drive_sim": 2.1,
+  "S4_hue_overlap": 0.0
+ },
+ "C1 camera top vs trace A": {
+  "width_corr": 0.53,
+  "brightness_corr": 0.499
+ },
+ "C1 camera top vs trace B": {
+  "width_corr": 0.183,
+  "brightness_corr": -0.066
+ },
+ "C1 camera bottom vs trace A": {
+  "width_corr": 0.109,
+  "brightness_corr": 0.044
+ },
+ "C1 camera bottom vs trace B": {
+  "width_corr": 0.632,
+  "brightness_corr": 0.497
+ }
+}

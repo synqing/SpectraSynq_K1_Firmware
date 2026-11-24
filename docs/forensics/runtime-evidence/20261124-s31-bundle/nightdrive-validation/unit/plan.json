@@ -1,0 +1,8 @@
+{"purpose": "Night Drive 70-111 s on the S31-Zero (Captain's look, image f5aae42c) with DJI Pocket 3 video and two-edge render trace, for the simulator cross-check pre-registered in ../PREDICTIONS.md. Read-only.",
+ "session": "nightdrive-070-111-unit", "seconds": 60,
+ "camera": {"start": 4.5, "seconds": 40, "device": "OsmoPocket3", "recorder": "/Users/spectrasynq/Documents/ChatGPT/Tools/evidence/20261122-193000-claude-resume/camrec", "crop": [652, 1268], "quality": 0.6},
+ "actions": [{"t": 1.0, "cmd": ":ap_stream=on"}, {"t": 1.5, "cmd": ":build"}, {"t": 2.0, "cmd": ":get_mode"}, {"t": 2.5, "cmd": ":secondary_status"},
+             {"t": 4.0, "play": "NightDrive_070-111s.wav"},
+             {"t": 4.5, "mark": "trace+camera"}, {"t": 4.5, "cmd": ":rtrace_arm=39,4"},
+             {"t": 46.0, "cmd": ":rtrace_status=1"}, {"t": 46.5, "cmd": ":ap_stream=off"}, {"t": 47.0, "cmd": ":rtrace_dump=1"},
+             {"t": 47.5, "wait_for": "[RTRACE-END]", "timeout": 300}, {"t": 48.0, "cmd": ":ap_stream=on"}, {"t": 49.0, "mark": "end"}]}

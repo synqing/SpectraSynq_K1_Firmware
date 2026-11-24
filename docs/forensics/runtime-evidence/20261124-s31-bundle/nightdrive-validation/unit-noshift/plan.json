@@ -1,0 +1,9 @@
+{"purpose": "Night Drive 70-111 s on the S31-Zero, colour shift OFF on both edges (the one change from the Captain's look, so colours do not depend on how long the shift has run), Pocket 3 + two-edge trace + [AP] level. auto_color_shift persists: settings restored afterwards.",
+ "session": "nightdrive-070-111-noshift", "seconds": 60,
+ "camera": {"start": 4.5, "seconds": 40, "device": "OsmoPocket3", "recorder": "/Users/spectrasynq/Documents/ChatGPT/Tools/evidence/20261122-193000-claude-resume/camrec", "crop": [652, 1268], "quality": 0.6},
+ "actions": [{"t": 1.0, "cmd": ":ap_stream=on"}, {"t": 1.5, "cmd": ":build"},
+             {"t": 2.0, "cmd": ":auto_color_shift=false"}, {"t": 2.3, "cmd": ":secondary_auto_color_shift=false"},
+             {"t": 4.0, "play": "NightDrive_070-111s.wav"},
+             {"t": 4.5, "mark": "trace+camera"}, {"t": 4.5, "cmd": ":rtrace_arm=39,4"},
+             {"t": 46.0, "cmd": ":rtrace_status=1"}, {"t": 46.5, "cmd": ":ap_stream=off"}, {"t": 47.0, "cmd": ":rtrace_dump=1"},
+             {"t": 47.5, "wait_for": "[RTRACE-END]", "timeout": 300}, {"t": 48.0, "cmd": ":ap_stream=on"}, {"t": 49.0, "mark": "end"}]}

@@ -1,0 +1,47 @@
+{
+ "full level": {
+  "lag": 0.55,
+  "upper": {
+   "brightness_corr": -0.21,
+   "mean_drive_unit": 1.54,
+   "mean_drive_sim": 3.83,
+   "hue_overlap": 0.19
+  },
+  "lower": {
+   "brightness_corr": 0.24,
+   "mean_drive_unit": 2.97,
+   "mean_drive_sim": 2.1,
+   "hue_overlap": 0.0
+  }
+ },
+ "-7.4 dB": {
+  "lag": 0.75,
+  "upper": {
+   "brightness_corr": -0.28,
+   "mean_drive_unit": 1.54,
+   "mean_drive_sim": 4.01,
+   "hue_overlap": 0.19
+  },
+  "lower": {
+   "brightness_corr": 0.28,
+   "mean_drive_unit": 2.97,
+   "mean_drive_sim": 2.2,
+   "hue_overlap": 0.0
+  }
+ },
+ "-7.4 dB, edge mixer off": {
+  "lag": 0.6,
+  "upper": {
+   "brightness_corr": -0.19,
+   "mean_drive_unit": 1.54,
+   "mean_drive_sim": 4.03,
+   "hue_overlap": 0.19
+  },
+  "lower": {
+   "brightness_corr": 0.17,
+   "mean_drive_unit": 2.97,
+   "mean_drive_sim": 2.47,
+   "hue_overlap": 0.0
+  }
+ }
+}
