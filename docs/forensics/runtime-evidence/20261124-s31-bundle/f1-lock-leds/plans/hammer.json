@@ -1,0 +1,418 @@
+{
+ "purpose": "F1 stress: 100 back-to-back :save_show (save_config_checked -> lock_leds) at 150 ms spacing while the render task runs, on the second S31-Zero (lockprobe image). Every lock_leds prints [LOCKLEDS].",
+ "seconds": 25.0,
+ "actions": [
+  {
+   "t": 1.0,
+   "cmd": ":ap_stream=off"
+  },
+  {
+   "t": 1.5,
+   "cmd": ":build"
+  },
+  {
+   "t": 4.0,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 4.15,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 4.3,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 4.45,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 4.6,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 4.75,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 4.9,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 5.05,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 5.2,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 5.35,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 5.5,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 5.65,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 5.8,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 5.95,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 6.1,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 6.25,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 6.4,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 6.55,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 6.7,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 6.85,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 7.0,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 7.15,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 7.3,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 7.45,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 7.6,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 7.75,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 7.9,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 8.05,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 8.2,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 8.35,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 8.5,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 8.65,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 8.8,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 8.95,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 9.1,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 9.25,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 9.4,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 9.55,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 9.7,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 9.85,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 10.0,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 10.15,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 10.3,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 10.45,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 10.6,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 10.75,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 10.9,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 11.05,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 11.2,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 11.35,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 11.5,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 11.65,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 11.8,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 11.95,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 12.1,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 12.25,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 12.4,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 12.55,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 12.7,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 12.85,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 13.0,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 13.15,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 13.3,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 13.45,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 13.6,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 13.75,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 13.9,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 14.05,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 14.2,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 14.35,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 14.5,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 14.65,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 14.8,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 14.95,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 15.1,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 15.25,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 15.4,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 15.55,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 15.7,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 15.85,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 16.0,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 16.15,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 16.3,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 16.45,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 16.6,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 16.75,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 16.9,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 17.05,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 17.2,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 17.35,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 17.5,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 17.65,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 17.8,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 17.95,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 18.1,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 18.25,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 18.4,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 18.55,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 18.7,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 18.85,
+   "cmd": ":save_show"
+  },
+  {
+   "t": 21.0,
+   "cmd": ":build"
+  }
+ ]
+}

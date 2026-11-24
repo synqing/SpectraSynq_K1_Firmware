@@ -1,0 +1,518 @@
+    0.055	pec_sat=0.000 lg_mode=2 lightshow=3 | afe=0 afe_level=0 how=0.000 env=0.513 sec=0.0 anc=0.0 fast=0 gamma=1.00 floor=0.25 quiet=0 qsec=0.0 sgain=0.9000 smean=0.0 afe_us=0.0 afe_us_max=0
+    0.055	[AP] SSL=120 DC=0 max_raw=342 follower=445 peak_scaled=0.497 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=315 rms_raw=0.0037 pky=1.57 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=139.0 conf=0.42 lock=0 phase=0.85 beat=0 bstr=0.03 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=13 raw_i16_rms=6.6 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=0.612 agc_env=0.3986 clip_pct=0.000 near_pct=0.000 peak_pin=0.007 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3 | afe=0 afe_level=0 how=0.000 env=0.497 sec=0.0 anc=0.0 fast=0 gamma=1.00 floor=0.25 quiet=0 qsec=0.0 sgain=0.9000 smean=0.0 afe_us=0.0 afe_us_max=0
+    0.055	[AP] SSL=120 DC=0 max_raw=289 follower=362 peak_scaled=0.565 response_gain=1.000 silent_scale=1.000 silence=0 sil_pk=287 rms_raw=0.0038 pky=1.50 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=139.0 conf=0.35 lock=0 phase=0.19 beat=0 bstr=0.03 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=12 raw_i16_rms=6.3 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=0.722 agc_env=0.3361 clip_pct=0.000 near_pct=0.000 peak_pin=0.016 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3 | afe=0 afe_level=0 how=0.000 env=0.565 sec=0.0 anc=0.0 fast=0 gamma=1.00 floor=0.25 quiet=0 qsec=0.0 sgain=0.9000 smean=0.0 afe_us=0.0 afe_us_max=0
+    0.055	[AP] SSL=120 DC=0 max_raw=244 follower=236 peak_scaled=0.638 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=254 rms_raw=0.0035 pky=1.70 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=111.0 conf=0.00 lock=0 phase=0.87 beat=0 bstr=0.18 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=11 raw_i16_rms=5.8 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=0.875 agc_env=0.2852 clip_pct=0.000 near_pct=0.000 peak_pin=0.057 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3 | afe=0 afe_level=0 how=0.000 env=0.638 sec=0.0 anc=0.0 fast=0 gamma=1.00 floor=0.25 quiet=0 qsec=0.0 sgain=0.9000 smean=0.0 afe_us=0.0 afe_us_max=0
+    0.753	BOOT_LOOP_GUARD: stable_clear=1
+    1.005	#CMD :ap_stream=off
+    1.019	[AP] SSL=120 DC=0 max_raw=276 follower=457 peak_scaled=0.499 response_gain=1.000 silent_scale=1.000 silence=1 sil_pk=306 rms_raw=0.0042 pky=1.75 dim=0 cal_source=default_invalid cal_valid=0 cal_reason=none | bpm=111.0 conf=0.00 lock=0 phase=0.74 beat=0 bstr=0.18 | onset=0 bass=0 ostr=0.00 | raw_i16_abs_peak=15 raw_i16_rms=7.7 raw_i16_near_pct=0.000 | k1_loud=1 input_trim=1.000 gdft_trim=1.000 agc_gain=0.521 agc_env=0.4648 clip_pct=0.000 near_pct=0.000 peak_pin=0.182 spec_pin=0.000 spec_sat=0.000 lg_mode=2 lightshow=3 | afe=0 afe_level=0 how=0.000 env=0.499 sec=0.0 anc=0.0 fast=0 gamma=1.00 floor=0.25 quiet=0 qsec=0.0 sgain=0.9000 smean=0.0 afe_us=0.0 afe_us_max=0
+    1.019	sbr{{
+    1.019	AP_STREAM: off
+    1.019	}}
+    1.505	#CMD :build
+    1.549	sbr{{
+    1.549	BUILD: version=40103 git=c6c17d08 epoch=1795531409 env=k1_s31_zero_bench_im73d_lockprobe@esp32s31
+    1.549	}}
+    4.005	#CMD :save_show
+    4.056	[LOCKLEDS] wait_us=4353 stale_parked=0 acked=1
+    4.109	sbr{{
+    4.109	SHOW_STATE_SAVED
+    4.109	}}
+    4.152	#CMD :save_show
+    4.160	[LOCKLEDS] wait_us=4368 stale_parked=0 acked=1
+    4.212	sbr{{
+    4.212	SHOW_STATE_SAVED
+    4.212	}}
+    4.300	#CMD :save_show
+    4.319	[LOCKLEDS] wait_us=3421 stale_parked=0 acked=1
+    4.371	sbr{{
+    4.371	SHOW_STATE_SAVED
+    4.371	}}
+    4.455	#CMD :save_show
+    4.476	[LOCKLEDS] wait_us=511 stale_parked=0 acked=1
+    4.476	sbr{{
+    4.476	SHOW_STATE_SAVED
+    4.476	}}
+    4.605	#CMD :save_show
+    4.641	[LOCKLEDS] wait_us=4357 stale_parked=0 acked=1
+    4.696	sbr{{
+    4.696	SHOW_STATE_SAVED
+    4.696	}}
+    4.752	#CMD :save_show
+    4.806	[LOCKLEDS] wait_us=1485 stale_parked=0 acked=1
+    4.806	sbr{{
+    4.806	SHOW_STATE_SAVED
+    4.806	}}
+    4.905	#CMD :save_show
+    4.963	[LOCKLEDS] wait_us=3429 stale_parked=0 acked=1
+    4.963	sbr{{
+    4.963	SHOW_STATE_SAVED
+    4.963	}}
+    5.053	#CMD :save_show
+    5.070	[LOCKLEDS] wait_us=1492 stale_parked=0 acked=1
+    5.121	sbr{{
+    5.121	SHOW_STATE_SAVED
+    5.121	}}
+    5.203	#CMD :save_show
+    5.227	[LOCKLEDS] wait_us=515 stale_parked=0 acked=1
+    5.227	sbr{{
+    5.227	SHOW_STATE_SAVED
+    5.227	}}
+    5.350	#CMD :save_show
+    5.384	[LOCKLEDS] wait_us=519 stale_parked=0 acked=1
+    5.384	sbr{{
+    5.384	SHOW_STATE_SAVED
+    5.384	}}
+    5.502	#CMD :save_show
+    5.541	[LOCKLEDS] wait_us=2384 stale_parked=0 acked=1
+    5.541	sbr{{
+    5.541	SHOW_STATE_SAVED
+    5.541	}}
+    5.653	#CMD :save_show
+    5.698	[LOCKLEDS] wait_us=1402 stale_parked=0 acked=1
+    5.753	sbr{{
+    5.753	SHOW_STATE_SAVED
+    5.753	}}
+    5.804	#CMD :save_show
+    5.859	[LOCKLEDS] wait_us=3475 stale_parked=0 acked=1
+    5.859	sbr{{
+    5.859	SHOW_STATE_SAVED
+    5.859	}}
+    5.955	#CMD :save_show
+    5.964	[LOCKLEDS] wait_us=498 stale_parked=0 acked=1
+    6.019	sbr{{
+    6.019	SHOW_STATE_SAVED
+    6.019	}}
+    6.103	#CMD :save_show
+    6.123	[LOCKLEDS] wait_us=2422 stale_parked=0 acked=1
+    6.175	sbr{{
+    6.175	SHOW_STATE_SAVED
+    6.175	}}
+    6.251	#CMD :save_show
+    6.282	[LOCKLEDS] wait_us=3444 stale_parked=0 acked=1
+    6.282	sbr{{
+    6.282	SHOW_STATE_SAVED
+    6.282	}}
+    6.401	#CMD :save_show
+    6.446	[LOCKLEDS] wait_us=4318 stale_parked=0 acked=1
+    6.446	sbr{{
+    6.446	SHOW_STATE_SAVED
+    6.446	}}
+    6.553	#CMD :save_show
+    6.607	[LOCKLEDS] wait_us=2517 stale_parked=0 acked=1
+    6.607	sbr{{
+    6.607	SHOW_STATE_SAVED
+    6.607	}}
+    6.700	#CMD :save_show
+    6.712	[LOCKLEDS] wait_us=2499 stale_parked=0 acked=1
+    6.762	sbr{{
+    6.762	SHOW_STATE_SAVED
+    6.762	}}
+    6.851	#CMD :save_show
+    6.865	[LOCKLEDS] wait_us=4340 stale_parked=0 acked=1
+    6.918	sbr{{
+    6.918	SHOW_STATE_SAVED
+    6.918	}}
+    7.001	#CMD :save_show
+    7.023	[LOCKLEDS] wait_us=4326 stale_parked=0 acked=1
+    7.023	sbr{{
+    7.023	SHOW_STATE_SAVED
+    7.023	}}
+    7.150	#CMD :save_show
+    7.179	[LOCKLEDS] wait_us=1453 stale_parked=0 acked=1
+    7.230	sbr{{
+    7.230	SHOW_STATE_SAVED
+    7.230	}}
+    7.309	#CMD :save_show
+    7.335	[LOCKLEDS] wait_us=3511 stale_parked=0 acked=1
+    7.335	sbr{{
+    7.335	SHOW_STATE_SAVED
+    7.335	}}
+    7.452	#CMD :save_show
+    7.497	[LOCKLEDS] wait_us=525 stale_parked=0 acked=1
+    7.497	sbr{{
+    7.497	SHOW_STATE_SAVED
+    7.497	}}
+    7.601	#CMD :save_show
+    7.653	[LOCKLEDS] wait_us=490 stale_parked=0 acked=1
+    7.653	sbr{{
+    7.653	SHOW_STATE_SAVED
+    7.653	}}
+    7.755	#CMD :save_show
+    7.804	[LOCKLEDS] wait_us=515 stale_parked=0 acked=1
+    7.857	sbr{{
+    7.857	SHOW_STATE_SAVED
+    7.857	}}
+    7.905	#CMD :save_show
+    7.962	[LOCKLEDS] wait_us=3499 stale_parked=0 acked=1
+    7.962	sbr{{
+    7.962	SHOW_STATE_SAVED
+    7.962	}}
+    8.052	#CMD :save_show
+    8.065	[LOCKLEDS] wait_us=1414 stale_parked=0 acked=1
+    8.118	sbr{{
+    8.118	SHOW_STATE_SAVED
+    8.118	}}
+    8.204	#CMD :save_show
+    8.219	[LOCKLEDS] wait_us=3504 stale_parked=0 acked=1
+    8.270	sbr{{
+    8.270	SHOW_STATE_SAVED
+    8.270	}}
+    8.351	#CMD :save_show
+    8.371	[LOCKLEDS] wait_us=4359 stale_parked=0 acked=1
+    8.371	sbr{{
+    8.371	SHOW_STATE_SAVED
+    8.371	}}
+    8.505	#CMD :save_show
+    8.525	[LOCKLEDS] wait_us=2440 stale_parked=0 acked=1
+    8.578	sbr{{
+    8.578	SHOW_STATE_SAVED
+    8.578	}}
+    8.652	#CMD :save_show
+    8.683	[LOCKLEDS] wait_us=1477 stale_parked=0 acked=1
+    8.683	sbr{{
+    8.683	SHOW_STATE_SAVED
+    8.683	}}
+    8.800	#CMD :save_show
+    8.843	[LOCKLEDS] wait_us=4347 stale_parked=0 acked=1
+    8.894	sbr{{
+    8.894	SHOW_STATE_SAVED
+    8.894	}}
+    8.951	#CMD :save_show
+    8.997	[LOCKLEDS] wait_us=2438 stale_parked=0 acked=1
+    8.997	sbr{{
+    8.997	SHOW_STATE_SAVED
+    8.997	}}
+    9.104	#CMD :save_show
+    9.158	[LOCKLEDS] wait_us=3490 stale_parked=0 acked=1
+    9.158	sbr{{
+    9.158	SHOW_STATE_SAVED
+    9.158	}}
+    9.250	#CMD :save_show
+    9.261	[LOCKLEDS] wait_us=3544 stale_parked=0 acked=1
+    9.314	sbr{{
+    9.369	SHOW_STATE_SAVED
+    9.369	}}
+    9.401	#CMD :save_show
+    9.419	[LOCKLEDS] wait_us=4355 stale_parked=0 acked=1
+    9.419	sbr{{
+    9.419	SHOW_STATE_SAVED
+    9.419	}}
+    9.554	#CMD :save_show
+    9.579	[LOCKLEDS] wait_us=534 stale_parked=0 acked=1
+    9.579	sbr{{
+    9.579	SHOW_STATE_SAVED
+    9.579	}}
+    9.705	#CMD :save_show
+    9.742	[LOCKLEDS] wait_us=1398 stale_parked=0 acked=1
+    9.742	sbr{{
+    9.742	SHOW_STATE_SAVED
+    9.742	}}
+    9.850	#CMD :save_show
+    9.904	[LOCKLEDS] wait_us=3531 stale_parked=0 acked=1
+    9.959	sbr{{
+    9.959	SHOW_STATE_SAVED
+    9.959	}}
+   10.002	#CMD :save_show
+   10.009	[LOCKLEDS] wait_us=1467 stale_parked=0 acked=1
+   10.061	sbr{{
+   10.061	SHOW_STATE_SAVED
+   10.061	}}
+   10.155	#CMD :save_show
+   10.213	[LOCKLEDS] wait_us=2466 stale_parked=0 acked=1
+   10.213	sbr{{
+   10.213	SHOW_STATE_SAVED
+   10.213	}}
+   10.305	#CMD :save_show
+   10.314	[LOCKLEDS] wait_us=1334 stale_parked=0 acked=1
+   10.424	sbr{{
+   10.424	SHOW_STATE_SAVED
+   10.424	}}
+   10.455	#CMD :save_show
+   10.474	[LOCKLEDS] wait_us=3540 stale_parked=0 acked=1
+   10.474	sbr{{
+   10.474	SHOW_STATE_SAVED
+   10.474	}}
+   10.605	#CMD :save_show
+   10.634	[LOCKLEDS] wait_us=3511 stale_parked=0 acked=1
+   10.634	sbr{{
+   10.634	SHOW_STATE_SAVED
+   10.634	}}
+   10.751	#CMD :save_show
+   10.791	[LOCKLEDS] wait_us=3542 stale_parked=0 acked=1
+   10.791	sbr{{
+   10.791	SHOW_STATE_SAVED
+   10.791	}}
+   10.900	#CMD :save_show
+   10.942	[LOCKLEDS] wait_us=1509 stale_parked=0 acked=1
+   10.993	sbr{{
+   10.993	SHOW_STATE_SAVED
+   10.993	}}
+   11.055	#CMD :save_show
+   11.097	[LOCKLEDS] wait_us=4356 stale_parked=0 acked=1
+   11.097	sbr{{
+   11.097	SHOW_STATE_SAVED
+   11.097	}}
+   11.205	#CMD :save_show
+   11.261	[LOCKLEDS] wait_us=534 stale_parked=0 acked=1
+   11.261	sbr{{
+   11.261	SHOW_STATE_SAVED
+   11.261	}}
+   11.354	#CMD :save_show
+   11.416	[LOCKLEDS] wait_us=4305 stale_parked=0 acked=1
+   11.467	sbr{{
+   11.467	SHOW_STATE_SAVED
+   11.467	}}
+   11.503	#CMD :save_show
+   11.518	[LOCKLEDS] wait_us=4332 stale_parked=0 acked=1
+   11.573	sbr{{
+   11.573	SHOW_STATE_SAVED
+   11.573	}}
+   11.654	#CMD :save_show
+   11.676	[LOCKLEDS] wait_us=536 stale_parked=0 acked=1
+   11.676	sbr{{
+   11.676	SHOW_STATE_SAVED
+   11.676	}}
+   11.800	#CMD :save_show
+   11.836	[LOCKLEDS] wait_us=3537 stale_parked=0 acked=1
+   11.836	sbr{{
+   11.836	SHOW_STATE_SAVED
+   11.836	}}
+   11.951	#CMD :save_show
+   11.995	[LOCKLEDS] wait_us=543 stale_parked=0 acked=1
+   12.050	sbr{{
+   12.050	SHOW_STATE_SAVED
+   12.050	}}
+   12.102	#CMD :save_show
+   12.151	[LOCKLEDS] wait_us=531 stale_parked=0 acked=1
+   12.151	sbr{{
+   12.151	SHOW_STATE_SAVED
+   12.151	}}
+   12.250	#CMD :save_show
+   12.257	[LOCKLEDS] wait_us=1490 stale_parked=0 acked=1
+   12.311	sbr{{
+   12.311	SHOW_STATE_SAVED
+   12.311	}}
+   12.404	#CMD :save_show
+   12.418	[LOCKLEDS] wait_us=3477 stale_parked=0 acked=1
+   12.468	sbr{{
+   12.468	SHOW_STATE_SAVED
+   12.468	}}
+   12.552	#CMD :save_show
+   12.574	[LOCKLEDS] wait_us=2420 stale_parked=0 acked=1
+   12.574	sbr{{
+   12.574	SHOW_STATE_SAVED
+   12.574	}}
+   12.701	#CMD :save_show
+   12.733	[LOCKLEDS] wait_us=1532 stale_parked=0 acked=1
+   12.733	sbr{{
+   12.733	SHOW_STATE_SAVED
+   12.733	}}
+   12.851	#CMD :save_show
+   12.895	[LOCKLEDS] wait_us=3544 stale_parked=0 acked=1
+   12.895	sbr{{
+   12.895	SHOW_STATE_SAVED
+   12.895	}}
+   13.000	#CMD :save_show
+   13.054	[LOCKLEDS] wait_us=2435 stale_parked=0 acked=1
+   13.054	sbr{{
+   13.054	SHOW_STATE_SAVED
+   13.054	}}
+   13.155	#CMD :save_show
+   13.214	[LOCKLEDS] wait_us=4333 stale_parked=0 acked=1
+   13.214	sbr{{
+   13.214	SHOW_STATE_SAVED
+   13.214	}}
+   13.302	#CMD :save_show
+   13.319	[LOCKLEDS] wait_us=3522 stale_parked=0 acked=1
+   13.370	sbr{{
+   13.370	SHOW_STATE_SAVED
+   13.370	}}
+   13.451	#CMD :save_show
+   13.474	[LOCKLEDS] wait_us=534 stale_parked=0 acked=1
+   13.524	sbr{{
+   13.524	SHOW_STATE_SAVED
+   13.524	}}
+   13.604	#CMD :save_show
+   13.629	[LOCKLEDS] wait_us=533 stale_parked=0 acked=1
+   13.629	sbr{{
+   13.629	SHOW_STATE_SAVED
+   13.629	}}
+   13.751	#CMD :save_show
+   13.787	[LOCKLEDS] wait_us=3521 stale_parked=0 acked=1
+   13.787	sbr{{
+   13.787	SHOW_STATE_SAVED
+   13.787	}}
+   13.901	#CMD :save_show
+   13.947	[LOCKLEDS] wait_us=532 stale_parked=0 acked=1
+   13.947	sbr{{
+   13.947	SHOW_STATE_SAVED
+   13.947	}}
+   14.055	#CMD :save_show
+   14.105	[LOCKLEDS] wait_us=3475 stale_parked=0 acked=1
+   14.160	sbr{{
+   14.160	SHOW_STATE_SAVED
+   14.160	}}
+   14.200	#CMD :save_show
+   14.211	[LOCKLEDS] wait_us=3534 stale_parked=0 acked=1
+   14.266	sbr{{
+   14.266	SHOW_STATE_SAVED
+   14.266	}}
+   14.355	#CMD :save_show
+   14.372	[LOCKLEDS] wait_us=2469 stale_parked=0 acked=1
+   14.428	sbr{{
+   14.428	SHOW_STATE_SAVED
+   14.428	}}
+   14.505	#CMD :save_show
+   14.535	[LOCKLEDS] wait_us=4344 stale_parked=0 acked=1
+   14.586	sbr{{
+   14.586	SHOW_STATE_SAVED
+   14.586	}}
+   14.652	#CMD :save_show
+   14.689	[LOCKLEDS] wait_us=2434 stale_parked=0 acked=1
+   14.689	sbr{{
+   14.689	SHOW_STATE_SAVED
+   14.689	}}
+   14.805	#CMD :save_show
+   14.846	[LOCKLEDS] wait_us=1473 stale_parked=0 acked=1
+   14.846	sbr{{
+   14.846	SHOW_STATE_SAVED
+   14.846	}}
+   14.951	#CMD :save_show
+   15.009	[LOCKLEDS] wait_us=543 stale_parked=0 acked=1
+   15.009	sbr{{
+   15.009	SHOW_STATE_SAVED
+   15.009	}}
+   15.105	#CMD :save_show
+   15.168	[LOCKLEDS] wait_us=5280 stale_parked=0 acked=1
+   15.168	sbr{{
+   15.168	SHOW_STATE_SAVED
+   15.168	}}
+   15.251	#CMD :save_show
+   15.271	[LOCKLEDS] wait_us=535 stale_parked=0 acked=1
+   15.271	sbr{{
+   15.271	SHOW_STATE_SAVED
+   15.271	}}
+   15.402	#CMD :save_show
+   15.425	[LOCKLEDS] wait_us=1458 stale_parked=0 acked=1
+   15.425	sbr{{
+   15.425	SHOW_STATE_SAVED
+   15.425	}}
+   15.550	#CMD :save_show
+   15.584	[LOCKLEDS] wait_us=1372 stale_parked=0 acked=1
+   15.637	sbr{{
+   15.637	SHOW_STATE_SAVED
+   15.637	}}
+   15.705	#CMD :save_show
+   15.737	[LOCKLEDS] wait_us=1368 stale_parked=0 acked=1
+   15.737	sbr{{
+   15.737	SHOW_STATE_SAVED
+   15.737	}}
+   15.850	#CMD :save_show
+   15.896	[LOCKLEDS] wait_us=3523 stale_parked=0 acked=1
+   15.896	sbr{{
+   15.896	SHOW_STATE_SAVED
+   15.896	}}
+   16.004	#CMD :save_show
+   16.056	[LOCKLEDS] wait_us=3484 stale_parked=0 acked=1
+   16.056	sbr{{
+   16.056	SHOW_STATE_SAVED
+   16.056	}}
+   16.153	#CMD :save_show
+   16.159	[LOCKLEDS] wait_us=3527 stale_parked=0 acked=1
+   16.210	sbr{{
+   16.210	SHOW_STATE_SAVED
+   16.210	}}
+   16.300	#CMD :save_show
+   16.316	[LOCKLEDS] wait_us=1474 stale_parked=0 acked=1
+   16.370	sbr{{
+   16.370	SHOW_STATE_SAVED
+   16.370	}}
+   16.450	#CMD :save_show
+   16.472	[LOCKLEDS] wait_us=4310 stale_parked=0 acked=1
+   16.472	sbr{{
+   16.472	SHOW_STATE_SAVED
+   16.472	}}
+   16.605	#CMD :save_show
+   16.634	[LOCKLEDS] wait_us=533 stale_parked=0 acked=1
+   16.686	sbr{{
+   16.686	SHOW_STATE_SAVED
+   16.686	}}
+   16.753	#CMD :save_show
+   16.791	[LOCKLEDS] wait_us=527 stale_parked=0 acked=1
+   16.791	sbr{{
+   16.791	SHOW_STATE_SAVED
+   16.791	}}
+   16.902	#CMD :save_show
+   16.952	[LOCKLEDS] wait_us=1410 stale_parked=0 acked=1
+   16.952	sbr{{
+   16.952	SHOW_STATE_SAVED
+   16.952	}}
+   17.054	#CMD :save_show
+   17.114	[LOCKLEDS] wait_us=2529 stale_parked=0 acked=1
+   17.114	sbr{{
+   17.114	SHOW_STATE_SAVED
+   17.114	}}
+   17.203	#CMD :save_show
+   17.221	[LOCKLEDS] wait_us=522 stale_parked=0 acked=1
+   17.274	sbr{{
+   17.274	SHOW_STATE_SAVED
+   17.274	}}
+   17.354	#CMD :save_show
+   17.379	[LOCKLEDS] wait_us=533 stale_parked=0 acked=1
+   17.380	sbr{{
+   17.380	SHOW_STATE_SAVED
+   17.380	}}
+   17.505	#CMD :save_show
+   17.533	[LOCKLEDS] wait_us=3536 stale_parked=0 acked=1
+   17.533	sbr{{
+   17.533	SHOW_STATE_SAVED
+   17.533	}}
+   17.652	#CMD :save_show
+   17.690	[LOCKLEDS] wait_us=541 stale_parked=0 acked=1
+   17.740	sbr{{
+   17.740	SHOW_STATE_SAVED
+   17.740	}}
+   17.809	#CMD :save_show
+   17.846	[LOCKLEDS] wait_us=1414 stale_parked=0 acked=1
+   17.846	sbr{{
+   17.846	SHOW_STATE_SAVED
+   17.846	}}
+   17.951	#CMD :save_show
+   18.010	[LOCKLEDS] wait_us=3517 stale_parked=0 acked=1
+   18.010	sbr{{
+   18.010	SHOW_STATE_SAVED
+   18.010	}}
+   18.105	#CMD :save_show
+   18.165	[LOCKLEDS] wait_us=3517 stale_parked=0 acked=1
+   18.165	sbr{{
+   18.165	SHOW_STATE_SAVED
+   18.165	}}
+   18.254	#CMD :save_show
+   18.271	[LOCKLEDS] wait_us=4325 stale_parked=0 acked=1
+   18.323	sbr{{
+   18.323	SHOW_STATE_SAVED
+   18.323	}}
+   18.404	#CMD :save_show
+   18.424	[LOCKLEDS] wait_us=530 stale_parked=0 acked=1
+   18.424	sbr{{
+   18.424	SHOW_STATE_SAVED
+   18.424	}}
+   18.550	#CMD :save_show
+   18.581	[LOCKLEDS] wait_us=4349 stale_parked=0 acked=1
+   18.581	sbr{{
+   18.581	SHOW_STATE_SAVED
+   18.581	}}
+   18.705	#CMD :save_show
+   18.742	[LOCKLEDS] wait_us=4356 stale_parked=0 acked=1
+   18.795	sbr{{
+   18.795	SHOW_STATE_SAVED
+   18.795	}}
+   18.850	#CMD :save_show
+   18.899	[LOCKLEDS] wait_us=2442 stale_parked=0 acked=1
+   18.899	sbr{{
+   18.899	SHOW_STATE_SAVED
+   18.899	}}
+   21.002	#CMD :build
+   21.008	sbr{{
+   21.008	BUILD: version=40103 git=c6c17d08 epoch=1795531409 env=k1_s31_zero_bench_im73d_lockprobe@esp32s31
+   21.008	}}
