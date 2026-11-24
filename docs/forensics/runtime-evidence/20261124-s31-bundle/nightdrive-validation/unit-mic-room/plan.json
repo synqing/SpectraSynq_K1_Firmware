@@ -1,0 +1,4 @@
+{"purpose": "Room-only microphone recording, nothing playing, 12 s: is the K1's noise floor the room or the 16-bit converter? (decoder scoping, 24 Nov 2026)",
+ "session": "mic-room", "seconds": 60,
+ "actions": [{"t": 1.0, "cmd": ":build"}, {"t": 2.0, "cmd": ":mic_arm=12"}, {"t": 15.0, "cmd": ":mic_status"}, {"t": 15.5, "cmd": ":ap_stream=off"}, {"t": 16.0, "cmd": ":mic_dump=1"},
+             {"t": 16.5, "wait_for": "[MICPCM-END]", "timeout": 120}, {"t": 17.0, "cmd": ":ap_stream=on"}, {"t": 17.5, "mark": "end"}]}
