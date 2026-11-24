@@ -537,6 +537,7 @@ static K1_EDGE_HOT SQ15x16 k1_edge_pow_lut(SQ15x16 x, const int32_t* mantLut257,
     idxE = 16;
   }
   // mantissa m in [1,2): Q16 in [65536, 131072); fractional part in [0, 65536).
+  // NOLINTNEXTLINE(clang-analyzer-core.BitwiseShift): p = msb32(X) with X > 0 checked above, so 0 <= p <= 31.
   int32_t mant = (int32_t)(((uint64_t)(uint32_t)X << 16) >> p);
   uint32_t frac = (uint32_t)(mant - 65536);   // [0, 65536)
   uint32_t idx = frac >> 8;                    // 0..255

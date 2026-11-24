@@ -1569,6 +1569,9 @@ void led_thread(void* arg) {
     }
     led_park_start_us = 0;
     render_thread_parked = false;
+    // F1: order the store above before the halt re-check below (RISC-V may
+    // otherwise let the re-check read an old value while the store waits).
+    std::atomic_thread_fence(std::memory_order_seq_cst);
 #endif
     if (led_thread_halt == false) {
 #ifdef K1_EMU_FIXTURE

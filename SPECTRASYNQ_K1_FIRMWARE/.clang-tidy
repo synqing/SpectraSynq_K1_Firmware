@@ -1,0 +1,23 @@
+# K1 firmware clang-tidy profile (24 Nov 2026, deep analysis sweep; ~/_scratch/k1-tool-sweep recipe).
+# Off on purpose:
+#   bugprone-throwing-static-initialization: 103 hits, not individually reviewed. It only matters if a
+#     static initialiser throws (e.g. out of memory) before main; that would stop the board at boot,
+#     which every flash read-back already shows. Disabled with the Captain's approval (24 Nov 2026).
+#   bugprone-easily-swappable-parameters, performance-avoid-endl, optin.performance.Padding,
+#   security.insecureAPI.*: style or host-only noise for this code.
+Checks: >
+  -*,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.*,
+  -clang-analyzer-optin.performance.Padding,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-throwing-static-initialization,
+  concurrency-*,
+  cert-err33-c,cert-err34-c,cert-flp30-c,cert-int09-c,cert-msc30-c,cert-msc32-c,cert-oop54-cpp,
+  performance-*,
+  -performance-avoid-endl,
+  misc-redundant-expression,misc-misplaced-const,misc-static-assert,misc-uniqueptr-reset-release,
+  cppcoreguidelines-init-variables,cppcoreguidelines-pro-type-member-init,cppcoreguidelines-slicing
+HeaderFilterRegex: '.*/SPECTRASYNQ_K1_FIRMWARE/.*'
+SystemHeaders: false

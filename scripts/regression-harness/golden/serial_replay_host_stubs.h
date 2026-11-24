@@ -84,7 +84,6 @@ static inline uint32_t esp_random() { return 0x12345678U; }
 //  set_chroma_profile). None reachable from the S3.0 corpus; no-op for link.
 // raw_dump_request is an int flag (i2s_audio.h on device); a writable global here.
 static inline void print_chip_id() {}
-template <typename T> static inline void blocking_flash(const T& /*colour*/) {}
 // apply_chroma_profile is CONFIG-only on device (set_chroma_profile setter, which
 // IS excluded from the corpus as reboot-bearing). Stub returns "no note-offset
 // change" so the excluded branch links without rebooting. Signature must match the

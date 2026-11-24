@@ -429,5 +429,6 @@ def test_b489_bench_only_flags_stay_in_their_bench_envs():
         "k1_s31_zero_bench_miccap",  # trace2 plus the bench microphone recorder (upload-blocked, 24 Nov 2026)
         "k1_s31_zero_bench_miccap_amp8",  # miccap plus PDM multiplier x8 test (upload-blocked, 24 Nov 2026)
         "k1_s31_zero_bench_im73d",  # miccap on the IM73D122 path, second S31-Zero (upload-blocked, 24 Nov 2026)
+        "k1_s31_zero_bench_im73d_lockprobe",  # im73d plus [LOCKLEDS] per flash-write park (upload-blocked, 24 Nov 2026)
         "k1_s31_zero_bench_perf_probe",  # S31-Zero bench plus render-stage timers (upload-blocked)
     }

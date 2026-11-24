@@ -47,7 +47,12 @@ def test_park_macro_covers_framework_or_persist_park():
     assert "inline volatile bool render_thread_parked" in text
     lock = _fn_body(text, "inline void lock_leds()")
     assert "led_thread_halt = true" in lock
-    assert "render_thread_parked" in lock
+    # F1 (24 Nov 2026): lock_leds waits for a FRESH park acknowledgement after a full fence,
+    # never for the render_thread_parked flag (a stale flag let a flash write start mid-frame).
+    assert "std::atomic_thread_fence(std::memory_order_seq_cst)" in lock
+    assert "k1_render_park_acks.load" in lock
+    assert "while (render_thread_parked" not in lock
+    assert lock.index("led_thread_halt = true") < lock.index("atomic_thread_fence") < lock.index("acks_at_halt")
     assert "led_task == nullptr" in lock
 
 

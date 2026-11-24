@@ -1843,28 +1843,9 @@ inline void init_leds() {
 #endif  // !K1_PLATFORM_P4
 }
 
-inline void blocking_flash(CRGB16 col) {
-  led_thread_halt = true;
-  for (uint8_t i = 0; i < NATIVE_RESOLUTION; i++) {
-    leds_16[i] = { 0, 0, 0 };
-  }
-
-  const uint8_t flash_times = 2;
-  for (uint8_t f = 0; f < flash_times; f++) {
-    for (uint8_t i = 0 + 48; i < NATIVE_RESOLUTION - 48; i++) {
-      leds_16[i] = col;
-    }
-    show_leds();
-    FastLED.delay(150);
-
-    for (uint8_t i = 0; i < NATIVE_RESOLUTION; i++) {
-      leds_16[i] = { 0, 0, 0 };
-    }
-    show_leds();
-    FastLED.delay(150);
-  }
-  led_thread_halt = false;
-}
+// blocking_flash() removed 24 Nov 2026 (deep analysis F3): it raised led_thread_halt without
+// waiting for the render task to park and had no callers. :identify draws the same flashes on
+// the render task (visual/k1_diag_ownership.h).
 
 inline void clear_all_led_buffers() {
   for (uint8_t i = 0; i < NATIVE_RESOLUTION; i++) {

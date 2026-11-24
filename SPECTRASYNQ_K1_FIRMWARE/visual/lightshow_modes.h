@@ -1497,7 +1497,10 @@ inline void vp_run_secondary_bleed_probe() {
 
   // Oracle: capture CONFIG after the primary render — the secondary render below
   // must NOT mutate it (that is the whole point of the RenderParams core).
-  conf cfg_after_primary = CONFIG;
+  // F5 (deep analysis, 24 Nov 2026): copy the bytes, padding included, so the memcmp below
+  // compares like with like (a struct assignment need not copy padding).
+  conf cfg_after_primary;
+  memcpy(&cfg_after_primary, &CONFIG, sizeof(conf));
 
   // --- Secondary render via a deterministic pushed RenderParams. Deliberately a
   // different mode AND different chroma/sat so the frame differs from primary.

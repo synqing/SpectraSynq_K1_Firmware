@@ -149,7 +149,6 @@ extern volatile uint8_t raw_dump_request; // i2s_audio.h (impl header — .ino T
 #else
 extern int raw_dump_request; // serial_replay_host_stubs.h (driver TU)
 #endif
-extern void blocking_flash(CRGB16 col);
 extern void start_noise_cal();
 extern void stop_streams();
 

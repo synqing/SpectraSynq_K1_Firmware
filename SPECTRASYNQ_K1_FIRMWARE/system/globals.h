@@ -1171,26 +1171,49 @@ inline float MASTER_BRIGHTNESS = 0.0;
 inline float last_sample = 0;
 
 #ifdef K1_LED_PARK_V1
+#include "../visual/k1_diag_ownership.h"  // k1_render_park_acks (fresh park acknowledgement)
 // CL-1: real cross-core mutual exclusion. Core 1 render touches PSRAM, which
 // FAULTS (illegal cache access) while flash is being written (LittleFS/NVS).
 // lock_leds() halts the render task and SPINS until the task acknowledges it
-// is parked at frame-top (render_thread_parked == true), with a bounded
-// timeout so a never-acknowledging task cannot deadlock the flash path.
-// This is an ack-barrier handshake, NOT a bare delay.
+// is parked at frame-top, with a bounded timeout so a never-acknowledging task
+// cannot deadlock the flash path. This is an ack-barrier handshake, NOT a bare delay.
+//
+// F1 (deep analysis, 24 Nov 2026): the acknowledgement is a FRESH increment of
+// k1_render_park_acks, as vp_diag_render_park_acquire() already uses, not the
+// render_thread_parked flag. The flag could be left true by the previous park
+// (lock, unlock, lock again before the render task ran), and on the dual-core
+// RISC-V S31 the store of led_thread_halt and the load of the flag were plain
+// volatile accesses, which the hardware may reorder (store buffering). The
+// render task increments the counter only after it has read led_thread_halt ==
+// true, and re-reads the halt after that increment before it can leave the
+// park, so a change in the counter after the fence below proves it is parked.
 inline void lock_leds(){
   led_thread_halt = true;
+  // The halt must be visible to core 1 before the acknowledgement snapshot.
+  std::atomic_thread_fence(std::memory_order_seq_cst);
   if (led_task == nullptr) {
     // Boot: init_fs() runs before led_task exists. No park partner; fail open.
     return;
   }
-  // Bounded wait for the render task to confirm it has parked (≈ a few frames
-  // at 100 FPS; cap well above worst-case frame time, then fail open).
+#ifdef K1_LOCK_LEDS_PROBE_V1
+  const bool k1_probe_stale_parked = render_thread_parked;  // the old check would have returned here
+  const int64_t k1_probe_t0_us = esp_timer_get_time();
+#endif
+  // Bounded wait for a fresh park acknowledgement (≈ one frame; cap well above
+  // worst-case frame time, then fail open).
   const uint32_t LOCK_LEDS_ACK_TIMEOUT_MS = 100;
+  const uint32_t acks_at_halt = k1_render_park_acks.load(std::memory_order_acquire);
   uint32_t waited_ms = 0;
-  while (render_thread_parked == false && waited_ms < LOCK_LEDS_ACK_TIMEOUT_MS) {
+  while (k1_render_park_acks.load(std::memory_order_acquire) == acks_at_halt &&
+         waited_ms < LOCK_LEDS_ACK_TIMEOUT_MS) {
     delay(1);
     waited_ms++;
   }
+#ifdef K1_LOCK_LEDS_PROBE_V1
+  USBSerial.printf("[LOCKLEDS] wait_us=%ld stale_parked=%d acked=%d\n",
+                   (long)(esp_timer_get_time() - k1_probe_t0_us), (int)k1_probe_stale_parked,
+                   (int)(k1_render_park_acks.load(std::memory_order_acquire) != acks_at_halt));
+#endif
 }
 
 inline void unlock_leds(){
