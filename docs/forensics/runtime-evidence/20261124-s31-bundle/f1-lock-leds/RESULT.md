@@ -1,5 +1,5 @@
 ---
-abstract: "Result, 24 Nov 2026: the recommendations of 'K1 S31 deep analysis findings' (Captain's document) executed on integrate/fe-s31-bundle-20261124. F1 fixed in 354cdac2 and stressed on S31 silicon (162 flash saves while rendering, every park freshly acknowledged, 0 timeouts, 0 resets); F2 measured, no change needed; F3/F4/F5 done; .clang-tidy committed; CodeChecker cross-file run found nothing new to fix; one new gap found (three flash writers that never take lock_leds). CodeQL removal on synqing/K1-10 prepared but blocked by the permission check. F1 covers the config and calibration saves only: preset, show-file and look saves never take lock_leds."
+abstract: "Result, 24 Nov 2026: the recommendations of 'K1 S31 deep analysis findings' (Captain's document) executed on integrate/fe-s31-bundle-20261124. F1 fixed in 354cdac2 and stressed on S31 silicon (162 flash saves while rendering, every park freshly acknowledged, 0 timeouts, 0 resets); F2 measured, no change needed; F3/F4/F5 done; .clang-tidy committed; CodeChecker cross-file run found nothing new to fix; one new gap found (three flash writers that never take lock_leds). CodeQL removal on synqing/K1-10 prepared but blocked by the permission check. N1 (preset, show-file and look saves without lock_leds) then fixed in 454191bb; both S31-Zero units run it and the bench unit's saved look verified unchanged."
 ---
 
 # Deep analysis recommendations: what was done
@@ -21,11 +21,18 @@ abstract: "Result, 24 Nov 2026: the recommendations of 'K1 S31 deep analysis fin
 ## New finding (not in the document)
 **N1: three flash writers never take `lock_leds()`** (confirmed by reading the code and tracing each caller one level up; every `lock_leds()` call sits in `persistence/bridge_fs.h` or `system/system.h`): preset slots (`control/k1_effect_queue.cpp:432 slots_write_file`, from `:slot_save` via `serial_queue_slot_save`), the show file (`control/k1_show_state.cpp:302`, written after `save_config_checked()` has released the lock; on silicon, `hammer-1` printed 100 `[LOCKLEDS]` lines for 100 saves that each write two files), and look tables (`visual/k1_look_file.h:419/450`, from `:tune_save` and the look receive path). The 162 unguarded show-file writes in the stress ran without a fault: that says the risk is not frequent, not that the writes are safe. So the document's premise "lock_leds guards every flash write" does not hold, and a preset save never parks the render task. Not changed: `k1_effect_queue.cpp` is compiled by host tests without `globals.h`, so the guard needs a small header both sides can include. Whether ESP-IDF 6.1 already stalls core 1 during these writes on the S31 is still unchecked.
 
-## Ship path for the F1 fix
-1. **In source and on silicon now:** `354cdac2` on `integrate/fe-s31-bundle-20261124`; running on the second S31-Zero (`k1_s31_zero_bench_im73d`). The `k1_fe` product image builds.
-2. **Remaining:** (a) flash the bench unit `1c:29:04:d0:af:fa` with `k1_s31_zero_bench_miccap` at this commit and run `restore_startup.py verify` (it is still on `c2037d09`, untouched today); (b) decide N1 (guard the three writers); (c) first FE board bring-up as in the S31 bundle ship path.
-3. **Who:** (a) and (b) the agent, on the Captain's go; (c) as already planned.
-4. **Shipped means:** an FE board reading back `git=` at or after this commit with `env=k1_fe`.
+## N1 fixed (Captain approved, 24 Nov 2026), and both units updated
+- `454191bb`: new `control/k1_flash_guard.{h,cpp}` (`K1FlashWriteGuard`: `lock_leds()`/`unlock_leds()` on the device, nothing on the host). Preset slots, the show file and look tables now park the render task for their write.
+- Silicon, second S31-Zero, lockprobe image built from the tree that became `454191bb` (reads `git=597f7403 dirty=5`, sha256 `383a462e9bfdf09b3734533723045deb04adab6cbd1803b4772fb92b4b042e21`), `sessions/n1-each-save`: 10 `:save_show` → 20 parks (config + show file), 10 `:slot_save=1,primary` → 10 parks; all freshly acknowledged, worst wait 4.5 ms, no restart. `:tune_save` answered `Bad command` before reaching the colour lab (pre-existing routing; its `TUNE_SAVE:` line never printed), so the look writer is covered by build only.
+- Bench unit `1c:29:04:d0:af:fa`: `k1_s31_zero_bench_miccap` @ `454191bb` (dirty=0, sha256 `2f6343a2a98ad2cee9bbc93842c89b925f6d4b23c82e9eb9cf0552e875fa22b6`, `flash-bench-miccap-454191bb.txt`). Read back `git=454191bb`; `[AP]` running with `SSL=65 cal_source=persisted_profile`; `restore_startup.py verify`: `primary_all_equal: true, secondary_all_equal: true` (previous verify folder kept as `startup-verify.before-f1-20261124`).
+- Second S31-Zero: back on `k1_s31_zero_bench_im73d` @ `454191bb` (sha256 `c7dc8426ef9695376a330f53b5307c5700da5ea836ecfffdcb3e46ba7d58c323`), mic init PASS.
+- Product image `k1_fe` @ `454191bb` builds: 1,051,808 B, sha256 `0fa3b3409fd372f991f4ce6ffe4ae130ccfa3213bebaa7800437d7c013927b2d`.
+
+## Ship path
+1. **In source and on silicon now:** `454191bb` on `integrate/fe-s31-bundle-20261124`, running on both S31-Zero units; `k1_fe` builds.
+2. **Remaining:** FE board bring-up (S31 bundle ship path: pin map from the board JLCPCB shipped, BLE-MIDI on the S31, DEF-003, first-board bring-up); optionally fix the `:tune_save` routing and then check the look writer on silicon.
+3. **Who:** the agent, as in the S31 bundle ship path.
+4. **Shipped means:** an FE board reading back `env=k1_fe` at `454191bb` or later.
 
 | Date | Author | Change |
 |---|---|---|
