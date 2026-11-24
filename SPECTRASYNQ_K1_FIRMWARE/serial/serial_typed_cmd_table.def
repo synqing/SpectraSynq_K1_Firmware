@@ -69,6 +69,12 @@ SERIAL_TYPED_CMD("rtrace_arm", serial_typed_wrap_render_trace, SC_TYPED_ONLY, CM
 SERIAL_TYPED_CMD("rtrace_status", serial_typed_wrap_render_trace, SC_TYPED_ONLY, CMD_HARNESS)
 SERIAL_TYPED_CMD("rtrace_dump", serial_typed_wrap_render_trace, SC_TYPED_ONLY, CMD_HARNESS)
 #endif
+#ifdef K1_MIC_CAPTURE_V1
+// Bench microphone recorder (audio/k1_mic_capture.h), env k1_s31_zero_bench_miccap only.
+SERIAL_TYPED_CMD("mic_arm", serial_typed_wrap_mic_capture, SC_TYPED_ONLY, CMD_HARNESS)
+SERIAL_TYPED_CMD("mic_status", serial_typed_wrap_mic_capture, SC_TYPED_ONLY, CMD_HARNESS)
+SERIAL_TYPED_CMD("mic_dump", serial_typed_wrap_mic_capture, SC_TYPED_ONLY, CMD_HARNESS)
+#endif
 #if ENABLE_GDFT_HARNESS
 SERIAL_TYPED_CMD("gdft_probe", serial_typed_wrap_gdft_harness, SC_TYPED_ONLY, CMD_HARNESS)
 SERIAL_TYPED_CMD("gdft_sweep", serial_typed_wrap_gdft_harness, SC_TYPED_ONLY, CMD_HARNESS)

@@ -38,6 +38,9 @@
 #ifdef K1_RENDER_TRACE_V1
 #include "k1_render_trace.h"
 #endif
+#ifdef K1_MIC_CAPTURE_V1
+#include "k1_mic_capture.h"
+#endif
 #ifdef K1_MIC_HEALTH_V1
 #include "k1_mic_health.h"
 #endif
@@ -167,6 +170,11 @@ bool serial_typed_wrap_pcmraw(const char* command_type, char* command_data) {
 #ifdef K1_RENDER_TRACE_V1
 bool serial_typed_wrap_render_trace(const char* command_type, char* command_data) {
   return k1_render_trace_dispatch(command_type, command_data);
+}
+#endif
+#ifdef K1_MIC_CAPTURE_V1
+bool serial_typed_wrap_mic_capture(const char* command_type, char* command_data) {
+  return k1_mic_capture_dispatch(command_type, command_data);
 }
 #endif
 #ifdef K1_COLOUR_LAB_V1

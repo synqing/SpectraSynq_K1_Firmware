@@ -24,6 +24,7 @@
 #ifdef K1_MIC_IM69D_STEREO_V1
 #include "k1_stereo_probe.h"  // Stage 2 stereo capture instrument — probe env only
 #endif
+#include "k1_mic_capture.h"   // bench microphone recorder; empty unless K1_MIC_CAPTURE_V1
 #include "k1_audio_source.h"
 #ifdef K1_EMU_FIXTURE
 #include "k1_emu_fixture.h"
@@ -736,6 +737,11 @@ void acquire_sample_chunk(uint32_t t_now) {
     im69d_samples_i16_left[di] = im69d_samples_i16_stereo[2U * di + 1U];
   }
   k1_stereo_probe_on_chunk(im69d_samples_i16_stereo, CONFIG.SAMPLES_PER_CHUNK);
+#endif
+#if defined(K1_MIC_CAPTURE_V1) && defined(K1_MIC_IM69D_PDM_V1)
+  // Bench microphone recorder (audio/k1_mic_capture.h): the raw DSP-channel samples
+  // as read, before any gain. The same buffer the emulator fixture fills.
+  k1_mic_capture_note(im69d_samples_i16, CONFIG.SAMPLES_PER_CHUNK);
 #endif
 #ifdef K1_B489_WS2816_V1
   ++b489_i2s_read_sequence;
