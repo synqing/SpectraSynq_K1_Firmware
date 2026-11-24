@@ -1,0 +1,5 @@
+{"purpose": "Decoder boost test: same Night Drive section, image k1_s31_zero_bench_miccap_amp8 (amplify_num=8), microphone only. Compare with unit-mic2 (x1).",
+ "session": "mic-amp8", "seconds": 120,
+ "actions": [{"t": 1.0, "cmd": ":build"}, {"t": 3.5, "cmd": ":mic_arm=44"}, {"t": 4.0, "play": "NightDrive_070-111s.wav"},
+             {"t": 48.5, "cmd": ":mic_status"}, {"t": 49.0, "cmd": ":ap_stream=off"}, {"t": 49.5, "cmd": ":mic_dump=1"},
+             {"t": 50.0, "wait_for": "[MICPCM-END]", "timeout": 300}, {"t": 50.5, "cmd": ":ap_stream=on"}, {"t": 51.0, "mark": "end"}]}

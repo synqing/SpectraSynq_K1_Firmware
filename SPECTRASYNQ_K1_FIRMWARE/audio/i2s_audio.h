@@ -399,6 +399,11 @@ void init_i2s() {
 #else
 #error "Every mono IM69D build requires an explicit LEFT or RIGHT slot"
 #endif
+#if defined(K1_MIC_PDM_AMPLIFY) && SOC_I2S_SUPPORTS_PDM_RX_HP_FILTER
+  // Bench test (24 Nov 2026): the PDM-to-PCM filter's built-in multiplier (1..15, ESP-IDF
+  // i2s_pdm_rx_slot_config_t.amplify_num; default 1). Does it add resolution or only scale?
+  pdm_cfg.slot_cfg.amplify_num = K1_MIC_PDM_AMPLIFY;
+#endif
   result = i2s_channel_init_pdm_rx_mode(rx_chan, &pdm_cfg);
   USBSerial.print("I2S PDM RX INIT: ");
   USBSerial.print(result == ESP_OK ? K1_PASS : K1_FAIL);
