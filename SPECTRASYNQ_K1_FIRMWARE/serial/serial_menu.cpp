@@ -66,6 +66,9 @@ static inline esp_reset_reason_t esp_reset_reason() { return ESP_RST_POWERON; }
 #ifdef K1_PCM1808_PROBE_V1
 #include "k1_pcm1808_input.h"  // pcmraw_* dispatch (PCM1808 probe env only)
 #endif
+#ifdef K1_MIC_CAPTURE_V1
+#include "k1_mic_capture.h"  // mic_* dispatch (bench microphone recorder env only)
+#endif
 #include "k1_mode_selection.h"
 #include "k1_onset_beat.h"
 #include "k1_tempo.h"
@@ -3206,6 +3209,15 @@ void parse_command(char* command_buf) {
     // K1_RENDER_TRACE_V1 (colour-fix-lane env only; production-OFF).
     else if (k1_render_trace_dispatch(command_type, command_data)) {
       // handled by the render trace instrument
+    }
+#endif
+
+#ifdef K1_MIC_CAPTURE_V1
+    // mic_arm / mic_status / mic_dump — raw IM69D microphone recording (audio/k1_mic_capture.cpp).
+    // GATE-MATCHED: rows in serial_typed_cmd_table.def, wrapper in serial_typed_dispatch.cpp and
+    // this call-site all sit behind K1_MIC_CAPTURE_V1 (env k1_s31_zero_bench_miccap only).
+    else if (k1_mic_capture_dispatch(command_type, command_data)) {
+      // handled by the microphone recorder
     }
 #endif
 

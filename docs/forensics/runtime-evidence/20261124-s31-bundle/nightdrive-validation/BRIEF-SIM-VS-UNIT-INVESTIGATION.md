@@ -245,3 +245,9 @@ The lane forbids microphone recordings as simulator input (provenance gate, `too
 | Date | Author | Change |
 |---|---|---|
 | 2026-11-24 | agent:claude (S31 bundle session) | Created on the Captain's order. |
+
+## Update, 24 Nov 2026 ~10:40 AWST — microphone recording now exists and is approved
+- Captain, verbatim: *"I was never aware that you were able to record and keep the K1's im69d130 output. If that is so, that is approved and I personally want to hear what the mic actually hears as well"*. Section 7's question is answered: **approved**.
+- New bench image `k1_s31_zero_bench_miccap` (commits `c2037d09` + the parser fix after it): `:mic_arm=SECONDS`, `:mic_status`, `:mic_dump=1` record `im69d_samples_i16` straight after the PDM read, before any gain — the exact buffer the emulator fixture fills. Decoder: `tools/mic_decode.py` (CRC-checked; writes `mic-raw.wav` for the simulator and `mic-listen.wav`, gain only, for listening).
+- First recording: `unit-mic2/` — Night Drive 70-111 s, colour shift off, palette pair A (the Captain chose pair A: upper 32 Blue_Cyan_Yellow, lower 9 es_pinksplash_07; `s31-truth/settings.json` updated), mic 44.0 s CRC OK, RMS 9.74 counts (matches `[AP] raw_i16_rms` 9.72), peak 56 counts; two-edge trace 1,803 frames recorded in the same run. No camera in this run (the Pocket 3 returned 0 frames).
+- So section 6 step 5 / H5 can now be run directly: feed `unit-mic2/mic-raw.wav` (12.8 kHz s16) to the simulator with the same settings and compare against `unit-mic2`'s trace. The simulator settings must now use pair A (32/9), the unit's current look.
