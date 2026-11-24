@@ -1,0 +1,47 @@
+{
+ "seconds": 31.5,
+ "actions": [
+  {
+   "t": 1.0,
+   "cmd": ":ap_stream=on"
+  },
+  {
+   "t": 1.5,
+   "cmd": ":build"
+  },
+  {
+   "t": 3.0,
+   "mark": "loud-arm"
+  },
+  {
+   "t": 3.0,
+   "cmd": ":mic_arm=13"
+  },
+  {
+   "t": 4.0,
+   "play": "NightDrive_loud_084-094s.wav"
+  },
+  {
+   "t": 17.5,
+   "cmd": ":mic_status"
+  },
+  {
+   "t": 17.9,
+   "cmd": ":ap_stream=off"
+  },
+  {
+   "t": 18.3,
+   "cmd": ":mic_dump=1"
+  },
+  {
+   "t": 26.5,
+   "wait_for": "[MICPCM-END]",
+   "timeout": 60
+  },
+  {
+   "t": 26.9,
+   "cmd": ":ap_stream=on"
+  }
+ ],
+ "purpose": "IM73D vs IM69D A/B, pass p2, loud, unit im73d (1C:29:04:D0:B8:92)"
+}

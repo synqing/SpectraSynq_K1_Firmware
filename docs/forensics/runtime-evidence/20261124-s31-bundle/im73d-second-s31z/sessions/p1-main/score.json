@@ -1,0 +1,100 @@
+{
+ "p1-main/im69d": {
+  "tone": {
+   "rms_counts": 45.96,
+   "rms_dBFS": -57.1,
+   "peak_counts": 86,
+   "peak_dBFS": -51.6,
+   "bits_used": 8,
+   "clip_share": 0.0,
+   "tone_dBFS": -55.6,
+   "tone_share": 1.0
+  },
+  "room": {
+   "rms_counts": 1.47,
+   "rms_dBFS": -86.9,
+   "peak_counts": 48,
+   "peak_dBFS": -56.7,
+   "bits_used": 7,
+   "clip_share": 0.0,
+   "above_16bit_floor_dB": {
+    "20-100Hz": 24.2,
+    "100-300Hz": 16.4,
+    "300-1000Hz": 12.2,
+    "1000-3000Hz": 14.3,
+    "3000-6400Hz": 11.8
+   }
+  },
+  "music": {
+   "rms_counts": 9.43,
+   "rms_dBFS": -70.8,
+   "peak_counts": 55,
+   "peak_dBFS": -55.5,
+   "bits_used": 7,
+   "clip_share": 0.0,
+   "above_16bit_floor_dB": {
+    "20-100Hz": 41.1,
+    "100-300Hz": 38.4,
+    "300-1000Hz": 35.9,
+    "1000-3000Hz": 28.6,
+    "3000-6400Hz": 17.8
+   },
+   "music_over_room_dB": {
+    "20-100Hz": 16.8,
+    "100-300Hz": 22.0,
+    "300-1000Hz": 23.7,
+    "1000-3000Hz": 14.3,
+    "3000-6400Hz": 6.0
+   }
+  }
+ },
+ "p1-main/im73d": {
+  "tone": {
+   "rms_counts": 114.4,
+   "rms_dBFS": -49.1,
+   "peak_counts": 431,
+   "peak_dBFS": -37.6,
+   "bits_used": 10,
+   "clip_share": 0.0,
+   "tone_dBFS": -48.6,
+   "tone_share": 0.774
+  },
+  "room": {
+   "rms_counts": 12.67,
+   "rms_dBFS": -68.3,
+   "peak_counts": 541,
+   "peak_dBFS": -35.6,
+   "bits_used": 11,
+   "clip_share": 0.0,
+   "above_16bit_floor_dB": {
+    "20-100Hz": 42.9,
+    "100-300Hz": 33.9,
+    "300-1000Hz": 30.3,
+    "1000-3000Hz": 31.5,
+    "3000-6400Hz": 31.2
+   }
+  },
+  "music": {
+   "rms_counts": 28.86,
+   "rms_dBFS": -61.1,
+   "peak_counts": 172,
+   "peak_dBFS": -45.6,
+   "bits_used": 9,
+   "clip_share": 0.0,
+   "above_16bit_floor_dB": {
+    "20-100Hz": 52.8,
+    "100-300Hz": 49.7,
+    "300-1000Hz": 42.6,
+    "1000-3000Hz": 33.9,
+    "3000-6400Hz": 29.5
+   },
+   "music_over_room_dB": {
+    "20-100Hz": 9.9,
+    "100-300Hz": 15.8,
+    "300-1000Hz": 12.4,
+    "1000-3000Hz": 2.3,
+    "3000-6400Hz": -1.7
+   }
+  }
+ }
+}

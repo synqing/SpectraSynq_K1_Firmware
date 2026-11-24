@@ -1,0 +1,43 @@
+{
+ "seconds": 48.5,
+ "actions": [
+  {
+   "t": 1.0,
+   "cmd": ":ap_stream=on"
+  },
+  {
+   "t": 1.5,
+   "cmd": ":build"
+  },
+  {
+   "t": 3.0,
+   "mark": "room-arm"
+  },
+  {
+   "t": 3.0,
+   "cmd": ":mic_arm=30"
+  },
+  {
+   "t": 34.5,
+   "cmd": ":mic_status"
+  },
+  {
+   "t": 34.9,
+   "cmd": ":ap_stream=off"
+  },
+  {
+   "t": 35.3,
+   "cmd": ":mic_dump=1"
+  },
+  {
+   "t": 43.5,
+   "wait_for": "[MICPCM-END]",
+   "timeout": 60
+  },
+  {
+   "t": 43.9,
+   "cmd": ":ap_stream=on"
+  }
+ ],
+ "purpose": "IM73D vs IM69D A/B, pass p3, room, unit im69d (1C:29:04:D0:AF:FA)"
+}

@@ -1,0 +1,6 @@
+{"purpose": "IM73D122 unit (MAC 1c:29:04:d0:b8:92) first boot on k1_s31_zero_bench_im73d: BUILD line, PDM init line, [AP] lines, and a 5 s recording of a 4 s 1 kHz tone (proves DATA/CLK order and slot).",
+ "seconds": 45,
+ "actions": [{"t": 1.0, "cmd": ":ap_stream=on"}, {"t": 1.5, "cmd": ":build"},
+             {"t": 8.0, "cmd": ":mic_arm=6"}, {"t": 9.0, "play": "tone1k_4s.wav"},
+             {"t": 16.0, "cmd": ":mic_status"}, {"t": 16.5, "cmd": ":ap_stream=off"}, {"t": 17.0, "cmd": ":mic_dump=1"},
+             {"t": 17.5, "wait_for": "[MICPCM-END]", "timeout": 120}, {"t": 18.0, "cmd": ":ap_stream=on"}, {"t": 22.0, "mark": "end"}]}
