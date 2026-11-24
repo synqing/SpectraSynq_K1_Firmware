@@ -348,7 +348,10 @@ void init_i2s() {
   // assigns the EXISTING `result` (does NOT redeclare it — same function scope).
   gpio_reset_pin((gpio_num_t)K1_PDM_LR_PIN);                 // clear any residual STD BCLK binding
   gpio_set_direction((gpio_num_t)K1_PDM_LR_PIN, GPIO_MODE_OUTPUT);
-  gpio_set_level((gpio_num_t)K1_PDM_LR_PIN, 0);             // static LEFT select / falling-edge data
+#ifndef K1_PDM_LR_LEVEL
+#define K1_PDM_LR_LEVEL 0
+#endif
+  gpio_set_level((gpio_num_t)K1_PDM_LR_PIN, K1_PDM_LR_LEVEL); // static select: 0 = LEFT (default), 1 = RIGHT
   i2s_pdm_rx_config_t pdm_cfg = {
     .clk_cfg  = I2S_PDM_RX_CLK_DEFAULT_CONFIG(CONFIG.SAMPLE_RATE),   // 12800 -> DSR_8S default
     .slot_cfg = I2S_PDM_RX_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO),
@@ -361,9 +364,16 @@ void init_i2s() {
 #ifdef K1_MIC_IM73D_DSR_16S_V1
   pdm_cfg.clk_cfg.dn_sample_mode = I2S_PDM_DSR_16S;  // DSR eval only: +2 dB SNR lever, bench-radio-free measurement gate.
 #endif
+  // Slot follows the select level explicitly (ESP-IDF PDM: RIGHT = SELECT HIGH), never
+  // the default macro's slot, which differs between ESP-IDF releases.
+  pdm_cfg.slot_cfg.slot_mask = K1_PDM_LR_LEVEL ? I2S_PDM_SLOT_RIGHT : I2S_PDM_SLOT_LEFT;
   result = i2s_channel_init_pdm_rx_mode(rx_chan, &pdm_cfg); // assign existing result; NO redeclare
   USBSerial.print("I2S PDM RX INIT: ");
-  USBSerial.println(result == ESP_OK ? K1_PASS : K1_FAIL);
+  USBSerial.print(result == ESP_OK ? K1_PASS : K1_FAIL);
+  USBSerial.printf(" mic=IM73D122 clk=%d din=%d sel=%d level=%d slot=%s dsr=%s\n",
+                   (int)K1_PDM_CLK_PIN, (int)K1_PDM_DIN_PIN, (int)K1_PDM_LR_PIN, (int)K1_PDM_LR_LEVEL,
+                   K1_PDM_LR_LEVEL ? "RIGHT" : "LEFT",
+                   pdm_cfg.clk_cfg.dn_sample_mode == I2S_PDM_DSR_16S ? "16S" : "8S");
 #elif defined(K1_MIC_IM69D_PDM_V1)
   // IM69D130 PDM RX (bench eval, 2026-08-05) — PCB3 dual-mic on SPH pads.
   // 16-bit mono, DSR_16S default (1.6384 MHz @ 12.8k). G1 programme source:
@@ -747,6 +757,9 @@ void acquire_sample_chunk(uint32_t t_now) {
   // Bench microphone recorder (audio/k1_mic_capture.h): the raw DSP-channel samples
   // as read, before any gain. The same buffer the emulator fixture fills.
   k1_mic_capture_note(im69d_samples_i16, CONFIG.SAMPLES_PER_CHUNK);
+#elif defined(K1_MIC_CAPTURE_V1) && defined(K1_MIC_IM73D_PDM_V1)
+  // Same recorder on the IM73D122 path (24 Nov 2026): raw samples as read, before any gain.
+  k1_mic_capture_note(im73d_samples_i16, CONFIG.SAMPLES_PER_CHUNK);
 #endif
 #ifdef K1_B489_WS2816_V1
   ++b489_i2s_read_sequence;

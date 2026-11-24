@@ -93,7 +93,11 @@ static void miccap_arm(const char* args) {
   // Record exactly `want` samples even if the buffer is larger from an earlier arm.
   s_capacity = want;
   s_state = MICCAP_RECORDING;
+#if defined(K1_MIC_IM73D_PDM_V1)
+  USBSerial.printf("[MICCAP] ARMED: %ld s, %lu samples at %lu Hz (raw IM73D, before gain)\n",
+#else
   USBSerial.printf("[MICCAP] ARMED: %ld s, %lu samples at %lu Hz (raw IM69D, before gain)\n",
+#endif
                    seconds, (unsigned long)want, (unsigned long)s_rate);
 }
 

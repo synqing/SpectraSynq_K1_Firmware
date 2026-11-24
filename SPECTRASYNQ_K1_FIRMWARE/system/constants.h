@@ -555,6 +555,23 @@ static inline uint8_t k1_gdft_clamp_bin_hi_to_nyquist(uint8_t lo, uint8_t hi,
       // on these pads. Dedicated PDM macros consumed by init_i2s()'s PDM branch; the
       // i2s_std I2S_*_PIN above stay defined but UNUSED under the flag. Proven config:
       // clk 819.2 kHz (DSR_8S) / LR LOW = LEFT slot / falling edge.
+      #if defined(K1_S31_ZERO_IM73D_IO123_V1)
+        // Second bare ESP32-S31-Zero (MAC 1c:29:04:d0:b8:92) wired by the Captain, 24 Nov
+        // 2026: "DATA, CLK and LRC are on IO1, IO2 and IO3, in that order". LRC = the
+        // IM73D122 SELECT pin, driven HIGH so the mic answers in the ESP-IDF RIGHT slot,
+        // the same slot the IM69D130 bench unit reads (only the microphone differs).
+        #if !defined(K1_S31_ZERO_BENCH_EDGE_V1)
+        #error "K1_S31_ZERO_IM73D_IO123_V1 is the bare S31-Zero bench board only"
+        #endif
+        #define K1_PDM_DIN_PIN 1    // IM73D122 DATA
+        #define K1_PDM_CLK_PIN 2    // IM73D122 CLK
+        #define K1_PDM_LR_PIN  3    // IM73D122 SELECT (LRC)
+        #define K1_PDM_LR_LEVEL 1   // HIGH = ESP-IDF PDM RIGHT slot
+        static_assert(K1_PDM_DIN_PIN != LED_DATA_PIN && K1_PDM_DIN_PIN != LED_CLOCK_PIN &&
+                      K1_PDM_CLK_PIN != LED_DATA_PIN && K1_PDM_CLK_PIN != LED_CLOCK_PIN &&
+                      K1_PDM_LR_PIN != LED_DATA_PIN && K1_PDM_LR_PIN != LED_CLOCK_PIN,
+                      "IM73D IO1-3 must not share an LED data pin");
+      #else
       #ifdef K1_CUSTOM_LED_V1
         // Custom dual-206 (2026-08-09): Data+CLK-only mic board — remapped off the
         // SPH pads. SELECT/LR is not wired on this board; firmware still drives
@@ -567,6 +584,7 @@ static inline uint8_t k1_gdft_clamp_bin_hi_to_nyquist(uint8_t lo, uint8_t hi,
         #define K1_PDM_DIN_PIN 12   // PDM data in
         #define K1_PDM_LR_PIN  14   // SELECT/LR driven LOW = LEFT / falling edge
       #endif
+      #endif  // K1_S31_ZERO_IM73D_IO123_V1
     #endif
     #ifdef K1_MIC_IM69D_PDM_V1
       // IM69D130 dual-mic paths. SELECT is static hardware truth and is never
