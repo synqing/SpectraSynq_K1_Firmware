@@ -1105,6 +1105,9 @@ inline void vp_probe_prepare_render(bool palette_mode, float chroma, float satur
 #ifdef K1_FE_BLOOM_PITCH_PULSE
 bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool response);
 #endif
+#ifdef K1_BLOOM_HYBRID_V1
+bool render_fe_bloom_hybrid(ChannelEffectState& edge, CRGB16* history);
+#endif
 inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
 #if defined(K1_FE_BOARD_V1) && defined(ENABLE_VP_PROBE_CMD)
   const bool previous_override = vp_probe_uses_injected_phase;
@@ -1122,6 +1125,11 @@ inline uint32_t vp_probe_dispatch_and_hash(uint8_t mode, uint32_t& energy) {
   } else if (mode == LIGHT_MODE_BLOOM_RESPONSE) {
     if (!render_fe_bloom_motion(effect_state_primary, leds_16_prev, true))
       light_mode_bloom(leds_16_prev, SQ15x16(1.0), true);
+#endif
+#ifdef K1_BLOOM_HYBRID_V1
+  } else if (mode == LIGHT_MODE_BLOOM_HYBRID) {
+    if (!render_fe_bloom_hybrid(effect_state_primary, leds_16_prev))
+      light_mode_bloom(leds_16_prev);
 #endif
   } else if (mode == LIGHT_MODE_BLOOM_FAST) {
     light_mode_bloom_fast(leds_16_prev);

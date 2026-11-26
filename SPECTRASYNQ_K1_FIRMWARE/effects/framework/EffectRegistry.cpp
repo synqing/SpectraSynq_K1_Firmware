@@ -101,6 +101,10 @@ EffectEntry g_registry[] = {
     { legacy_id(LIGHT_MODE_RESERVED_SB320), "reserved_sb320", "RESERVED", nullptr, nullptr, false, false, AudioDeps::LEVEL, LIGHT_MODE_RESERVED_SB320 },
     { legacy_id(LIGHT_MODE_BLOOM_RESPONSE), "bloom_response", "BLOOM RESPONSE", nullptr, nullptr, true, true, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_BLOOM_RESPONSE },
 #endif
+#ifdef K1_BLOOM_HYBRID_V1
+    // Bloom Hybrid (bench A/B only); the enumerator exists only with the flag.
+    { legacy_id(LIGHT_MODE_BLOOM_HYBRID), "bloom_hybrid", "BLOOM HYBRID", nullptr, nullptr, true, true, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_BLOOM_HYBRID },
+#endif
 #ifdef K1_SB320_BLOOM_V1
     // Sensory Bridge 3.2.0 Bloom (A/B bench only); the enumerator exists only with the flag.
     { legacy_id(LIGHT_MODE_SB320_BLOOM),          "sb320_bloom",          "BLOOM SB 3.2.0",        nullptr, nullptr, false, false, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_SB320_BLOOM },
@@ -171,6 +175,9 @@ constexpr RegId k_reg_ids[] = {
 #ifdef K1_FE_BLOOM_PITCH_PULSE
     { legacy_id(LIGHT_MODE_RESERVED_SB320), LIGHT_MODE_RESERVED_SB320 },
     { legacy_id(LIGHT_MODE_BLOOM_RESPONSE), LIGHT_MODE_BLOOM_RESPONSE },
+#endif
+#ifdef K1_BLOOM_HYBRID_V1
+    { legacy_id(LIGHT_MODE_BLOOM_HYBRID), LIGHT_MODE_BLOOM_HYBRID },
 #endif
 #ifdef K1_SB320_BLOOM_V1
     { legacy_id(LIGHT_MODE_SB320_BLOOM),           LIGHT_MODE_SB320_BLOOM },

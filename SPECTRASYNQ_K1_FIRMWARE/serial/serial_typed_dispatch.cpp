@@ -44,6 +44,12 @@
 #ifdef K1_MIC_HEALTH_V1
 #include "k1_mic_health.h"
 #endif
+#ifdef K1_BLOOM_REF_PROBE_V1
+#include "k1_bloom_ref_probe.h"
+#endif
+#ifdef K1_BLOOM_HYBRID_V1
+#include "k1_bloom_hybrid.h"
+#endif
 #ifdef K1_AP_TWITCH_ORACLE_V1
 #include "k1_ap_twitch_oracle.h"
 #endif
@@ -175,6 +181,16 @@ bool serial_typed_wrap_render_trace(const char* command_type, char* command_data
 #ifdef K1_MIC_CAPTURE_V1
 bool serial_typed_wrap_mic_capture(const char* command_type, char* command_data) {
   return k1_mic_capture_dispatch(command_type, command_data);
+}
+#endif
+#ifdef K1_BLOOM_REF_PROBE_V1
+bool serial_typed_wrap_bloom_ref(const char* command_type, char* command_data) {
+  return k1_bloom_ref_dispatch(command_type, command_data);
+}
+#endif
+#ifdef K1_BLOOM_HYBRID_V1
+bool serial_typed_wrap_bloom_hybrid(const char* command_type, char* command_data) {
+  return k1_bloom_hybrid_dispatch(command_type, command_data);
 }
 #endif
 #ifdef K1_COLOUR_LAB_V1

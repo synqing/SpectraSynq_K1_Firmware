@@ -24,6 +24,13 @@ static CRGB16 bloom_pitch_pulse(const CRGBPalette16& palette, const RenderParams
 #ifdef K1_EMU_FIXTURE
 #include "k1_emu_fixture.h"
 #endif
+#ifdef K1_BLOOM_HYBRID_V1
+#include "k1_bloom_hybrid.h"
+// Set only while render_fe_bloom_hybrid() runs (single render thread).
+static bool s_fe_bloom_hybrid_call = false;
+// Which motion last wrote each edge's history (0 = Bloom / Bloom Response, 1 = Hybrid).
+static uint8_t s_fe_bloom_variant[2] = {0, 0};
+#endif
 bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool response) {
   const RenderParams* rp = active_render_params();
   const bool secondary = vp_render_secondary_channel;
@@ -32,6 +39,12 @@ bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool resp
   const auto& palette = cached_gradient_palette(render_params_palette_index(rp, secondary), secondary);
   if (edge.bloom_motion.response != response) edge.bloom_motion.active = false;
   edge.bloom_motion.response = response;
+#ifdef K1_BLOOM_HYBRID_V1
+  // Switching between Bloom and Bloom Hybrid starts a fresh history, as a mode change should.
+  const uint8_t variant = s_fe_bloom_hybrid_call ? 1 : 0;
+  if (s_fe_bloom_variant[secondary ? 1 : 0] != variant) edge.bloom_motion.active = false;
+  s_fe_bloom_variant[secondary ? 1 : 0] = variant;
+#endif
   const auto colour = bloom_pitch_pulse(palette, *rp, response);
   const CRGB deposit(lroundf(float(colour.r)*255), lroundf(float(colour.g)*255),
                      lroundf(float(colour.b)*255));
@@ -40,10 +53,16 @@ bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool resp
 #else
   const uint32_t now = uint32_t(esp_timer_get_time());
 #endif
+#ifdef K1_BLOOM_HYBRID_V1
+  if (s_fe_bloom_hybrid_call) k1_bloom_hybrid_advance(edge.bloom_motion, now, deposit); else
+#endif
   bloom_advance(edge.bloom_motion, now, deposit);
   CRGB image[128];
   const float prism = rp->xfade_incoming ? rp->xfade_prism_count
                                         : (secondary ? SECONDARY_PRISM_COUNT : CONFIG.PRISM_COUNT);
+#ifdef K1_BLOOM_HYBRID_V1
+  if (s_fe_bloom_hybrid_call) k1_bloom_hybrid_canvas(edge.bloom_motion, VP_FIX_PRISM_DEFAULT_OFF ? 0.0f : prism, image); else
+#endif
   bloom_canvas(edge.bloom_motion, VP_FIX_PRISM_DEFAULT_OFF ? 0.0f : prism, image);
   constexpr unsigned half = NATIVE_RESOLUTION / 2;
   for (unsigned i = 0; i < half; ++i) {
@@ -55,6 +74,17 @@ bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool resp
   memcpy(history, leds_16, sizeof(CRGB16) * NATIVE_RESOLUTION);
   return true;
 }
+
+#ifdef K1_BLOOM_HYBRID_V1
+// Bloom Hybrid (bench A/B): the same deposit, palette, Prism and mirror as Bloom; only the
+// motion differs (effects/k1_bloom_hybrid.h).
+bool render_fe_bloom_hybrid(ChannelEffectState& edge, CRGB16* history) {
+  s_fe_bloom_hybrid_call = true;
+  const bool rendered = render_fe_bloom_motion(edge, history, false);
+  s_fe_bloom_hybrid_call = false;
+  return rendered;
+}
+#endif
 
 #endif
 

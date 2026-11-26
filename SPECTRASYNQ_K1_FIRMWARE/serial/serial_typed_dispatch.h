@@ -48,6 +48,12 @@ bool serial_typed_wrap_render_trace(const char* command_type, char* command_data
 #ifdef K1_MIC_CAPTURE_V1
 bool serial_typed_wrap_mic_capture(const char* command_type, char* command_data);
 #endif
+#ifdef K1_BLOOM_REF_PROBE_V1
+bool serial_typed_wrap_bloom_ref(const char* command_type, char* command_data);
+#endif
+#ifdef K1_BLOOM_HYBRID_V1
+bool serial_typed_wrap_bloom_hybrid(const char* command_type, char* command_data);
+#endif
 #if K1_EFFECT_FRAMEWORK_V1
 bool serial_typed_wrap_beat_director(const char* command_type, char* command_data);
 #endif

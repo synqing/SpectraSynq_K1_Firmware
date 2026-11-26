@@ -294,8 +294,20 @@ void restore_render_runtime(const RenderRuntimeSnapshot& snapshot) {
 #ifdef K1_FE_BLOOM_PITCH_PULSE
 bool render_fe_bloom_motion(ChannelEffectState& edge, CRGB16* history, bool response);
 #endif
+#ifdef K1_BLOOM_HYBRID_V1
+bool render_fe_bloom_hybrid(ChannelEffectState& edge, CRGB16* history);
+#endif
 void dispatch_legacy_lightshow(uint8_t mode, RenderChannelState& channel, bool history_seeded) {
   #ifdef K1_FE_BLOOM_PITCH_PULSE
+#ifdef K1_BLOOM_HYBRID_V1
+  if (mode == LIGHT_MODE_BLOOM_HYBRID) {
+    // Bloom with the Hybrid motion; outside the motion's conditions it is Bloom's own fallback.
+    if (render_fe_bloom_hybrid(*channel.effect, channel.history)) return;
+    channel.effect->bloom_motion.active = false;
+    light_mode_bloom(channel.history);
+    return;
+  }
+#endif
   if (mode == LIGHT_MODE_BLOOM || mode == LIGHT_MODE_BLOOM_RESPONSE) {
     const bool response = mode == LIGHT_MODE_BLOOM_RESPONSE;
     if (render_fe_bloom_motion(*channel.effect, channel.history, response)) return;

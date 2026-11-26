@@ -474,6 +474,9 @@ void init_system() {
   set_mode_name(38, "RESERVED");
   set_mode_name(39, "BLOOM RESPONSE");
 #endif
+#ifdef K1_BLOOM_HYBRID_V1
+  set_mode_name(LIGHT_MODE_BLOOM_HYBRID, "BLOOM HYBRID");
+#endif
 #ifdef K1_SB320_BLOOM_V1
   set_mode_name(LIGHT_MODE_SB320_BLOOM, "BLOOM SB 3.2.0");
 #endif

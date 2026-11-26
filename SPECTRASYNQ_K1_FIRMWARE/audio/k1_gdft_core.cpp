@@ -95,6 +95,12 @@ void IRAM_ATTR process_GDFT() {
   if (CONFIG.LIGHTSHOW_MODE == LIGHT_MODE_BLOOM) {
     MOOD_VAL = 1.0;
   }
+#ifdef K1_BLOOM_HYBRID_V1
+  // Bench A/B: Bloom Hybrid gets Bloom's analysis setting, so the pair differs in motion only.
+  if (CONFIG.LIGHTSHOW_MODE == LIGHT_MODE_BLOOM_HYBRID) {
+    MOOD_VAL = 1.0;
+  }
+#endif
 
   static bool interlace_flip = false;
   interlace_flip = !interlace_flip;  // Switch field every frame on lower notes to save execution time

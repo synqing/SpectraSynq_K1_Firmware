@@ -261,6 +261,9 @@ enum lightshow_modes {
   LIGHT_MODE_RESERVED_SB320 = 38,  // The separate donor bench owns this ID.
   LIGHT_MODE_BLOOM_RESPONSE = 39,
 #endif
+#ifdef K1_BLOOM_HYBRID_V1
+  LIGHT_MODE_BLOOM_HYBRID = 40,    // Bench A/B only (effects/k1_bloom_hybrid.h); enumerator absent without the flag.
+#endif
   NUM_MODES  // used to know the length of this list if it changes in the future
 };
 

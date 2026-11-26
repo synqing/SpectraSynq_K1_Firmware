@@ -3,6 +3,9 @@
 #include <Arduino.h>
 #include "constants.h"
 #include "globals.h"
+#ifdef K1_BLOOM_REF_PROBE_V1
+#include "k1_bloom_ref_probe.h"
+#endif
 
 static portMUX_TYPE k1_audio_snapshot_mux = portMUX_INITIALIZER_UNLOCKED;
 static K1AudioSnapshot k1_audio_snapshot_current = {};
@@ -38,7 +41,13 @@ void k1_audio_snapshot_update(uint32_t frame_ms) {
 #ifdef K1_FE_BLOOM_PITCH_PULSE
   // Experimental fixed reference in pre-gain signed PCM counts. The saved
   // VU floor uses conditioned waveform units and cannot calibrate this value.
+#ifdef K1_BLOOM_REF_PROBE_V1
+  // Bench probe: RAM-settable reference (128 until :bloom_ref=), and every hop logged.
+  const float reference_rms_counts = k1_bloom_ref_counts();
+  k1_bloom_ref_note_hop(k1_fe_bloom_input_rms_counts, silence);
+#else
   constexpr float reference_rms_counts = 128.0f;
+#endif
   next.bloom_response_level = silence ? 0.0f : k1_fe_bloom_input_rms_counts / reference_rms_counts;
   next.bloom_pulse = silence ? 0.0f : fminf(1.0f, k1_fe_bloom_input_rms_counts / reference_rms_counts);
 #endif

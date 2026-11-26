@@ -69,6 +69,12 @@ static inline esp_reset_reason_t esp_reset_reason() { return ESP_RST_POWERON; }
 #ifdef K1_MIC_CAPTURE_V1
 #include "k1_mic_capture.h"  // mic_* dispatch (bench microphone recorder env only)
 #endif
+#ifdef K1_BLOOM_REF_PROBE_V1
+#include "k1_bloom_ref_probe.h"  // hoplog_* / bloom_ref dispatch (Bloom reference probe env only)
+#endif
+#ifdef K1_BLOOM_HYBRID_V1
+#include "k1_bloom_hybrid.h"  // bloom_fix dispatch (Bloom Hybrid bench env only)
+#endif
 #include "k1_mode_selection.h"
 #include "k1_onset_beat.h"
 #include "k1_tempo.h"
@@ -3217,6 +3223,20 @@ void parse_command(char* command_buf) {
     // this call-site all sit behind K1_MIC_CAPTURE_V1 (env k1_s31_zero_bench_miccap only).
     else if (k1_mic_capture_dispatch(command_type, command_data)) {
       // handled by the microphone recorder
+    }
+#endif
+
+#ifdef K1_BLOOM_REF_PROBE_V1
+    // hoplog_arm / hoplog_status / hoplog_dump / bloom_ref (audio/k1_bloom_ref_probe.cpp).
+    // GATE-MATCHED: table rows, wrapper and this call-site all sit behind K1_BLOOM_REF_PROBE_V1.
+    else if (k1_bloom_ref_dispatch(command_type, command_data)) {
+      // handled by the Bloom reference probe
+    }
+#endif
+#ifdef K1_BLOOM_HYBRID_V1
+    // bloom_fix (effects/light_mode_bloom_hybrid.cpp). GATE-MATCHED behind K1_BLOOM_HYBRID_V1.
+    else if (k1_bloom_hybrid_dispatch(command_type, command_data)) {
+      // handled by the Bloom Hybrid switch
     }
 #endif
 
