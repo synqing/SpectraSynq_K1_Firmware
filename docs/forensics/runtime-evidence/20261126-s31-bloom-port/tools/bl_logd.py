@@ -104,7 +104,7 @@ def main():
                     note(c)
                     continue
                 name = c[1:].split("=")[0]
-                if not re.fullmatch(r":[a-z0-9_]+(=[a-z0-9_.,\-]+)?", c) or name in REFUSED:
+                if not re.fullmatch(r":[a-z0-9_]+(=[A-Za-z0-9_.,\-]+)?", c) or name in REFUSED:
                     note(f"#REFUSED {c}")
                     continue
                 try:

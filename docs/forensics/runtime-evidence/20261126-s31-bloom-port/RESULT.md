@@ -177,3 +177,45 @@ room and the picture was opened on his screen, but what he watched is not record
 | Date | By | Change |
 |---|---|---|
 | 2026-11-26 | agent:claude (session ae, S31 Bloom port) | Created. |
+
+## Addendum, 27 Nov 2026 02:50 to 03:40 AWST (Perth time): the open measurements at reference 22.5
+
+Predictions were written first: `PREDICTIONS-20261127.md`. Tools: `tools/bl_logd.py` (one continuous logger owns the
+port), `tools/bl2_cell.py`, `tools/bl2_c1.py`, `tools/bl2_pick.py`. No flash. Unit uptime was continuous from the
+23:26 flash through the whole run (no restart; `data/serial-watch-20261127.log`).
+
+- **Silence at 22.5: PASS in all four modes** (Bloom 3, Hybrid 40, Bloom Response 39, Snapwave 22). 30 s each, both
+  edges black in every traced frame, room quiet (loudest hop 4.25 counts, once), silence gate closed for every hop.
+  `data/a2-silence-22p5-result.json`. Not exercised: a quiet room with the gate OPEN (see the predictions file).
+- **Code reading:** the reference is used only in `audio/k1_audio_snapshot.cpp:51-52`. It feeds Snapwave's silence
+  test (`effects/light_mode_snapwave.cpp:119`, an "equals zero" test) but cannot change its result.
+- **Music cells: six valid, at Mac volume 25, not 38.** The Captain ordered the volume down twice during the run
+  ("far too loud", then "still too lound"); 38 and 32 were stopped and not scored. At 25 the music reaches 9 counts at
+  its loud moments (95th percentile; dense 8.75, techno 9.0, drum loop 7.25), so 22.5 is far too high for this level:
+  brightest LED value sent 18 to 31 of 255, and the light sat at maximum in 0 % of frames (0.06 % in one cell).
+  `data/c1-music-22p5-vol25-result.json`. **22.5 at volume 38 with music is still not measured.**
+- **Finding, silence detector:** at volume 25 the drum loop sits on the edge of the K1's silence test. Take 1: Bloom
+  black for the whole minute (gate closed 100 % of hops), Hybrid lit (a stray room sound 0.6 s before the music had
+  opened the gate). Take 2, with 6 s of the dense track before the loop in both: Bloom lit all minute, Hybrid's gate
+  closed 3.7 s into the loop and stayed closed 86 % of the minute. It flipped both ways, so it is not the mode. A
+  quiet percussive track at this level cannot reliably wake or hold the plate. No run-time switch exists in this
+  build to hold the gate (`:tune` is not compiled in), so a strict drum-loop pair was not possible.
+- **Pick page:** `pick/pick.html` (clips beside it, not in git). Dense and techno are strict pairs. The drum-loop row
+  is marked CAUTION: it uses the two takes in which the K1 stayed awake all minute (Bloom take 2, Hybrid take 1).
+  Checked in a headless browser: all six clips play, every pick registers and survives a reload.
+- **Current: BLOCKED ON HARDWARE.** No instrument this Mac can read is in the LED supply line (the bench hub is
+  unplugged and meters only its USB sockets). No estimate is given.
+- **Restart of 26 Nov:** the whole USB hub dropped off the Mac at 21:43:33.4 and returned at 21:43:35.8 (macOS log);
+  the unit booted at 21:43:36. Why the hub dropped is not captured. `data/restart-investigation-20261126.md`.
+- **Tests:** two tests now launch children with the interpreter running the suite; full suite 2,145 passed, 0 failed
+  (commit `20dfe3d4`).
+- **Ledger:** signed correction L-20261127-007 binds L-20261126-051 and L-20261127-004.
+- **Light-show law, to weigh with the pick:** law 4 says "never a gap". On 26 Nov the agent scored Hybrid's darker
+  gaps between hits as a point in its favour; under the law that can read as broken. The Captain's eye decides.
+- **Wrong in the 26 Nov report:** it called the volume-38 figures the Captain's level without his word for it; it
+  scored dark gaps as a pass; its hand-over prompt was never a file (it exists only in the chat reply), so there is
+  no source copy to complete or delete.
+
+| Date | By | Change |
+|---|---|---|
+| 2026-11-27 | agent:claude (session ae) | Addendum: silence at 22.5, six music cells at volume 25, silence-detector finding, pick page. |
