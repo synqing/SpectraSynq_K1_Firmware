@@ -219,3 +219,8 @@ port), `tools/bl2_cell.py`, `tools/bl2_c1.py`, `tools/bl2_pick.py`. No flash. Un
 | Date | By | Change |
 |---|---|---|
 | 2026-11-27 | agent:claude (session ae) | Addendum: silence at 22.5, six music cells at volume 25, silence-detector finding, pick page. |
+
+**Captain's volume, 27 Nov 2026 about 03:55 AWST:** asked for his normal music volume he answered "this current
+volume"; the Mac read 44 (he had raised it himself from 25). Ledger entry of 27 Nov (pick; replaces pick 1 of
+L-20261126-051). **The S31 Bloom brightness setting is therefore 36 counts, not 22.5.** 36 was rendered with music
+on 26 Nov (at volume 38) and the silent room was black at 36; it has not been rendered at volume 44.
