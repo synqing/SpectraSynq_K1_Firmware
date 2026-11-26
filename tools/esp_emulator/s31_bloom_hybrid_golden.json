@@ -1,0 +1,379 @@
+{
+  "schema": "k1-emu-scenario/2",
+  "name": "s31-bloom-hybrid-golden",
+  "description": "ESP32-S31 golden replay of Bloom (mode 3) and the bench-only Bloom Hybrid (mode 40, K1_BLOOM_HYBRID_V1) on the S31-Zero bench loom profile (env k1_s31_zero_bench_bloomlab_emu, built only by targets/esp32s31/build.sh). Every case feeds the same maintained real-music passage through the production acquisition/DSP/publication/render path and captures both edges' final 8-bit leds_out bytes before FastLED.show(). Run ONLY with _scratch/20261126-s31-bloom-reference-and-hybrid-port/golden/golden_run.py, which runs the cases on the already-built image and adds the two production typed commands bloom_fix and square_iter to the runner's scheduling vocabulary. product_env is k1_fe (as in Lane A) only so that run.py never rebuilds the bench unit's flash image folder; the product build check is not part of this golden. Simulated, not hardware.",
+  "profile": {
+    "env": "k1_s31_zero_bench_bloomlab_emu",
+    "product_env": "k1_fe",
+    "adapter_flags": [
+      "K1_RTRACE_DUAL_WS2812_V1",
+      "K1_EMU_FIXTURE",
+      "K1_EMU_SKIP_EMIT",
+      "K1_EMU_UART0",
+      "K1_EMU_FE_MIC_ONLY"
+    ],
+    "forbidden_in_product": [
+      "K1_B489_WS2816_V1",
+      "K1_EMU_FE_MIC_ONLY",
+      "K1_EMU_FIXTURE",
+      "K1_EMU_SKIP_EMIT",
+      "K1_EMU_UART0",
+      "K1_RTRACE_DUAL_WS2812_V1"
+    ],
+    "trace": {
+      "edges": [
+        "A",
+        "B"
+      ],
+      "px": 160,
+      "bpp": 16,
+      "fmt": "rgb16hex",
+      "native_order": "bench single-wire WS2812 path: final 8-bit leds_out / leds_out_secondary bytes (after gamma, quantisation and temporal dithering), each widened x257 to 16 bits and laid out G16BE R16BE B16BE; the rgb16hex dump is R16 G16 B16",
+      "boundary": "leds_out and leds_out_secondary immediately before FastLED.show() (K1_RTRACE_DUAL_WS2812_V1; submission suppressed by K1_EMU_SKIP_EMIT)"
+    },
+    "limiter": "Bench WS2812 path: FastLED's own brightness and power limit apply inside show(), after the captured bytes; the fixture records the scale FastLED would apply per frame (limit_scale).",
+    "emulator": {
+      "chip": "esp32s31",
+      "psram": "16M",
+      "batch_size": 2000000,
+      "timeout_s": 600
+    }
+  },
+  "tool_lock": "tool-lock.json",
+  "time": {
+    "rate_hz": 12800,
+    "hop_samples": 96,
+    "convention": "hop_end",
+    "coordinate": "replay sample index; a command at hop h applies at sample h*96, before hop h is processed",
+    "elapsed_formula": "app_us = epoch_us + processed_samples * 1000000 / 12800 (64-bit); one full hop = 7500 us"
+  },
+  "assets": {
+    "loreen_src": {
+      "kind": "inventory_excerpt",
+      "inventory": "docs/forensics/runtime-evidence/20261117-s31-qualify/laneA/lane_a_music_inventory.json",
+      "fixture_id": "loreen_127",
+      "source_sha256": "a62e1f095de9c3e06563b40d0842acf64ca1bf6fece341a15190cb1c11ab9b0f",
+      "excerpt": {
+        "start_ms": 56000,
+        "duration_ms": 99000
+      },
+      "conversion": {
+        "tool": "ffmpeg",
+        "rate_hz": 12800,
+        "channels": 1,
+        "downmix": "ffmpeg -ac 1 (mean of L/R)",
+        "resampler": "ffmpeg default (swr)",
+        "gain": {
+          "peak": 4096,
+          "rule": "one uniform gain so the excerpt peak is 4096 (-18 dBFS), the level of the smoke diagnostic and of loud playback on the device microphone"
+        }
+      },
+      "origin": "Inventory fixture loreen_127 (status active, required, known_real_music, expected 127 BPM): Loreen, My Heart Is Refusing Me. Private local file; never published. Original-file coordinates = excerpt.start_ms + offset.",
+      "note": "Excerpt chosen from the per-second loudness profile: 56-60 s build, 60-75 s sustained chorus, 137-148 s breakdown, 149-155 s return. Inventory: the Lane A inventory (same fixture id and source sha256; the maintained inventory's ~/Downloads path no longer exists).",
+      "provenance": {
+        "source_class": "master_file",
+        "source_path": "~/Movies/YT_Saver/Loreen-My-Heart-Is-Refusing-Me.mp3",
+        "source_sha256": "a62e1f095de9c3e06563b40d0842acf64ca1bf6fece341a15190cb1c11ab9b0f",
+        "pcm_sha256": "562c9299db1018e6b025b2fdef0fe839880d8bda1a67c79753d0bdc98f2d07cf",
+        "capture_device": "Digital music file; no capture device",
+        "capture_date": null,
+        "capture_purpose": "Offline music replay. No acoustic capture or background measurement.",
+        "music_over_background_db": null,
+        "captain_listened": false
+      }
+    },
+    "music_chorus": {
+      "kind": "concat",
+      "segments": [
+        {
+          "asset": "loreen_src",
+          "from_ms": 0,
+          "to_ms": 22000,
+          "label": "original 56.0-78.0 s: build into sustained chorus"
+        }
+      ],
+      "origin": "Real music passage: 22.000 s = 281600 samples = 2933.33 hops (final partial hop zero-padded and labelled)."
+    }
+  },
+  "compositions": {
+    "bloom-p0": {
+      "note": "Bloom (mode 3) at Prism 0 on the bench unit's stored primary look (Contrast 2, Photons 0.60, Chroma 0.25, Mood 0.05, Sensitivity 2.4, mirror on, palette mode on, auto colour shift on), applied through the production parser at hop 0.",
+      "commands": [
+        "photons=0.60",
+        "chroma=0.25",
+        "square_iter=2",
+        "sensitivity=2.4",
+        "mood=0.05",
+        "mirror_enabled=true",
+        "auto_color_shift=true",
+        "palette_mode=true",
+        "prism_count=0",
+        "set_mode=3"
+      ]
+    },
+    "hyb3-p0": {
+      "note": "Bloom Hybrid (mode 40), bloom_fix 3 (C1+C2, the boot default) at Prism 0 on the bench unit's stored primary look (Contrast 2, Photons 0.60, Chroma 0.25, Mood 0.05, Sensitivity 2.4, mirror on, palette mode on, auto colour shift on), applied through the production parser at hop 0.",
+      "commands": [
+        "photons=0.60",
+        "chroma=0.25",
+        "square_iter=2",
+        "sensitivity=2.4",
+        "mood=0.05",
+        "mirror_enabled=true",
+        "auto_color_shift=true",
+        "palette_mode=true",
+        "prism_count=0",
+        "set_mode=40",
+        "bloom_fix=3"
+      ]
+    },
+    "hyb0-p0": {
+      "note": "Bloom Hybrid (mode 40), bloom_fix 0 (Bloom's motion through the Hybrid code) at Prism 0 on the bench unit's stored primary look (Contrast 2, Photons 0.60, Chroma 0.25, Mood 0.05, Sensitivity 2.4, mirror on, palette mode on, auto colour shift on), applied through the production parser at hop 0.",
+      "commands": [
+        "photons=0.60",
+        "chroma=0.25",
+        "square_iter=2",
+        "sensitivity=2.4",
+        "mood=0.05",
+        "mirror_enabled=true",
+        "auto_color_shift=true",
+        "palette_mode=true",
+        "prism_count=0",
+        "set_mode=40",
+        "bloom_fix=0"
+      ]
+    },
+    "hyb2-p0": {
+      "note": "Bloom Hybrid (mode 40), bloom_fix 2 (C1 only, no C2) at Prism 0 on the bench unit's stored primary look (Contrast 2, Photons 0.60, Chroma 0.25, Mood 0.05, Sensitivity 2.4, mirror on, palette mode on, auto colour shift on), applied through the production parser at hop 0.",
+      "commands": [
+        "photons=0.60",
+        "chroma=0.25",
+        "square_iter=2",
+        "sensitivity=2.4",
+        "mood=0.05",
+        "mirror_enabled=true",
+        "auto_color_shift=true",
+        "palette_mode=true",
+        "prism_count=0",
+        "set_mode=40",
+        "bloom_fix=2"
+      ]
+    },
+    "bloom-p3": {
+      "note": "Bloom (mode 3) at Prism 3 on the bench unit's stored primary look (Contrast 2, Photons 0.60, Chroma 0.25, Mood 0.05, Sensitivity 2.4, mirror on, palette mode on, auto colour shift on), applied through the production parser at hop 0.",
+      "commands": [
+        "photons=0.60",
+        "chroma=0.25",
+        "square_iter=2",
+        "sensitivity=2.4",
+        "mood=0.05",
+        "mirror_enabled=true",
+        "auto_color_shift=true",
+        "palette_mode=true",
+        "prism_count=3",
+        "set_mode=3"
+      ]
+    },
+    "hyb3-p3": {
+      "note": "Bloom Hybrid (mode 40), bloom_fix 3 (C1+C2, the boot default) at Prism 3 on the bench unit's stored primary look (Contrast 2, Photons 0.60, Chroma 0.25, Mood 0.05, Sensitivity 2.4, mirror on, palette mode on, auto colour shift on), applied through the production parser at hop 0.",
+      "commands": [
+        "photons=0.60",
+        "chroma=0.25",
+        "square_iter=2",
+        "sensitivity=2.4",
+        "mood=0.05",
+        "mirror_enabled=true",
+        "auto_color_shift=true",
+        "palette_mode=true",
+        "prism_count=3",
+        "set_mode=40",
+        "bloom_fix=3"
+      ]
+    },
+    "hyb0-p3": {
+      "note": "Bloom Hybrid (mode 40), bloom_fix 0 (Bloom's motion through the Hybrid code) at Prism 3 on the bench unit's stored primary look (Contrast 2, Photons 0.60, Chroma 0.25, Mood 0.05, Sensitivity 2.4, mirror on, palette mode on, auto colour shift on), applied through the production parser at hop 0.",
+      "commands": [
+        "photons=0.60",
+        "chroma=0.25",
+        "square_iter=2",
+        "sensitivity=2.4",
+        "mood=0.05",
+        "mirror_enabled=true",
+        "auto_color_shift=true",
+        "palette_mode=true",
+        "prism_count=3",
+        "set_mode=40",
+        "bloom_fix=0"
+      ]
+    },
+    "hyb2-p3": {
+      "note": "Bloom Hybrid (mode 40), bloom_fix 2 (C1 only, no C2) at Prism 3 on the bench unit's stored primary look (Contrast 2, Photons 0.60, Chroma 0.25, Mood 0.05, Sensitivity 2.4, mirror on, palette mode on, auto colour shift on), applied through the production parser at hop 0.",
+      "commands": [
+        "photons=0.60",
+        "chroma=0.25",
+        "square_iter=2",
+        "sensitivity=2.4",
+        "mood=0.05",
+        "mirror_enabled=true",
+        "auto_color_shift=true",
+        "palette_mode=true",
+        "prism_count=3",
+        "set_mode=40",
+        "bloom_fix=2"
+      ]
+    }
+  },
+  "cases": {
+    "bloom-p0": {
+      "purpose": "Bloom (mode 3), Prism 0. Maintained real-music passage music_chorus: hops 0-1599 (12.0 s) uncaptured preroll, hops 1600-2933 (10.0 s) captured, every hop.",
+      "pcm": "music_chorus",
+      "epoch": {
+        "policy": "declared",
+        "us": 1000000
+      },
+      "composition": "bloom-p0",
+      "partial_hop": "zero_pad",
+      "trace_novelty": true,
+      "capture": {
+        "start_hop": 1600,
+        "end_hop": 2934,
+        "every": 1
+      }
+    },
+    "hyb3-p0": {
+      "purpose": "Bloom Hybrid (mode 40), bloom_fix 3 (C1+C2, the boot default), Prism 0. Maintained real-music passage music_chorus: hops 0-1599 (12.0 s) uncaptured preroll, hops 1600-2933 (10.0 s) captured, every hop.",
+      "pcm": "music_chorus",
+      "epoch": {
+        "policy": "declared",
+        "us": 1000000
+      },
+      "composition": "hyb3-p0",
+      "partial_hop": "zero_pad",
+      "trace_novelty": true,
+      "capture": {
+        "start_hop": 1600,
+        "end_hop": 2934,
+        "every": 1
+      }
+    },
+    "hyb0-p0": {
+      "purpose": "Bloom Hybrid (mode 40), bloom_fix 0 (Bloom's motion through the Hybrid code), Prism 0. Maintained real-music passage music_chorus: hops 0-1599 (12.0 s) uncaptured preroll, hops 1600-2933 (10.0 s) captured, every hop.",
+      "pcm": "music_chorus",
+      "epoch": {
+        "policy": "declared",
+        "us": 1000000
+      },
+      "composition": "hyb0-p0",
+      "partial_hop": "zero_pad",
+      "trace_novelty": true,
+      "capture": {
+        "start_hop": 1600,
+        "end_hop": 2934,
+        "every": 1
+      }
+    },
+    "hyb2-p0": {
+      "purpose": "Bloom Hybrid (mode 40), bloom_fix 2 (C1 only, no C2), Prism 0. Maintained real-music passage music_chorus: hops 0-1599 (12.0 s) uncaptured preroll, hops 1600-2933 (10.0 s) captured, every hop.",
+      "pcm": "music_chorus",
+      "epoch": {
+        "policy": "declared",
+        "us": 1000000
+      },
+      "composition": "hyb2-p0",
+      "partial_hop": "zero_pad",
+      "trace_novelty": true,
+      "capture": {
+        "start_hop": 1600,
+        "end_hop": 2934,
+        "every": 1
+      }
+    },
+    "bloom-p3": {
+      "purpose": "Bloom (mode 3), Prism 3. Maintained real-music passage music_chorus: hops 0-1599 (12.0 s) uncaptured preroll, hops 1600-2933 (10.0 s) captured, every hop.",
+      "pcm": "music_chorus",
+      "epoch": {
+        "policy": "declared",
+        "us": 1000000
+      },
+      "composition": "bloom-p3",
+      "partial_hop": "zero_pad",
+      "trace_novelty": true,
+      "capture": {
+        "start_hop": 1600,
+        "end_hop": 2934,
+        "every": 1
+      }
+    },
+    "hyb3-p3": {
+      "purpose": "Bloom Hybrid (mode 40), bloom_fix 3 (C1+C2, the boot default), Prism 3. Maintained real-music passage music_chorus: hops 0-1599 (12.0 s) uncaptured preroll, hops 1600-2933 (10.0 s) captured, every hop.",
+      "pcm": "music_chorus",
+      "epoch": {
+        "policy": "declared",
+        "us": 1000000
+      },
+      "composition": "hyb3-p3",
+      "partial_hop": "zero_pad",
+      "trace_novelty": true,
+      "capture": {
+        "start_hop": 1600,
+        "end_hop": 2934,
+        "every": 1
+      }
+    },
+    "hyb0-p3": {
+      "purpose": "Bloom Hybrid (mode 40), bloom_fix 0 (Bloom's motion through the Hybrid code), Prism 3. Maintained real-music passage music_chorus: hops 0-1599 (12.0 s) uncaptured preroll, hops 1600-2933 (10.0 s) captured, every hop.",
+      "pcm": "music_chorus",
+      "epoch": {
+        "policy": "declared",
+        "us": 1000000
+      },
+      "composition": "hyb0-p3",
+      "partial_hop": "zero_pad",
+      "trace_novelty": true,
+      "capture": {
+        "start_hop": 1600,
+        "end_hop": 2934,
+        "every": 1
+      }
+    },
+    "hyb2-p3": {
+      "purpose": "Bloom Hybrid (mode 40), bloom_fix 2 (C1 only, no C2), Prism 3. Maintained real-music passage music_chorus: hops 0-1599 (12.0 s) uncaptured preroll, hops 1600-2933 (10.0 s) captured, every hop.",
+      "pcm": "music_chorus",
+      "epoch": {
+        "policy": "declared",
+        "us": 1000000
+      },
+      "composition": "hyb2-p3",
+      "partial_hop": "zero_pad",
+      "trace_novelty": true,
+      "capture": {
+        "start_hop": 1600,
+        "end_hop": 2934,
+        "every": 1
+      }
+    }
+  },
+  "comparisons": [],
+  "suites": {
+    "default": [
+      "bloom-p0",
+      "hyb3-p0",
+      "hyb0-p0",
+      "hyb2-p0",
+      "bloom-p3",
+      "hyb3-p3",
+      "hyb0-p3",
+      "hyb2-p3"
+    ]
+  },
+  "host_checks": {
+    "pytest": [
+      "tests/test_esp_emulator_acceptance.py"
+    ],
+    "builds": []
+  },
+  "fields_doc": {
+    "readme": "tools/esp_emulator/README.md",
+    "deferred": []
+  }
+}

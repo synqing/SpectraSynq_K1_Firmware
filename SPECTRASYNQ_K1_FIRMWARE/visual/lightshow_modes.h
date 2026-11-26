@@ -1321,6 +1321,9 @@ inline void vp_run_output_probe() {
 #ifdef K1_FE_BLOOM_PITCH_PULSE
   vp_probe_print_mode(LIGHT_MODE_BLOOM_RESPONSE);
 #endif
+#ifdef K1_BLOOM_HYBRID_V1
+  vp_probe_print_mode(LIGHT_MODE_BLOOM_HYBRID);
+#endif
   vp_probe_print_mode(LIGHT_MODE_VU);
   vp_probe_print_mode(LIGHT_MODE_WAVEFORM_FAST);
   vp_probe_print_mode(LIGHT_MODE_WAVEFORM);

@@ -103,7 +103,7 @@ EffectEntry g_registry[] = {
 #endif
 #ifdef K1_BLOOM_HYBRID_V1
     // Bloom Hybrid (bench A/B only); the enumerator exists only with the flag.
-    { legacy_id(LIGHT_MODE_BLOOM_HYBRID), "bloom_hybrid", "BLOOM HYBRID", nullptr, nullptr, true, true, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_BLOOM_HYBRID },
+    { legacy_id(LIGHT_MODE_BLOOM_HYBRID), "bloom_hybrid", "BLOOM HYBRID", nullptr, nullptr, true, false, AudioDeps::CHORD | AudioDeps::LEVEL, LIGHT_MODE_BLOOM_HYBRID },
 #endif
 #ifdef K1_SB320_BLOOM_V1
     // Sensory Bridge 3.2.0 Bloom (A/B bench only); the enumerator exists only with the flag.

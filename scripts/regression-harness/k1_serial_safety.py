@@ -85,7 +85,7 @@ __all__ = [
 
 TYPED_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def"
 BARE_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_cmd_table.def"
-TYPED_DEF_BLOB_SHA = "a67c9fc6d375a41172832ccd9fa3970b48e6263d"  # 2026-11-24: + mic_arm/mic_status/mic_dump (K1_MIC_CAPTURE_V1, bench env k1_s31_zero_bench_miccap only, CMD_HARNESS)
+TYPED_DEF_BLOB_SHA = "ed3a2c64cbf2aa48fddc8ecbd8602c42f45f54e1"  # 2026-11-26: + hoplog_arm/hoplog_status/hoplog_dump/bloom_ref (K1_BLOOM_REF_PROBE_V1) and bloom_fix (K1_BLOOM_HYBRID_V1), bench env k1_s31_zero_bench_bloomlab only
 BARE_DEF_BLOB_SHA = "c0a494d45e0317aff62f44b63ddff7cdc604d721"  # 2026-11-10: vp_out_test row gated by ENABLE_VP_PROBE_CMD (classification unchanged)
 
 # --------------------------------------------------------------------------
@@ -319,6 +319,11 @@ FLAG_CLEAN_COMMANDS = frozenset({
     "queue_mode",
     "reset_reason",
     "response_gain",
+    "bloom_fix",    # 2026-11-26 Bloom Hybrid bench switch (K1_BLOOM_HYBRID_V1), RAM only
+    "bloom_ref",    # 2026-11-26 Bloom reference probe (K1_BLOOM_REF_PROBE_V1), RAM only
+    "hoplog_arm",
+    "hoplog_dump",
+    "hoplog_status",
     "mic_arm",      # 2026-11-24 bench microphone recorder (K1_MIC_CAPTURE_V1)
     "mic_dump",
     "mic_status",

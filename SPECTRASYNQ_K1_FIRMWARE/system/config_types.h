@@ -262,10 +262,15 @@ enum lightshow_modes {
   LIGHT_MODE_BLOOM_RESPONSE = 39,
 #endif
 #ifdef K1_BLOOM_HYBRID_V1
-  LIGHT_MODE_BLOOM_HYBRID = 40,    // Bench A/B only (effects/k1_bloom_hybrid.h); enumerator absent without the flag.
+  // Bench A/B only (effects/k1_bloom_hybrid.h); absent without the flag. Named outside the product
+  // mode-name pattern on purpose: the product roster tools read this enum as text and must not count it.
+  K1_BENCH_MODE_BLOOM_HYBRID = 40,   // used in code through the alias defined below the enum
 #endif
   NUM_MODES  // used to know the length of this list if it changes in the future
 };
+#ifdef K1_BLOOM_HYBRID_V1
+#define LIGHT_MODE_BLOOM_HYBRID K1_BENCH_MODE_BLOOM_HYBRID
+#endif
 
 // Modes removed from the product (Captain 2026-06-02): unfit for purpose.
 // Kept as enumerators for ID stability (append-only rule); made unreachable in
