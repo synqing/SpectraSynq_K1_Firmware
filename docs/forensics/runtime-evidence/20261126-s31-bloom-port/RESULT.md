@@ -224,3 +224,9 @@ port), `tools/bl2_cell.py`, `tools/bl2_c1.py`, `tools/bl2_pick.py`. No flash. Un
 volume"; the Mac read 44 (he had raised it himself from 25). Ledger entry of 27 Nov (pick; replaces pick 1 of
 L-20261126-051). **The S31 Bloom brightness setting is therefore 36 counts, not 22.5.** 36 was rendered with music
 on 26 Nov (at volume 38) and the silent room was black at 36; it has not been rendered at volume 44.
+
+**Captain's ruling, 27 Nov 2026 about 03:58 AWST:** the power limit is capped at 2.5 A and no meter will be fitted
+(ledger, 27 Nov, ruling). The cap is a calculated firmware limit. The "real current measurement" step in the ship
+path above is struck. **Lane closed for bench work.** What remains is product work after the restructure lands:
+brightness setting 36 with a Sensitivity knob, Bloom Hybrid added beside Bloom, the 2.5 A cap. Open fault handed on:
+the silence detector cannot reliably wake or hold the plate on a quiet drum loop at volume 25.
