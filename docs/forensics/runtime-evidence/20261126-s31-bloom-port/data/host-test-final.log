@@ -1,0 +1,52 @@
+.........                                                                [100%]
+==================================== PASSES ====================================
+_______________ test_a_c2_zeroes_the_discarded_half_before_prism _______________
+---------------------------- Captured stdout setup -----------------------------
+SUBJECT SPECTRASYNQ_K1_FIRMWARE/effects/light_mode_bloom_hybrid.cpp sha256=25fc6d5724942a3ba16eb5d27b125d3e97fa03d49072582523172e64fcc980b9
+SUBJECT SPECTRASYNQ_K1_FIRMWARE/effects/k1_bloom_hybrid.h sha256=e6dd1692e7d7f8ab7b6e502e7f6972a3b6916ea477963046575ab0b24d878d6b
+SUBJECT SPECTRASYNQ_K1_FIRMWARE/effects/k1_bloom_motion.h sha256=dc32c13960181329417a5c5fdfe7110f2774a3b5e93d969ba947583df5dc7f98
+----------------------------- Captured stdout call -----------------------------
+A2 fix1 prism3.0: un-zeroed oracle differs in the visible half on 318/400 calls
+A2 fix1 prism2.5: un-zeroed oracle differs in the visible half on 318/400 calls
+A2 fix3 prism3.0: un-zeroed oracle differs in the visible half on 359/400 calls
+A2 fix3 prism2.5: un-zeroed oracle differs in the visible half on 359/400 calls
+A: 10007 comparisons, 0 failed
+_____ test_b_single_deposit_head_moves_one_pixel_per_period[hybrid-2-3000] _____
+----------------------------- Captured stdout call -----------------------------
+B hybrid: 1061 comparisons, 0 failed
+_____ test_b_single_deposit_head_moves_one_pixel_per_period[bloom-0-6000] ______
+----------------------------- Captured stdout call -----------------------------
+B bloom: 2109 comparisons, 0 failed
+___________________ test_b3_hybrid_fix0_history_equals_bloom ___________________
+----------------------------- Captured stdout call -----------------------------
+B3: 1002 comparisons, 0 failed
+______________________ test_c_warp_table_and_fix_register ______________________
+----------------------------- Captured stdout call -----------------------------
+C pow table max |err| vs float64 = 0 LSB
+C: 608 comparisons, 0 failed
+______________ test_d1_bloom_ignores_the_hybrid_switch_and_table _______________
+----------------------------- Captured stdout call -----------------------------
+D1: 3601 comparisons, 0 failed
+____________________ test_d2_hybrid_fix0_image_equals_bloom ____________________
+----------------------------- Captured stdout call -----------------------------
+D2: 1800 comparisons, 0 failed
+__________________ test_e_switching_never_bursts[fix_toggle] ___________________
+----------------------------- Captured stdout call -----------------------------
+E fix_toggle: 54 calls carried a phase >= the new period; 190 calls took >= 2 steps
+E fix_toggle: 1799 comparisons, 0 failed
+________________ test_e_switching_never_bursts[engine_handover] ________________
+----------------------------- Captured stdout call -----------------------------
+E engine_handover: 82 calls carried a phase >= the new period; 140 calls took >= 2 steps
+E engine_handover: 1799 comparisons, 0 failed
+=========================== short test summary info ============================
+PASSED tests/test_bloom_hybrid_host.py::test_a_c2_zeroes_the_discarded_half_before_prism
+PASSED tests/test_bloom_hybrid_host.py::test_b_single_deposit_head_moves_one_pixel_per_period[hybrid-2-3000]
+PASSED tests/test_bloom_hybrid_host.py::test_b_single_deposit_head_moves_one_pixel_per_period[bloom-0-6000]
+PASSED tests/test_bloom_hybrid_host.py::test_b3_hybrid_fix0_history_equals_bloom
+PASSED tests/test_bloom_hybrid_host.py::test_c_warp_table_and_fix_register
+PASSED tests/test_bloom_hybrid_host.py::test_d1_bloom_ignores_the_hybrid_switch_and_table
+PASSED tests/test_bloom_hybrid_host.py::test_d2_hybrid_fix0_image_equals_bloom
+PASSED tests/test_bloom_hybrid_host.py::test_e_switching_never_bursts[fix_toggle]
+PASSED tests/test_bloom_hybrid_host.py::test_e_switching_never_bursts[engine_handover]
+9 passed in 5.46s
+pytest exit=0

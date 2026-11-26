@@ -1,0 +1,193 @@
+{
+  "kind": "pairs",
+  "run": "run1",
+  "status": "PASS",
+  "rows": [
+    {
+      "id": "hyb3-vs-bloom-p0",
+      "a": "hyb3-p0",
+      "b": "bloom-p0",
+      "expect": {
+        "A": "nonzero",
+        "B": "zero"
+      },
+      "why": "Hybrid motion (fix 3) runs on edge A; edge B (secondary, mode 18) untouched",
+      "status": "PASS",
+      "edges": {
+        "A": {
+          "differing_bytes": 903852,
+          "bytes": 1280640,
+          "differing_channel_values": 451926,
+          "channel_values": 640320,
+          "share_channel_values": 0.705781,
+          "frames_differing": 1334,
+          "frames": 1334
+        },
+        "B": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        }
+      }
+    },
+    {
+      "id": "hyb3-vs-bloom-p3",
+      "a": "hyb3-p3",
+      "b": "bloom-p3",
+      "expect": {
+        "A": "nonzero",
+        "B": "zero"
+      },
+      "why": "Hybrid motion (fix 3) runs on edge A at Prism 3; edge B untouched",
+      "status": "PASS",
+      "edges": {
+        "A": {
+          "differing_bytes": 1124146,
+          "bytes": 1280640,
+          "differing_channel_values": 562073,
+          "channel_values": 640320,
+          "share_channel_values": 0.8778,
+          "frames_differing": 1334,
+          "frames": 1334
+        },
+        "B": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        }
+      }
+    },
+    {
+      "id": "hyb0-vs-bloom-p0",
+      "a": "hyb0-p0",
+      "b": "bloom-p0",
+      "expect": {
+        "A": "zero",
+        "B": "zero"
+      },
+      "why": "bloom_fix 0 = Bloom's motion through the Hybrid code: same FE motion path, byte for byte",
+      "status": "PASS",
+      "edges": {
+        "A": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        },
+        "B": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        }
+      }
+    },
+    {
+      "id": "hyb0-vs-bloom-p3",
+      "a": "hyb0-p3",
+      "b": "bloom-p3",
+      "expect": {
+        "A": "zero",
+        "B": "zero"
+      },
+      "why": "bloom_fix 0 equals Bloom at Prism 3 too",
+      "status": "PASS",
+      "edges": {
+        "A": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        },
+        "B": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        }
+      }
+    },
+    {
+      "id": "hyb3-vs-hyb2-p3",
+      "a": "hyb3-p3",
+      "b": "hyb2-p3",
+      "expect": {
+        "A": "nonzero",
+        "B": "zero"
+      },
+      "why": "C2 (bit 1) changes bytes at Prism 3",
+      "status": "PASS",
+      "edges": {
+        "A": {
+          "differing_bytes": 881466,
+          "bytes": 1280640,
+          "differing_channel_values": 440733,
+          "channel_values": 640320,
+          "share_channel_values": 0.688301,
+          "frames_differing": 1334,
+          "frames": 1334
+        },
+        "B": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        }
+      }
+    },
+    {
+      "id": "hyb3-vs-hyb2-p0",
+      "a": "hyb3-p0",
+      "b": "hyb2-p0",
+      "expect": {
+        "A": "zero",
+        "B": "zero"
+      },
+      "why": "C2 is a no-op without Prism",
+      "status": "PASS",
+      "edges": {
+        "A": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        },
+        "B": {
+          "differing_bytes": 0,
+          "bytes": 1280640,
+          "differing_channel_values": 0,
+          "channel_values": 640320,
+          "share_channel_values": 0.0,
+          "frames_differing": 0,
+          "frames": 1334
+        }
+      }
+    }
+  ]
+}
