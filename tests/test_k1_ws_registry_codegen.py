@@ -1,4 +1,5 @@
 import pathlib
+import sys
 import subprocess
 import unittest
 
@@ -15,7 +16,7 @@ FACADE = ROOT / "SPECTRASYNQ_K1_FIRMWARE/control/k1_control_facade.cpp"
 class K1WsRegistryCodegenTest(unittest.TestCase):
     def test_codegen_matches_yaml_and_facade_allowlist(self) -> None:
         subprocess.run(
-            ["python3", str(CODEGEN)],
+            [sys.executable, str(CODEGEN)],
             check=True,
             cwd=ROOT,
         )

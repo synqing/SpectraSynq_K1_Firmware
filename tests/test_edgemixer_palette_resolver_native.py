@@ -7,6 +7,7 @@ as hue_coverage.py rtrace mode). Replaces Captain eyes-on for this lane.
 """
 
 import shutil
+import sys
 import subprocess
 import tempfile
 import unittest
@@ -67,7 +68,7 @@ def _build_run_score():
         )
         dump.write_text(dumped.stdout)
         scored = subprocess.run(
-            ["python3", str(SCORER), str(dump), str(score)],
+            [sys.executable, str(SCORER), str(dump), str(score)],
             check=False, capture_output=True, text=True,
         )
         return scored.returncode, scored.stdout, score.read_text() if score.is_file() else ""
