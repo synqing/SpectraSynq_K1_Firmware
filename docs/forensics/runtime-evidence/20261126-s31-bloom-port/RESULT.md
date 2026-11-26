@@ -30,8 +30,8 @@ Unit: bench S31-Zero, MAC `1c:29:04:d0:af:fa`. Branch `wip/s31-bloom-ref-hybrid-
 | `K1_BLOOM_REF_PROBE_V1` | `:hoplog_arm/_status/_dump` record EVERY hop's raw-count RMS (the value the pulse uses), the silence gate; `:bloom_ref=COUNTS` is a RAM-only reference (8..1024, restart returns to 128) | `audio/k1_bloom_ref_probe.{h,cpp}`, 6 lines in `audio/k1_audio_snapshot.cpp` |
 | `K1_BLOOM_HYBRID_V1` | mode 40 BLOOM HYBRID with its OWN warp table; RAM switch `:bloom_fix=0..7` (1 = zero the mirror-discarded half after the fade, 2 = 3 ms per pixel, 4 = warp pow 0.75; default 3; 0 = Bloom's motion) | `effects/k1_bloom_hybrid.h`, `effects/light_mode_bloom_hybrid.cpp`, hooks in `effects/light_mode_bloom.cpp`, mode wiring |
 
-Product image unchanged: `k1_fe` built from a clean export of the base and of the branch: all 5,011 code and data
-symbols equal in name, type and size; only `.debug_line` differs (`data/fe-unchanged-result.txt`, `tools/fe_unchanged.sh`).
+Product image unchanged: `k1_fe` built from a clean export of the base and of the branch (twice: at `058fbdbd` and
+again at the final firmware `09a921c9`): all 5,011 code and data symbols equal in name, type and size; only `.debug_line` differs (`data/fe-unchanged-result.txt`, `tools/fe_unchanged.sh`).
 
 ## Three places where the brief did not match the S31 (read in source, then measured)
 
@@ -86,8 +86,11 @@ The sent values are 0.43 to 0.57 times the predicted deposit at every reference 
 0.6 and the canvas fade), so the law holds for brightness within about 30 %. It does not predict clipping: 4.3 %
 predicted, 0.5 % observed. The reference 22.5 itself was not run as a cell; it is bracketed by 18 and 36.
 
-Silent room at reference 36: both edges black in all 1,037 traced frames (hops up to 2.25 counts, silence gate closed
-throughout). On the S31 the silence gate decides black, not the reference. Not measured at 22.5 or below.
+Silent room at reference 36 (and at 128): both edges black in all 1,037 traced frames (hops up to 2.25 counts, silence
+gate closed throughout). **Not confirmed at the chosen 22.5:** the one attempt (27 Nov 00:57, cell `e-room-22`) found
+the room not silent (typical hop 9 counts, sound not played by this lane), so it shows only that Bloom lights at 22.5
+with sound present (brightest LED value 54). By source the reference cannot matter in silence: the pulse is forced to
+0 whenever the silence gate is closed (`audio/k1_audio_snapshot.cpp`). That is read, not measured, at 22.5.
 
 Current estimate (bytes sent x 20 mA per channel, both edges; an estimate, not a measurement): at most 0.35 A at
 reference 18 (drum loop) and 0.27 A at 36 (dense), volume 38, Contrast 2. **This is not the S31 power answer**: it was
@@ -105,11 +108,13 @@ Picture: `data/pairs-s31.png` (not in git: the commit gate refuses binaries; it 
 | dense | 0 % -> 0.9 % | 0.20 -> 0.39 | 0.46 -> 0.50 | 111, 267 -> 120, 370 | yes (narrowly) |
 | kick loop, Prism 3 | 0 % -> 25 % | 0.49 -> 0.99 | 0.64 -> 0.83 | 29, 60 -> 12, 57 | yes |
 
+The hop logs of all eight pair cells behind the volume-38 figures are complete (every hop received).
 No payload frame reached the ceiling in any pair cell. The Main RPL's "3 to 6 times lower current" did not repeat:
 Hybrid's peaks were higher on three of four sounds. The Prism 3 pair changes step and ghost together, so the ghost
 fix alone is shown by the golden below, not by the plate. The Main RPL plate (in the same camera frame) read the same
 in both cells of each pair (mean luma within 0.7). Camera 25 fps, exposure automatic: brightness is not compared
-between cells. The Captain watched these cells and approved the look (L-20261126-051).
+between cells. The Captain approved the look afterwards ("Hybrid look: yes", L-20261126-051); the cells ran in his
+room and the picture was opened on his screen, but what he watched is not recorded.
 
 ## Pinned by
 
@@ -120,9 +125,14 @@ between cells. The Captain watched these cells and approved the look (L-20261126
   each, two runs, 16 files, 0 differing bytes. Hybrid 3 vs Bloom differs in 71 % (Prism 0) and 88 % (Prism 3) of
   channel values; Hybrid 0 equals Bloom exactly; `bloom_fix` 3 vs 2 differs at Prism 3 (69 %) and not at all at
   Prism 0 (the ghost fix, isolated). The frame files themselves are not in git (the commit gate refuses binaries): `golden.sha256` is the reference, and the scenario reproduces them (`golden_run.py`); copies are in the scratch folder until it expires.
-- Full host suite on the branch: 2,145 tests; failures not caused by this change: 2 because this Mac's `python3`
-  (3.15) has no numpy/yaml (`test_edgemixer_palette_resolver_native`, `test_k1_ws_registry_codegen`), 1 known
-  baseline failure (`test_s3_acceptance_architecture`).
+- Full host suite at the final commit (`3f722f9f`): 2,143 passed, 2 failed, 10 skipped. The 2 failures
+  (`test_edgemixer_palette_resolver_native`, `test_k1_ws_registry_codegen`) call `python3`, which on this Mac is 3.15
+  without numpy/yaml; both pass with 3.14 first on `PATH` (run once, 27 Nov). Five other failures on the first full
+  run WERE caused by this change and were fixed: the mode roster count, two serial-safety pins, the `:vp_probe=all`
+  mode list, and the acceptance source pin for `config_types.h` (refreshed in `3f722f9f`, as earlier commits did).
+- The golden was made at `058fbdbd`. All 8 cases were re-run once on the final firmware (`09a921c9`, emulator image
+  sha256 `eea151db…e272`) and match the golden byte for byte (16 files). One case timed out once under machine load
+  (no output, not a mismatch) and matched on the re-try.
 
 ## Errors and limits (agent's own first)
 
@@ -135,7 +145,14 @@ between cells. The Captain watched these cells and approved the look (L-20261126
   level of 14).
 - The clipping model is not validated (see the law check).
 - `set_mode`, `prism_count`, `palette_mode`, `auto_color_shift`, `mirror_enabled` are saved by the unit. After the
-  work and a restart, an 83-field settings dump equals the one taken before it (mode 18, Prism 0).
+  work and a restart, an 83-field settings dump equals the one taken just after the first flash (mode 18, Prism 0),
+  and the saved values equal the locked snapshot of 24 Nov.
+- **One live value was lost by the first flash:** before it the lower edge showed palette 40 (K1_Naberius_Gold);
+  after every restart since it shows 9 (es_pinksplash_07), which is the saved value in the locked snapshot. Palette
+  40 had been set live and never saved; it was not put back.
+- The bench unit `1c:29:04:d0:af:fa` was flashed three times by this lane (`1b149b15`, `09a921c9`, and no others) and
+  is left on `09a921c9`. The bench checkout is left on branch `wip/s31-bloom-ref-hybrid-20261126`.
+- The registry rows for this work are on this branch only, not on `integrate/fe-s31-bundle-20261124`.
 - Raw captures (camera clips, serial logs, traces) are in `_scratch/20261126-s31-bloom-reference-and-hybrid-port/`
   and will expire; the hop logs of the reference cells are kept as text in `data/hoplog-*.txt`.
 
@@ -143,8 +160,12 @@ between cells. The Captain watched these cells and approved the look (L-20261126
 
 1. On silicon now: bench image `k1_s31_zero_bench_bloomlab` @ `09a921c9` on the bench S31 (registry row). In source:
    this branch. Not in any product image.
-2. Remaining, in order: (a) the restructure lands (its charter forbids behaviour changes before that); (b) the branch
-   is replayed onto the result (charter predicate 8); (c) product change, each its own gated commit: reference 22.5
+2. Remaining, in order: (a) the restructure lands (its charter forbids behaviour changes before that); (b) this
+   branch is merged or re-applied onto the result. Charter predicate 8 replays only commits on
+   `integrate/fe-s31-bundle-20261124`; this wip branch is NOT on it, so it is not covered until the Captain has it
+   merged. It edits files the restructure moves or seals (typed command table, mode enum, serial-safety pins,
+   acceptance pin): check `restructure/harness/MANIFEST.sha256` first. The reference also feeds Bloom Response
+   (mode 39) and Snapwave's silence test; (c) product change, each its own gated commit: reference 22.5
    with a Sensitivity knob over it; Hybrid promoted from bench mode to the product (or replacing Bloom's motion: the
    Captain approved the look, not yet which of the two); a managed 2.5 A cap, verified at reference 22.5 on dense
    music with a real current measurement; (d) flash `k1_fe` to the FE unit and observe.

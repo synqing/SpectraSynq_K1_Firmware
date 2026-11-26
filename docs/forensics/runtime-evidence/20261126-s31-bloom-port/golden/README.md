@@ -49,3 +49,11 @@ mode on; then `prism_count`, `set_mode` and, for mode 40, `bloom_fix`.
 | `hyb2-p0` / `hyb2-p3` | 40 Bloom Hybrid | 2 (C1 only, no C2) | 0 / 3 |
 
 RESULTS_PLACEHOLDER
+
+## Addendum, 27 Nov 2026 (lead agent)
+
+- `golden.sha256` was written by the lead after the worker stopped (32 files, `shasum -a 256 -c` passes).
+- The runner needs the pinned emulator named: `export K1_ESP_EMU=/Users/spectrasynq/Workspace_Management/Software/SpectraSynq-ESP-Emulator/tools/esp-emu-pin/bin/esp-emu` before `golden_run.py`; without it: "pinned esp-emu not found".
+- The golden image above is from `058fbdbd`. After three later source fixes (firmware `09a921c9`: mode 40 enumerator renamed, director flag, probe list) the emulator image is sha256 `eea151dbf1c2b4b6e194acece562c722ed1d75a7eb0ce79055ff087b7cbae272`; all 8 cases were re-run once on it (folders `run3a-`, `run3b-`, `run3c-09a921c9`) and every capture file equals run1 byte for byte. `bloom-p0` timed out once under machine load (no output) and matched on the re-try.
+- Under load a case can take 4 to 8 minutes instead of 100 s; run cases in groups with `--case`.
+

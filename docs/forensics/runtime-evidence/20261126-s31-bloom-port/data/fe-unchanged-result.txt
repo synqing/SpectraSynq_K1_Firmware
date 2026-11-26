@@ -1,4 +1,12 @@
+First run, HEAD 058fbdbd (26 Nov ~21:25):
 build base exit 0
 build head exit 0
 symbol diff lines:        0
 section size diff lines:       12
+
+Final run, HEAD e21a3a33 (firmware sources = 09a921c9; 27 Nov ~00:45), 5,011 symbols each side:
+build base exit 0
+build head exit 0
+symbol diff lines:        0
+section size diff lines:       12
+only differing section: .debug_line 4853839 -> 4853824 bytes (not loaded onto the device)
