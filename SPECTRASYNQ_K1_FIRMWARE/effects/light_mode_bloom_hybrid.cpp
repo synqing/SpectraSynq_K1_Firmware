@@ -21,11 +21,11 @@ static volatile uint8_t s_fix = K1_BLOOM_FIX_DEFAULT;
 static uint16_t s_warp[128];
 static uint8_t s_warp_built_for = 0xFF;   // warp bit the table was built with; 0xFF = not built
 
-#ifdef K1_EMU_FIXTURE
-static volatile uint8_t s_colour = 0;   // emulator twin: the 26 Nov golden replay stays the colour it pinned
-#else
-static volatile uint8_t s_colour = 2;   // :bloom_colour, see k1_bloom_hybrid.h
-#endif
+// Default 0 (off). 27 Nov 2026 08:25, bench unit, 30 s cells at volume 44, reference 36: with 2 the share of the light
+// in the biggest palette band fell on some cells (upper edge dense 59 -> 33 %, lower drum loop 57 -> 24 %) and ROSE on
+// others (upper techno 56 -> 70 %), so the step is not proven on this firmware's note data. The Main RPL result
+// (33 -> 24 %, 29 -> 22 %, 36 -> 28 %) does not carry over as is. Evidence: _scratch/20261127-s31-bloom-colour/run/.
+static volatile uint8_t s_colour = 0;   // :bloom_colour, see k1_bloom_hybrid.h
 uint8_t k1_bloom_colour() { return s_colour; }
 uint8_t k1_bloom_hybrid_fix() { return s_fix; }
 void k1_bloom_hybrid_set_fix(uint8_t fix) { s_fix = fix & 7U; }
