@@ -2,6 +2,10 @@
 
 #ifdef K1_FE_BLOOM_PITCH_PULSE
 #include "k1_bloom_donor_colour.h"
+#ifdef K1_BLOOM_HYBRID_V1
+#include <cstring>
+uint8_t k1_bloom_colour();   // effects/k1_bloom_hybrid.h (included below)
+#endif
 
 static CRGB16 bloom_pitch_pulse(const CRGBPalette16& palette, const RenderParams& params,
                                 bool response = false) {
@@ -17,6 +21,21 @@ static CRGB16 bloom_pitch_pulse(const CRGBPalette16& palette, const RenderParams
     colours[pitch][1] = uint8_t(lroundf(float(sample.g) * 255.0f));
     colours[pitch][2] = uint8_t(lroundf(float(sample.b) * 255.0f));
   }
+#ifdef K1_BLOOM_HYBRID_V1
+  if (k1_bloom_colour() & 2) {
+    // One update per audio frame; both edges and every render of that frame read the same result.
+    static sb_audio::BloomNovelty novelty;
+    static float shaped[12];
+    static uint32_t last_ms = 0;
+    static bool primed = false;
+    if (!primed || audio.frame_ms != last_ms) {
+      novelty.apply(pitches, primed ? float(uint32_t(audio.frame_ms - last_ms)) * 0.001f : 0.0f, shaped);
+      last_ms = audio.frame_ms;
+      primed = true;
+    }
+    memcpy(pitches, shaped, sizeof(shaped));
+  }
+#endif
   const auto deposit = sb_audio::compose_reactive_bloom_colour(
       pitches, colours, unsigned(params.SQUARE_ITER), 1.0f, pulse, response);
   return {deposit.channels[0] / 255.0, deposit.channels[1] / 255.0, deposit.channels[2] / 255.0};

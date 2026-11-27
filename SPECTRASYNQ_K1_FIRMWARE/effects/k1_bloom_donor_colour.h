@@ -91,4 +91,32 @@ inline BloomColour compose_reactive_bloom_colour(const float (&features)[12],
   return colour;
 }
 
+// Bloom note novelty (27 Nov 2026, ported from SB-MainRPL image p21, where it was measured on the unit: the share
+// of the light in the biggest palette band fell 33 -> 24 %, 29 -> 22 %, 36 -> 28 % with this step alone). The loudest
+// pitch class is the same one for most of a track (usually the bass), so one palette colour dominates Bloom. Each
+// class is measured against its own recent average (one pole, 4 s, on power) before the unchanged loudest-note law.
+// order: 2 when the features are amplitudes (this firmware's chromagram), 4 for fourth-root features (SB-MainRPL).
+struct BloomNovelty {
+  float average[12] = {};
+  bool ready = false;
+  void apply(const float (&features)[12], float seconds, float (&shaped)[12], unsigned order = 2) {
+    constexpr float kTau = 4.0f, kFloor = 0.02f;
+    const float alpha = seconds > 0.0f ? -std::expm1(-std::min(seconds, 0.5f) / kTau) : 0.0f;
+    float ratio[12] = {}, maximum = 0.0f;
+    for (unsigned pitch = 0; pitch < 12; ++pitch) {
+      const float feature = std::isfinite(features[pitch]) ? std::min(1.0f, std::max(0.0f, features[pitch])) : 0.0f;
+      const float power = order == 4 ? (feature * feature) * (feature * feature) : feature * feature;
+      if (!ready) average[pitch] = power;
+      else average[pitch] += (power - average[pitch]) * alpha;
+      ratio[pitch] = power / (average[pitch] + kFloor);
+      maximum = std::max(maximum, ratio[pitch]);
+    }
+    ready = true;
+    for (unsigned pitch = 0; pitch < 12; ++pitch) {
+      const float relative = maximum > 0.0f ? ratio[pitch] / maximum : 0.0f;
+      shaped[pitch] = order == 4 ? std::sqrt(std::sqrt(relative)) : std::sqrt(relative);
+    }
+  }
+};
+
 }  // namespace sb_audio

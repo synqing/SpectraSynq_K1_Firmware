@@ -35,4 +35,8 @@ void k1_bloom_hybrid_set_fix(uint8_t fix);
 void k1_bloom_hybrid_advance(K1BloomMotion& state, uint32_t now, CRGB input);
 void k1_bloom_hybrid_canvas(const K1BloomMotion& state, float prism_count, CRGB image[128]);
 bool k1_bloom_hybrid_dispatch(const char* command_type, char* command_data);
+// :bloom_colour=N  0 or 2, RAM only; a restart returns to 2. 2 = note novelty (k1_bloom_donor_colour.h BloomNovelty)
+// in Bloom, Bloom Response and Bloom Hybrid. 0 = the colour before 27 Nov 2026. (Value 1, the palette travel of the
+// Main RPL's switch, is this firmware's own auto colour shift and needs no switch here.)
+uint8_t k1_bloom_colour();
 #endif

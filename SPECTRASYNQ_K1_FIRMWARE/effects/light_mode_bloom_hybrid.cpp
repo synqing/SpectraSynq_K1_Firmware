@@ -21,6 +21,12 @@ static volatile uint8_t s_fix = K1_BLOOM_FIX_DEFAULT;
 static uint16_t s_warp[128];
 static uint8_t s_warp_built_for = 0xFF;   // warp bit the table was built with; 0xFF = not built
 
+#ifdef K1_EMU_FIXTURE
+static volatile uint8_t s_colour = 0;   // emulator twin: the 26 Nov golden replay stays the colour it pinned
+#else
+static volatile uint8_t s_colour = 2;   // :bloom_colour, see k1_bloom_hybrid.h
+#endif
+uint8_t k1_bloom_colour() { return s_colour; }
 uint8_t k1_bloom_hybrid_fix() { return s_fix; }
 void k1_bloom_hybrid_set_fix(uint8_t fix) { s_fix = fix & 7U; }
 
@@ -100,6 +106,17 @@ void k1_bloom_hybrid_canvas(const K1BloomMotion& state, float prism_count, CRGB 
 #include "../system/globals.h"
 
 bool k1_bloom_hybrid_dispatch(const char* command_type, char* command_data) {
+  if (strcmp(command_type, "bloom_colour") == 0) {
+    if (command_data && command_data[0]) {
+      if ((command_data[0] != '0' && command_data[0] != '2') || command_data[1]) {
+        USBSerial.printf("[BLOOMCOL] FAIL: value must be 0 or 2 (now %u)\n", (unsigned)s_colour);
+        return true;
+      }
+      s_colour = (uint8_t)(command_data[0] - '0');
+    }
+    USBSerial.printf("[BLOOMCOL] bloom_colour=%u (RAM only; 2=note novelty, 0=off; restart returns to the build default)\n", (unsigned)s_colour);
+    return true;
+  }
   if (strcmp(command_type, "bloom_fix") != 0) return false;
   if (command_data && command_data[0]) {
     const long v = atol(command_data);

@@ -85,6 +85,7 @@ SERIAL_TYPED_CMD("bloom_ref", serial_typed_wrap_bloom_ref, SC_TYPED_ONLY, CMD_HA
 #ifdef K1_BLOOM_HYBRID_V1
 // Bloom Hybrid A/B switch (effects/k1_bloom_hybrid.h), env k1_s31_zero_bench_bloomlab only. RAM only.
 SERIAL_TYPED_CMD("bloom_fix", serial_typed_wrap_bloom_hybrid, SC_TYPED_ONLY, CMD_HARNESS)
+SERIAL_TYPED_CMD("bloom_colour", serial_typed_wrap_bloom_hybrid, SC_TYPED_ONLY, CMD_HARNESS)
 #endif
 #if ENABLE_GDFT_HARNESS
 SERIAL_TYPED_CMD("gdft_probe", serial_typed_wrap_gdft_harness, SC_TYPED_ONLY, CMD_HARNESS)
