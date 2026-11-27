@@ -2,6 +2,9 @@
 
 #ifdef K1_FE_BLOOM_PITCH_PULSE
 #include "k1_bloom_donor_colour.h"
+#ifdef K1_BLOOM_REF_PROBE_V1
+void k1_bloom_ref_note_chroma(const float strengths[12]);   // audio/k1_bloom_ref_probe.h
+#endif
 #ifdef K1_BLOOM_HYBRID_V1
 #include <cstring>
 uint8_t k1_bloom_colour();   // effects/k1_bloom_hybrid.h (included below)
@@ -10,6 +13,18 @@ uint8_t k1_bloom_colour();   // effects/k1_bloom_hybrid.h (included below)
 static CRGB16 bloom_pitch_pulse(const CRGBPalette16& palette, const RenderParams& params,
                                 bool response = false) {
   const auto& audio = k1_vp_audio_snapshot_read();
+#ifdef K1_BLOOM_REF_PROBE_V1
+  {  // bench recorder: one note record per audio frame (first caller of the frame)
+    static uint32_t noted_ms = 0;
+    static bool noted = false;
+    if (!noted || audio.frame_ms != noted_ms) {
+      float strengths[12];
+      for (unsigned pitch = 0; pitch < 12; ++pitch) strengths[pitch] = float(chromagram_pregate[pitch]);
+      k1_bloom_ref_note_chroma(strengths);
+      noted_ms = audio.frame_ms; noted = true;
+    }
+  }
+#endif
   const float pulse = response ? audio.bloom_response_level : audio.bloom_pulse;
   if (pulse <= 0.0f) return {};
   float pitches[12];

@@ -31,7 +31,22 @@ static StackType_t s_drain_stack[4096 / sizeof(StackType_t)];
 static TaskHandle_t s_drain_task = nullptr;
 static volatile bool s_drain_busy = false;
 
+static uint8_t* s_chroma = nullptr;       // 12 bytes per frame, same capacity as the hop buffer
+static volatile uint32_t s_chroma_count = 0;
+
 float k1_bloom_ref_counts() { return s_reference; }
+
+void k1_bloom_ref_note_chroma(const float strengths[12]) {
+  if (s_state != HOPLOG_RECORDING || s_chroma == nullptr) return;
+  const uint32_t n = s_chroma_count;
+  if (n >= s_capacity) return;
+  for (unsigned i = 0; i < 12; ++i) {
+    float v = isfinite(strengths[i]) ? strengths[i] : 0.0f;
+    v = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+    s_chroma[n * 12u + i] = uint8_t(lroundf(v * 255.0f));
+  }
+  s_chroma_count = n + 1;
+}
 
 void k1_bloom_ref_note_hop(float rms_counts, bool silence_gate) {
   if (s_state != HOPLOG_RECORDING || s_buf == nullptr) return;
@@ -69,6 +84,22 @@ static void hoplog_write_dump() {
     USBSerial.println(line);
   }
   USBSerial.println("[HOPLOG-END]");
+  const uint32_t frames = s_chroma_count;
+  USBSerial.printf("[CHROMA-BEGIN frames=%lu line=16 fmt=12xu8]\n", (unsigned long)frames);
+  static char cline[16 * 24 + 1];
+  for (uint32_t off = 0, li = 0; s_chroma != nullptr && off < frames; off += 16, ++li) {
+    const uint32_t m = (frames - off < 16) ? (frames - off) : 16;
+    size_t h = 0;
+    for (uint32_t i = 0; i < m * 12u; ++i) {
+      const uint8_t v = s_chroma[off * 12u + i];
+      cline[h++] = hexc[v >> 4];
+      cline[h++] = hexc[v & 0x0F];
+    }
+    cline[h] = '\0';
+    USBSerial.printf("C,%lu,", (unsigned long)li);
+    USBSerial.println(cline);
+  }
+  USBSerial.println("[CHROMA-END]");
 }
 
 static void hoplog_drain_task(void*) {
@@ -99,7 +130,9 @@ static void hoplog_arm(const char* args) {
   const uint32_t rate = CONFIG.SAMPLE_RATE ? CONFIG.SAMPLE_RATE : 12800;
   const uint32_t chunk = CONFIG.SAMPLES_PER_CHUNK ? CONFIG.SAMPLES_PER_CHUNK : 96;
   const uint32_t want = ((uint32_t)seconds * rate + chunk - 1) / chunk;
-  if (s_buf != nullptr && s_capacity < want) { free(s_buf); s_buf = nullptr; s_capacity = 0; }
+  if (s_buf != nullptr && s_capacity < want) { free(s_buf); s_buf = nullptr; s_capacity = 0; free(s_chroma); s_chroma = nullptr; }
+  if (s_chroma == nullptr) s_chroma = (uint8_t*)ps_malloc((size_t)want * 12u);   // absent: hops still record
+  s_chroma_count = 0;
   if (s_buf == nullptr) {
     s_buf = (uint16_t*)ps_malloc((size_t)want * sizeof(uint16_t));
     if (s_buf == nullptr) { USBSerial.println("[HOPLOG] ARM FAIL: ps_malloc returned NULL"); return; }

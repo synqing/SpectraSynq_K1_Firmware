@@ -25,4 +25,8 @@ float k1_bloom_ref_counts();
 // Audio owner, once per published hop, with the values the pulse was computed from.
 void k1_bloom_ref_note_hop(float rms_counts, bool silence_gate);
 bool k1_bloom_ref_dispatch(const char* command_type, char* command_data);
+// 27 Nov 2026: the 12 note strengths Bloom's colour is chosen from (chromagram_pregate), one record per audio frame
+// seen by the render task while a hop log records. Dumped after the hops: [CHROMA-BEGIN frames=N] C,<line>,<hex>
+// (16 frames a line, 12 bytes a frame, byte = round(255 * strength)) [CHROMA-END]. Render task only.
+void k1_bloom_ref_note_chroma(const float strengths[12]);
 #endif
