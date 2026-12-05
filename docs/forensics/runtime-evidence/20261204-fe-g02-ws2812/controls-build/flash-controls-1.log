@@ -1,0 +1,110 @@
+== 2026-12-04 22:31:26 AWST flash k1_fe_s31_ws2812 to MAC 1c:29:04:d0:af:fa on /dev/cu.usbmodem1101 (board USB-C)
+== git b2d50b35 branch lane/fe-g02-ws2812-20261204 dirty=22
+== firmware.bin sha256 eda4be8991437756b3a7cef1a9eb27c6a9f0c64fcf47591396941b261d2d2071 bytes 1085088
+esptool v5.6.0
+Serial port /dev/cu.usbmodem1101:
+Connecting...
+Connected to ESP32-S31 on /dev/cu.usbmodem1101:
+Chip type:          ESP32-S31 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                1c:29:04:d0:af:fa
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+
+MAC:                1c:29:04:d0:af:fa
+
+Staying in bootloader.
+== MAC verified by esptool: 1c:29:04:d0:af:fa
+esptool --chip esp32s31 --port /dev/cu.usbmodem1101 -b 460800 --before default-reset --after watchdog-reset write-flash --flash-mode dio --flash-freq 80m --flash-size 16MB 0x2000 bootloader/bootloader.bin 0x8000 partition_table/partition-table.bin 0xe000 ota_data_initial.bin 0x10000 k1_s31.bin
+esptool v5.6.0
+Serial port /dev/cu.usbmodem1101:
+Connecting...
+Connected to ESP32-S31 on /dev/cu.usbmodem1101:
+Chip type:          ESP32-S31 (revision v0.0)
+Features:           Wi-Fi 6, BT 5.4 (LE), IEEE802.15.4, Dual Core + LP Core, 300MHz
+Crystal frequency:  40MHz
+USB mode:           USB-Serial/JTAG
+MAC:                1c:29:04:d0:af:fa
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+Changing baud rate to 460800...
+Changed.
+
+Configuring flash size...
+
+Writing 'bootloader/bootloader.bin' at 0x00002000...
+SHA digest in image updated.
+Flash will be erased from 0x00002000 to 0x00007fff...
+Compressed 20928 bytes to 13389...
+Writing at 0x000071c0 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 13.08kB/13.08kB [0s] 
+Wrote 20928 bytes (13389 compressed) at 0x00002000 in 0.2 seconds (697.9 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing 'partition_table/partition-table.bin' at 0x00008000...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Compressed 3072 bytes to 146...
+Writing at 0x00008c00 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 146B/146B [0s] 
+Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (2407.9 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing 'ota_data_initial.bin' at 0x0000e000...
+Flash will be erased from 0x0000e000 to 0x0000ffff...
+Compressed 8192 bytes to 31...
+Writing at 0x00010000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 31B/31B [0s] 
+Wrote 8192 bytes (31 compressed) at 0x0000e000 in 0.0 seconds (1551.0 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Writing 'k1_s31.bin' at 0x00010000...
+Flash will be erased from 0x00010000 to 0x00118fff...
+Compressed 1085088 bytes to 587367...
+Writing at 0x0001b441 ╸                                2.8% 16.00kB/573.60kB [0s] 
+Writing at 0x00028e1d ━╸                               5.6% 32.00kB/573.60kB [0s] 
+Writing at 0x00033156 ━━╸                              8.4% 48.00kB/573.60kB [0s] 
+Writing at 0x0003c44b ━━━                             11.2% 64.00kB/573.60kB [1s] 
+Writing at 0x000458f9 ━━━━                            13.9% 80.00kB/573.60kB [1s] 
+Writing at 0x0004ae88 ━━━━━                           16.7% 96.00kB/573.60kB [1s] 
+Writing at 0x00050c08 ━━━━━╸                          19.5% 112.00kB/573.60kB [2s] 
+Writing at 0x00056c0a ━━━━━━╸                         22.3% 128.00kB/573.60kB [2s] 
+Writing at 0x0005ca82 ━━━━━━━╸                        25.1% 144.00kB/573.60kB [2s] 
+Writing at 0x00063a00 ━━━━━━━━                        27.9% 160.00kB/573.60kB [2s] 
+Writing at 0x0006b274 ━━━━━━━━━                       30.7% 176.00kB/573.60kB [2s] 
+Writing at 0x00071264 ━━━━━━━━━━                      33.5% 192.00kB/573.60kB [2s] 
+Writing at 0x00077a21 ━━━━━━━━━━╸                     36.3% 208.00kB/573.60kB [3s] 
+Writing at 0x0007db71 ━━━━━━━━━━━╸                    39.1% 224.00kB/573.60kB [3s] 
+Writing at 0x00083682 ━━━━━━━━━━━━╸                   41.8% 240.00kB/573.60kB [3s] 
+Writing at 0x000893e3 ━━━━━━━━━━━━━                   44.6% 256.00kB/573.60kB [3s] 
+Writing at 0x0008f76f ━━━━━━━━━━━━━━                  47.4% 272.00kB/573.60kB [3s] 
+Writing at 0x00096f5a ━━━━━━━━━━━━━━━                 50.2% 288.00kB/573.60kB [3s] 
+Writing at 0x0009ead2 ━━━━━━━━━━━━━━━╸                53.0% 304.00kB/573.60kB [3s] 
+Writing at 0x000a66c4 ━━━━━━━━━━━━━━━━╸               55.8% 320.00kB/573.60kB [3s] 
+Writing at 0x000ae469 ━━━━━━━━━━━━━━━━━╸              58.6% 336.00kB/573.60kB [3s] 
+Writing at 0x000b64a7 ━━━━━━━━━━━━━━━━━━              61.4% 352.00kB/573.60kB [3s] 
+Writing at 0x000be11c ━━━━━━━━━━━━━━━━━━━             64.2% 368.00kB/573.60kB [4s] 
+Writing at 0x000c758c ━━━━━━━━━━━━━━━━━━━━            66.9% 384.00kB/573.60kB [4s] 
+Writing at 0x000ce5be ━━━━━━━━━━━━━━━━━━━━╸           69.7% 400.00kB/573.60kB [4s] 
+Writing at 0x000d6a08 ━━━━━━━━━━━━━━━━━━━━━╸          72.5% 416.00kB/573.60kB [4s] 
+Writing at 0x000dd56f ━━━━━━━━━━━━━━━━━━━━━━╸         75.3% 432.00kB/573.60kB [4s] 
+Writing at 0x000e3c76 ━━━━━━━━━━━━━━━━━━━━━━━         78.1% 448.00kB/573.60kB [4s] 
+Writing at 0x000e9437 ━━━━━━━━━━━━━━━━━━━━━━━━        80.9% 464.00kB/573.60kB [4s] 
+Writing at 0x000f05c2 ━━━━━━━━━━━━━━━━━━━━━━━━━       83.7% 480.00kB/573.60kB [4s] 
+Writing at 0x000f67da ━━━━━━━━━━━━━━━━━━━━━━━━━╸      86.5% 496.00kB/573.60kB [5s] 
+Writing at 0x000fc444 ━━━━━━━━━━━━━━━━━━━━━━━━━━╸     89.3% 512.00kB/573.60kB [5s] 
+Writing at 0x001029dd ━━━━━━━━━━━━━━━━━━━━━━━━━━━╸    92.1% 528.00kB/573.60kB [5s] 
+Writing at 0x0010a782 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━    94.8% 544.00kB/573.60kB [5s] 
+Writing at 0x00110f54 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   97.6% 560.00kB/573.60kB [5s] 
+Writing at 0x00118ea0 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100.0% 573.60kB/573.60kB [5s] 
+Wrote 1085088 bytes (587367 compressed) at 0x00010000 in 5.7 seconds (1536.3 kbit/s).
+Verifying written data...
+Hash of data verified.
+
+Hard resetting with a watchdog...
+== esptool exit 0

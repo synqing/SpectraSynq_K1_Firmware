@@ -1,0 +1,287 @@
+diff --git a/SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def b/SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def
+index 4b123071..045536f0 100644
+--- a/SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def
++++ b/SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def
+@@ -86,6 +86,10 @@ SERIAL_TYPED_CMD("bloom_ref", serial_typed_wrap_bloom_ref, SC_TYPED_ONLY, CMD_HA
+ // Bloom Hybrid A/B switch (effects/k1_bloom_hybrid.h), env k1_s31_zero_bench_bloomlab only. RAM only.
+ SERIAL_TYPED_CMD("bloom_fix", serial_typed_wrap_bloom_hybrid, SC_TYPED_ONLY, CMD_HARNESS)
+ SERIAL_TYPED_CMD("bloom_colour", serial_typed_wrap_bloom_hybrid, SC_TYPED_ONLY, CMD_HARNESS)
++// 27 Nov 2026: run-time settings list for the control app (effects/light_mode_bloom.cpp). Memory only.
++SERIAL_TYPED_CMD("params", serial_typed_wrap_bloom_hybrid, SC_TYPED_ONLY, CMD_HARNESS)
++SERIAL_TYPED_CMD("params_reset", serial_typed_wrap_bloom_hybrid, SC_TYPED_ONLY, CMD_HARNESS)
++SERIAL_TYPED_CMD("p", serial_typed_wrap_bloom_hybrid, SC_TYPED_ONLY, CMD_HARNESS)
+ #endif
+ #if ENABLE_GDFT_HARNESS
+ SERIAL_TYPED_CMD("gdft_probe", serial_typed_wrap_gdft_harness, SC_TYPED_ONLY, CMD_HARNESS)
+@@ -270,6 +274,9 @@ SERIAL_TYPED_CMD("fe_status", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
+ SERIAL_TYPED_CMD("pd_status", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
+ SERIAL_TYPED_CMD("pd_nvm_write", serial_typed_wrap_fe_board, SC_TYPED_ONLY, CMD_PERSISTS)
+ SERIAL_TYPED_CMD("audio_src", serial_typed_wrap_fe_board, SC_TYPED_ONLY, CMD_DISRUPTIVE)
++SERIAL_TYPED_CMD("line_floor", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
++SERIAL_TYPED_CMD("line_hpf", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
++SERIAL_TYPED_CMD("line_abs_floor", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
+ #endif
+ #ifdef K1_AB_BENCH_V1
+ // A/B bench (k1_ab_bench_serial.cpp): routed on secondaryMode, never saved.
+diff --git a/SPECTRASYNQ_K1_FIRMWARE/system/k1_fe_board.cpp b/SPECTRASYNQ_K1_FIRMWARE/system/k1_fe_board.cpp
+index d7862e23..a1e53655 100644
+--- a/SPECTRASYNQ_K1_FIRMWARE/system/k1_fe_board.cpp
++++ b/SPECTRASYNQ_K1_FIRMWARE/system/k1_fe_board.cpp
+@@ -111,6 +111,30 @@ alignas(4) static std::atomic<uint32_t> s_gx_policy_seen_ms{0};
+ static uint16_t s_gx_budget_generation;
+ static uint32_t s_gx_cc1_mv, s_gx_cc2_mv, s_gx_sample_ms;
+ static bool s_gx_sampled;
++#ifdef K1_PLATFORM_S31
++// LED enables as last driven (output pins do not read back) and the six controls.
++static int s_s31_oe_a = -1, s_s31_oe_b = -1;
++static constexpr int kS31CtrlCount = 6;
++static const int kS31CtrlPin[kS31CtrlCount] = {K1_FE_USER1_N_PIN,   K1_FE_USER2_N_PIN,
++                                               K1_FE_USER3_N_PIN,   K1_FE_NAV_LEFT_PIN,
++                                               K1_FE_NAV_PRESS_PIN, K1_FE_NAV_RIGHT_PIN};
++static const char* const kS31CtrlName[kS31CtrlCount] = {"user1", "user2", "user3",
++                                                        "nav_left", "nav_press", "nav_right"};
++static int s_s31_ctrl_level[kS31CtrlCount] = {-1, -1, -1, -1, -1, -1};
++
++// Prints one line per control whose level changed (0 = pressed). Core 0 housekeeping.
++static void k1_fe_s31_controls_poll(bool force) {
++  for (int i = 0; i < kS31CtrlCount; i++) {
++    if (kS31CtrlPin[i] < 0) continue;
++    const int level = gpio_get_level((gpio_num_t)kS31CtrlPin[i]);
++    if (force || level != s_s31_ctrl_level[i]) {
++      USBSerial.printf("[FECTRL] %s=%d gpio=%d%s\n", kS31CtrlName[i], level, kS31CtrlPin[i],
++                       level == 0 ? " pressed" : "");
++      s_s31_ctrl_level[i] = level;
++    }
++  }
++}
++#endif
+ // Xtensa advertises sometimes-lock-free atomics; this mailbox uses only
+ // aligned 32-bit loads/stores. Target disassembly is l32i/s32i + memw,
+ // with no atomic helper, lock, compare/exchange or retry loop.
+@@ -440,9 +464,10 @@ static void k1_fe_gx_power_status_poll(uint32_t now) {
+   s_gx_sampled = true;
+   s_gx_sample_ms = now;
+   const int pg = digitalRead(K1_FE_VBUS_PG_PIN);
+-#if defined(K1_PLATFORM_S31) && (K1_FE_CC1_SENSE_PIN < 0 || K1_FE_CC2_SENSE_PIN < 0)
+-  // Gx2 does not wire CC1/CC2 sense to the S31: no CC means default USB power, the
+-  // policy's own safe floor (LED budget stays low, POWER_PERMIT stays low).
++#if defined(K1_PLATFORM_S31)
++  // Gx2 did not wire CC1/CC2 sense to the S31; REV G02 reaches them through posts, but
++  // this chip revision has no ADC calibration (bring-up DEF-005), so a millivolt figure
++  // cannot be trusted. Feed the policy no CC: its own safe floor (POWER_PERMIT low).
+   s_gx_cc1_mv = 0;
+   s_gx_cc2_mv = 0;
+ #else
+@@ -599,6 +624,10 @@ void k1_fe_board_begin() {
+   k1_fe_output_low(K1_FE_LED_OE_B_PIN);
+   gpio_set_level((gpio_num_t)K1_FE_LED_OE_A_PIN, 1);
+   gpio_set_level((gpio_num_t)K1_FE_LED_OE_B_PIN, 1);
++  s_s31_oe_a = s_s31_oe_b = 1;
++  // Six controls: active low, 10k pull-ups on the board. Inputs only, read by
++  // k1_fe_board_poll() (state changes) and fe_status.
++  for (int i = 0; i < kS31CtrlCount; i++) k1_fe_input(kS31CtrlPin[i]);
+ #else
+   k1_fe_input(K1_FE_LED_OE_A_PIN);          // external 10k pull-up enables buffer
+   k1_fe_input(K1_FE_LED_OE_B_PIN);          // these are OE controls, not PG inputs
+@@ -694,6 +723,9 @@ void k1_fe_board_poll(uint32_t t_now_ms) {
+   if (s_board) {
+ #ifdef K1_FE_BOARD_GX
+     k1_fe_gx_power_status_poll(t_now_ms);
++#ifdef K1_PLATFORM_S31
++    k1_fe_s31_controls_poll(false);
++#endif
+ #else
+     k1_fe_power_poll(t_now_ms);
+ #endif
+@@ -733,6 +765,10 @@ bool k1_fe_audio_line_hop_begin(bool hold_mic) {
+ 
+ bool k1_fe_audio_line_active() { return s_line_active; }
+ 
++float k1_fe_line_env_floor = K1_FE_LINE_ENV_FLOOR_DEFAULT;
++bool k1_fe_line_hpf = (K1_FE_LINE_HPF_DEFAULT != 0);
++bool k1_fe_line_abs_floor = (K1_FE_LINE_ABS_FLOOR_DEFAULT != 0);
++
+ static void k1_fe_status() {
+ #ifdef K1_FE_BOARD_GX
+   USBSerial.printf("[FESTATUS] profile=Gx fe_board=%d i2c_ready=%d vbus_protected_pg=%d "
+@@ -744,6 +780,11 @@ static void k1_fe_status() {
+                    (unsigned)s_gx_power.led_budget_ma,
+                    (unsigned)s_gx_cc1_mv, (unsigned)s_gx_cc2_mv,
+                    s_board ? digitalRead(K1_FE_ADC_SHDNZ_PIN) : -1);
++#ifdef K1_PLATFORM_S31
++  USBSerial.printf("[FESTATUS] s31 oe_a_driven=%d oe_b_driven=%d (1 = LED edge enabled)\n",
++                   s_s31_oe_a, s_s31_oe_b);
++  if (s_board) k1_fe_s31_controls_poll(true);
++#endif
+ #else
+   USBSerial.printf("[FESTATUS] fe_board=%d stusb4500=%s permit=%d led_enable=%d input_20v_pg=%d "
+                    "led_pg_a=%d led_pg_b=%d pd_fault_n=%d\n",
+@@ -753,11 +794,13 @@ static void k1_fe_status() {
+                    s_board ? digitalRead(K1_FE_LED_PG_B_PIN) : -1,
+                    s_board ? digitalRead(K1_FE_PD_FAULT_N_PIN) : -1);
+ #endif
+-  USBSerial.printf("[FESTATUS] source=%s override=%s jack=%s pcm1808_gate=%s\n",
++  USBSerial.printf("[FESTATUS] source=%s override=%s jack=%s pcm1808_gate=%s line_floor=%.2f line_hpf=%d "
++                   "line_abs_floor=%d\n",
+                    s_line_active ? "line" : "mic",
+                    s_override == K1_FE_SRC_LINE ? "line" : s_override == K1_FE_SRC_MIC ? "mic" : "auto",
+                    s_board ? (s_jack_stable ? "in" : "out") : "n/a",
+-                   k1_pcm1808_clock_gate_pass() ? "PASS" : "FAIL");
++                   k1_pcm1808_clock_gate_pass() ? "PASS" : "FAIL", (double)k1_fe_line_env_floor,
++                   k1_fe_line_hpf ? 1 : 0, k1_fe_line_abs_floor ? 1 : 0);
+ #ifndef K1_FE_BOARD_GX
+   if (s_latched_off) {
+     USBSerial.println("[FESTATUS] power=LATCHED_OFF (20 V input unstable; replug to retry)");
+@@ -792,6 +835,30 @@ bool k1_fe_board_dispatch(const char *command_type, char *command_data) {
+     return true;
+   }
+ #endif
++  if (strcmp(command_type, "line_floor") == 0) {
++    char *end = nullptr;
++    const long pct = strtol(command_data, &end, 10);
++    if (end == command_data || *end != 0 || pct < 0 || pct > 95) {
++      USBSerial.println("[FELINE] usage: line_floor=<0..95> (percent of the 2 s line peak follower; 0 = no floor)");
++      return true;
++    }
++    k1_fe_line_env_floor = (float)pct / 100.0f;
++    USBSerial.printf("[FELINE] line_floor=%.2f (RAM only; reboot returns %.2f)\n",
++                     (double)k1_fe_line_env_floor, (double)K1_FE_LINE_ENV_FLOOR_DEFAULT);
++    return true;
++  }
++  if (strcmp(command_type, "line_hpf") == 0 || strcmp(command_type, "line_abs_floor") == 0) {
++    const bool hpf = command_type[5] == 'h';
++    if ((command_data[0] != '0' && command_data[0] != '1') || command_data[1] != 0) {
++      USBSerial.printf("[FELINE] usage: %s=0|1\n", command_type);
++      return true;
++    }
++    (hpf ? k1_fe_line_hpf : k1_fe_line_abs_floor) = command_data[0] == '1';
++    USBSerial.printf("[FELINE] %s=%d (RAM only; reboot returns %d)\n", command_type,
++                     (hpf ? k1_fe_line_hpf : k1_fe_line_abs_floor) ? 1 : 0,
++                     hpf ? K1_FE_LINE_HPF_DEFAULT : K1_FE_LINE_ABS_FLOOR_DEFAULT);
++    return true;
++  }
+   if (strcmp(command_type, "audio_src") == 0) {
+     if (strcmp(command_data, "auto") == 0) {
+       s_override = K1_FE_SRC_AUTO;
+@@ -807,6 +874,22 @@ bool k1_fe_board_dispatch(const char *command_type, char *command_data) {
+     k1_fe_source_poll(millis());
+     return true;
+   }
++#if defined(K1_PLATFORM_S31) && defined(K1_FE_BOARD_GX)
++  if (strcmp(command_type, "fe_oe") == 0) {
++    // Bench check of the two LED level-shifter enables (RAM only; boot drives both high).
++    const bool on = command_data[1] == '1';
++    if ((command_data[0] != 'a' && command_data[0] != 'b') || (command_data[1] != '0' && !on) ||
++        command_data[2] != 0) {
++      USBSerial.println("[FEOE] usage: fe_oe=a1|a0|b1|b0 (a = north/primary, b = south/secondary)");
++      return true;
++    }
++    const bool a = command_data[0] == 'a';
++    gpio_set_level((gpio_num_t)(a ? K1_FE_LED_OE_A_PIN : K1_FE_LED_OE_B_PIN), on ? 1 : 0);
++    (a ? s_s31_oe_a : s_s31_oe_b) = on ? 1 : 0;
++    USBSerial.printf("[FEOE] oe_a=%d oe_b=%d (RAM only; reboot drives both high)\n", s_s31_oe_a, s_s31_oe_b);
++    return true;
++  }
++#endif
+   return false;
+ }
+ 
+diff --git a/SPECTRASYNQ_K1_FIRMWARE/visual/led_utilities.h b/SPECTRASYNQ_K1_FIRMWARE/visual/led_utilities.h
+index 7eb8ee8d..c29fd370 100644
+--- a/SPECTRASYNQ_K1_FIRMWARE/visual/led_utilities.h
++++ b/SPECTRASYNQ_K1_FIRMWARE/visual/led_utilities.h
+@@ -297,7 +297,7 @@ inline void clip_led_values(CRGB16* buffer) {
+   clip_led_values_count(buffer, NATIVE_RESOLUTION);
+ }
+ 
+-#ifdef K1_FE_BOARD_GX
++#if defined(K1_FE_BOARD_GX) && defined(K1_WS2816_LEVER2_V1)  // packer helpers; not on WS2812
+ // Retain unscaled post-look pixels so a held peer can be re-limited without
+ // repeatedly dimming its previous output. Function-local caches, one owner.
+ inline Pixel16* k1_fe_gx_cache(bool secondary) {
+@@ -686,6 +686,10 @@ inline void quantize_color(bool temporal_dithering) {
+   #define K1_INC_R(x) (x)
+   #define K1_INC_G(x) (x)
+   #define K1_INC_B(x) (x)
++#endif
++#ifdef K1_LOOK_LIB_WS2812_V1
++  // 27 Nov 2026: never dither under a look that lifts the dim end (it would turn the dither into colour flashes).
++  if (temporal_dithering && k1_look_ws2812_lifts_dim(k1_look_ws2812_latched_pri)) temporal_dithering = false;
+ #endif
+   if (temporal_dithering) {
+     dither_step++;
+@@ -1829,7 +1833,25 @@ inline void init_leds() {
+   }
+ #endif
+ 
++#ifdef K1_FE_S31_WS2812_V1
++  // Gx carrier on single-wire strips: the Gx limiter lives in the WS2816 packer and is
++  // not on this path, so FastLED's power model is the cap. Never above the build cap,
++  // whatever a saved setting says (bring-up DEF-004: <= 0.9 A with POWER_PERMIT low).
++  // :max_current_ma does not reach FastLED on Gx builds (serial_cmd_handlers.cpp).
++  static_assert(K1_FE_S31_WS2812_LED_CAP_MA > 0 && K1_FE_S31_WS2812_LED_CAP_MA <= 900,
++                "Gx carrier LED cap must stay at or under 0.9 A until DEF-004 is ruled");
++  const uint32_t k1_led_cap_ma = CONFIG.MAX_CURRENT_MA < (uint32_t)K1_FE_S31_WS2812_LED_CAP_MA
++                                     ? CONFIG.MAX_CURRENT_MA
++                                     : (uint32_t)K1_FE_S31_WS2812_LED_CAP_MA;
++  FastLED.setMaxPowerInVoltsAndMilliamps(5.0, k1_led_cap_ma);
++  USBSerial.printf("[FELED] ws2812 x2 primary_gpio=%d secondary_gpio=%d count=%u+%u "
++                   "cap_ma=%u (saved=%u build_max=%u) order=GRB\n",
++                   (int)LED_DATA_PIN, (int)SECONDARY_LED_DATA_PIN, (unsigned)CONFIG.LED_COUNT,
++                   (unsigned)SECONDARY_LED_COUNT, (unsigned)k1_led_cap_ma,
++                   (unsigned)CONFIG.MAX_CURRENT_MA, (unsigned)K1_FE_S31_WS2812_LED_CAP_MA);
++#else
+   FastLED.setMaxPowerInVoltsAndMilliamps(5.0, CONFIG.MAX_CURRENT_MA);
++#endif
+ 
+   for (uint16_t x = 0; x < CONFIG.LED_COUNT; x++) {
+     leds_out[x] = CRGB(0, 0, 0);
+@@ -3433,6 +3455,9 @@ inline void apply_enhanced_visuals() {
+ 
+ // Add a quantization function for the secondary strip similar to primary
+ inline void quantize_color_secondary(bool temporal_dither) {
++#ifdef K1_LOOK_LIB_WS2812_V1
++  if (temporal_dither && k1_look_ws2812_lifts_dim(k1_look_ws2812_latched_sec)) temporal_dither = false;  // see quantize_color
++#endif
+   if (temporal_dither) {
+     static uint8_t noise_origin_r_s = 0, noise_origin_g_s = 0, noise_origin_b_s = 0;
+     noise_origin_r_s++;
+diff --git a/platformio.ini b/platformio.ini
+index 0397e8a8..16e1afa1 100644
+--- a/platformio.ini
++++ b/platformio.ini
+@@ -592,6 +592,34 @@ build_flags =
+     ${env:k1_fe_bench_b489.build_flags}
+     -DK1_S31_ZERO_BENCH_EDGE_V1
+ 
++; K1-FE-S31-Gx REV G02 CARRIER WITH TWO SINGLE-WIRE WS2812 STRIPS (4 Dec 2026). NON-SHIPPABLE
++; bench image. Built only by targets/esp32s31 (bash targets/esp32s31/build.sh k1_fe_s31_ws2812),
++; never by PlatformIO; flash only to MAC 1c:29:04:d0:af:fa on the carrier, through its USB-C
++; (docs/forensics/runtime-evidence/20261204-fe-g02-ws2812/tools/flash_fe_g02.sh).
++; = k1_fe (carrier pins from system/k1_fe_board_s31_zero.h: mic, line-in, jack, controls,
++; power-good, power permit, LED enables) with the WS2816 packer swapped for the bench looms'
++; single-wire WS2812 output, as k1_fe_bench_b489 does: primary = north pad A (LED0, GPIO22),
++; secondary = south pad A (LED2, GPIO25), 160 px each. LED current capped at 800 mA in
++; FastLED's power model (bring-up DEF-004: <= 0.9 A with POWER_PERMIT low). Two-edge render
++; trace for :rtrace_arm / :rtrace_dump. Never flash k1_s31_zero_bench_* on this board
++; (GPIO46 is line-in data, GPIO48 a USB-C sense line).
++[env:k1_fe_s31_ws2812]
++extends = env:k1_fe
++custom_release_tag_prefix =
++build_unflags =
++    ${env:k1_hardware.build_unflags}
++    -DK1_MAIN_RPL_PINMAP_V1=1
++    -DK1_WS2816_LEVER2_V1
++    -DK1_LOOK_LIB_V1
++build_flags =
++    ${env:k1_fe.build_flags}
++    -DK1_FE_S31_WS2812_V1
++    -DK1_FE_S31_WS2812_LED_CAP_MA=800
++    -DK1_BENCH_REFERENCE_PINMAP=1
++    -DK1_LOOK_LIB_WS2812_V1
++    -DK1_RENDER_TRACE_V1
++    -DK1_RTRACE_DUAL_WS2812_V1
++
+ ; FE S3 cost comparison, NON-SHIPPABLE, B489A500 only. Retains the current
+ ; bench wiring and algorithms. Scalar counters only; no timeline/latency claim.
+ [env:k1_fe_bench_b489_perf_probe]

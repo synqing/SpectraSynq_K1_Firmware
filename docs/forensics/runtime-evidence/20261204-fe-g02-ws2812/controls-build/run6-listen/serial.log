@@ -1,0 +1,52 @@
+    0.004	#PORT-OPEN /dev/cu.usbmodem1101
+    0.004	io=8
+    0.004	[FECTRL] left=0 gpio=8 pressed
+    0.004	[FECTRL] nudge prev pick=top/mode -> mode top=13 (instant)
+    0.004	[FECTRL] left=1 gpio=8
+    0.004	[FECTRL] left=0 gpio=8 pressed
+    0.004	[FECTRL] nudge prev pick=top/mode -> mode top=12 (instant)
+    0.004	[FECTRL] left=1 gpio=8
+    0.004	[FECTRL] left=0 gpio=8 pressed
+    0.004	[FECTRL] nudge prev pick=top/mode -> mode top=11 (instant)
+    0.004	[FECTRL] left=1 gpio=8
+    0.004	[FECTRL] left=0 gpio=8 pressed
+    0.004	[FECTRL] nudge prev pick=top/mode -> mode top=9 (instant)
+    0.004	[FECTRL] left=1 gpio=8
+    0.004	[FECTRL] left=0 gpio=8 pressed
+    0.004	[FECTRL] nudge prev pick=top/mode -> mode top=8 (instant)
+    0.004	[FECTRL] left=1 gpio=8
+    3.844	[FECTRL] b3=0 gpio=14 pressed
+    3.844	[FECTRL] press b3 -> pick=bottom/mode
+    3.957	[FECTRL] b3=1 gpio=14
+    4.264	[FECTRL] b3=0 gpio=14 pressed
+    4.264	[FECTRL] press b3 -> pick=bottom/palette
+    4.391	[FECTRL] b3=1 gpio=14
+    4.646	[FECTRL] b3=0 gpio=14 pressed
+    4.647	[FECTRL] press b3 -> pick=bottom/brightness
+    4.767	[FECTRL] b3=1 gpio=14
+    5.321	[FECTRL] right=0 gpio=13 pressed
+    5.322	[FECTRL] nudge next pick=bottom/brightness -> brightness bottom=0.80 step=9/10
+    5.546	[FECTRL] right=1 gpio=13
+    5.854	[FECTRL] left=0 gpio=8 pressed
+    5.854	[FECTRL] nudge prev pick=bottom/brightness -> brightness bottom=0.65 step=8/10
+    6.027	[FECTRL] left=1 gpio=8
+    6.169	[FECTRL] left=0 gpio=8 pressed
+    6.170	[FECTRL] nudge prev pick=bottom/brightness -> brightness bottom=0.50 step=7/10
+    6.311	[FECTRL] left=1 gpio=8
+    6.452	[FECTRL] left=0 gpio=8 pressed
+    6.454	[FECTRL] nudge prev pick=bottom/brightness -> brightness bottom=0.35 step=6/10
+    6.579	[FECTRL] left=1 gpio=8
+    6.739	[FECTRL] left=0 gpio=8 pressed
+    6.740	[FECTRL] nudge prev pick=bottom/brightness -> brightness bottom=0.25 step=5/10
+    6.892	[FECTRL] left=1 gpio=8
+    7.008	#CMD :fe_ctrl=state
+    7.012	[FESTATE] p_mode=8 p_applied=14 p_pal=31 p_palmode=1 p_photons=0.800 p_auto=0 s_mode=14 s_pal=7 s_palmode=1 s_photons=0.250 s_auto=0 s_enabled=1 sens=2.400 edge_mode=2 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+    7.115	[FECTRL] left=0 gpio=8 pressed
+    7.115	[FECTRL] nudge prev pick=bottom/brightness -> brightness bottom=0.18 step=4/10
+    7.227	[FECTRL] left=1 gpio=8
+    7.513	[FECTRL] right=0 gpio=13 pressed
+    7.513	[FECTRL] nudge next pick=bottom/brightness -> brightness bottom=0.25 step=5/10
+    7.654	[FECTRL] right=1 gpio=13
+    7.856	[FECTRL] right=0 gpio=13 pressed
+    7.857	[FECTRL] nudge next pick=bottom/brightness -> brightness bottom=0.35 step=6/10
+    7.985	[FECTRL] right=1 gpio=13

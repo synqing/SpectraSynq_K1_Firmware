@@ -1,0 +1,109 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    1.001	#CMD :build
+    1.015	sbr{{
+    1.015	BUILD: version=40103 git=b2d50b35 epoch=1796329771 env=k1_fe_s31_ws2812@esp32s31
+    1.015	}}
+    2.012	#CMD :dump
+    2.045	sbr{{
+    2.045	FIRMWARE_VERSION: 40103
+    2.045	CHIP ID: D0FEFF00
+    2.045	LOOK: slot=0 type=IDENTITY sec=inherit
+    2.045	noise_button.pressed: 0
+    2.045	noise_button.last_down: 0
+    2.045	noise_button.last_up: 0
+    2.045	noise_button.pin: 255
+    2.045	mode_button.pressed: 0
+    2.045	mode_button.last_down: 0
+    2.045	mode_button.last_up: 0
+    2.045	mode_button.pin: 255
+    2.045	CONFIG.PHOTONS: 1.000000
+    2.045	CONFIG.CHROMA: 0.000000
+    2.045	CONFIG.MOOD: 0.050000
+    2.045	CONFIG.LIGHTSHOW_MODE: 3
+    2.045	CONFIG.MIRROR_ENABLED: 1
+    2.045	CONFIG.CHROMAGRAM_RANGE: 60
+    2.045	CONFIG.SAMPLE_RATE: 12800
+    2.045	CONFIG.NOTE_OFFSET: 12
+    2.045	CONFIG.SQUARE_ITER: 1.00
+    2.045	CONFIG.LED_TYPE: 0
+    2.045	CONFIG.LED_COUNT: 160
+    2.045	CONFIG.LED_COLOR_ORDER: 66
+    2.045	CONFIG.SAMPLES_PER_CHUNK: 96
+    2.045	CONFIG.SENSITIVITY: 2.400000
+    2.045	AUDIO_RESPONSE_GAIN: 1.000000
+    2.045	CONFIG.BOOT_ANIMATION: 1
+    2.045	CONFIG.SWEET_SPOT_MIN_LEVEL: 120
+    2.045	CONFIG.SWEET_SPOT_MAX_LEVEL: 30000
+    2.045	CONFIG.DC_OFFSET: 0
+    2.045	CAL_SOURCE: default_invalid
+    2.045	CAL_VALID: 0
+    2.045	CAL_PROFILE_LOADED: 0
+    2.045	NOISE_CAL_REASON: none
+    2.045	NOISE_CAL_DC_SAMPLES: 0
+    2.045	NOISE_CAL_SSL_P50: 0.0
+    2.045	NOISE_CAL_SSL_P90: 0.0
+    2.045	CONFIG.STANDBY_DIMMING: 0
+    2.045	CONFIG.REVERSE_ORDER: 0
+    2.045	CONFIG.MAX_CURRENT_MA: 2500
+    2.045	CONFIG.TEMPORAL_DITHERING: 1
+    2.045	CONFIG.AUTO_COLOR_SHIFT: 1
+    2.045	CONFIG.INCANDESCENT_FILTER: 0.00
+    2.045	CONFIG.INCANDESCENT_MODE: 0
+    2.045	CONFIG.BULB_OPACITY: 0.00
+    2.045	CONFIG.SATURATION: 1.00
+    2.045	CONFIG.PRISM_COUNT: 0.00
+    2.045	CONFIG.BASE_COAT: 0
+    2.045	CONFIG.BASE_COAT_INTENSITY: 0.000
+    2.045	MASTER_BRIGHTNESS: 1.00
+    2.045	stream_audio: 0
+    2.045	stream_fps: 0
+    2.045	stream_max_mags: 0
+    2.045	stream_max_mags_followers: 0
+    2.045	stream_magnitudes: 0
+    2.045	stream_spectrogram: 0
+    2.045	stream_chromagram: 0
+    2.045	debug_mode: 0
+    2.045	noise_complete: 1
+    2.045	noise_iterations: 0
+    2.045	next_save_time: 0
+    2.045	settings_updated: 0
+    2.045	I2S_PORT: 0
+    2.045	SAMPLE_HISTORY_LENGTH: 4096
+    2.045	silence: 0
+    2.045	mode_destination: -1
+    2.045	SYSTEM_FPS: 135.54
+    2.045	LED_FPS: 165.68
+    2.045	}}
+    5.010	#CMD :secondary_status
+    5.033	sbr{{
+    5.033	SECONDARY_ENABLED: true
+    5.033	SECONDARY_CONTROL: false (encoders control primary channel)
+    5.033	SECONDARY_MODE: 18 (WAVEFORM TEMPO)
+    5.033	SECONDARY_PHOTONS: 1.000000
+    5.033	SECONDARY_CHROMA: 0.000000
+    5.033	SECONDARY_MOOD: 0.050000
+    5.033	SECONDARY_SATURATION: 1.000000
+    5.033	SECONDARY_SQUARE_ITER: 1.00
+    5.033	SECONDARY_PRISM_COUNT: 0.00
+    5.033	SECONDARY_MIRROR_ENABLED: true
+    5.033	SECONDARY_REVERSE_ORDER: false
+    5.033	SECONDARY_BASE_COAT: false
+    5.033	SECONDARY_PALETTE_MODE_ENABLED: true
+    5.033	SECONDARY_PALETTE_INDEX: 40 (K1_Naberius_Gold_gp)
+    5.033	NOTE: This command is deprecated, please use secondary_status instead
+    5.033	}}
+    7.009	#CMD :fe_status
+    7.027	[FESTATUS] profile=Gx fe_board=1 i2c_ready=1 vbus_protected_pg=1 power_permit=0 source=unqualified led_budget_est_ma=0 cc1_mv=0 cc2_mv=0 oe_a=external_pullup oe_b=external_pullup adc_shdnz=0
+    7.027	[FESTATUS] s31 oe_a_driven=1 oe_b_driven=1 (1 = LED edge enabled)
+    7.027	[FECTRL] user1=1 gpio=50
+    7.027	[FECTRL] user2=1 gpio=49
+    7.027	[FECTRL] user3=1 gpio=14
+    7.027	[FECTRL] nav_left=1 gpio=8
+    7.027	[FECTRL] nav_press=1 gpio=15
+    7.027	[FECTRL] nav_right=1 gpio=13
+    7.027	[FESTATUS] source=line override=auto jack=in pcm1808_gate=PASS line_floor=0.30 line_hpf=1 line_abs_floor=0
+    7.027	[PCMRAW] frames=35623680 short=0 err=0 rmsL=136336 rmsR=139159 minL=-581405 maxL=607277 minR=-571769 maxR=590538 clip=0 n=19355040
+    7.027	[PCMRS] in=35623440 out=9499584 blocks=98954 invariant=PASS
+    7.027	[PCMOVF] ovf=0 ovf_bytes=0 dropped_frames_signaled=0 dropped_exact=UNKNOWN ring_drop=0 acq=35671740 cons=35623440 canon=98954 hw=1620
+    7.027	[PCMRATE2] dt_s=403.232 acq_hz=47999.8 cons_hz=47999.8 canon_hz=133.33 lrck_hz=47990.4 authority=esp_timer
+    7.027	[PCMCAN] rms=32.4 peak=137 n=5161344 trim_q15=2048 mono=MID

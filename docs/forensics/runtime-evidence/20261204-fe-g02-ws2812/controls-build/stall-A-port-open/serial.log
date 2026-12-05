@@ -1,0 +1,32 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    0.058	_nov_hz=44.444 response_gain=1.000 dma_desc=3 ap_core=0 vp_core=1 core_ok=1 vp_task_created=1
+    0.058	RMT_ALLOC: first_show core=1
+    0.058	BOOT_LOOP_GUARD: stable_clear=1
+    1.005	#CMD :fe_ctrl=cost_reset
+    1.011	[FECTRL] cost counters reset
+    1.504	#CMD :fe_ctrl=later
+    1.546	[FECTRL] later: b3, right x3, left x3 start in 20 s (one per second)
+   21.585	[FECTRL] b3=0 gpio=14 pressed
+   21.585	[FECTRL] press b3 -> pick=bottom/mode
+   21.639	[FECTRL] b3=1 gpio=14
+   22.558	[FECTRL] right=0 gpio=13 pressed
+   22.558	[FECTRL] nudge next pick=bottom/mode -> mode bottom=19
+   22.611	[FECTRL] right=1 gpio=13
+   23.567	[FECTRL] right=0 gpio=13 pressed
+   23.567	[FECTRL] nudge next pick=bottom/mode -> mode bottom=20
+   23.617	[FECTRL] right=1 gpio=13
+   24.586	[FECTRL] right=0 gpio=13 pressed
+   24.586	[FECTRL] nudge next pick=bottom/mode -> mode bottom=21
+   24.641	[FECTRL] right=1 gpio=13
+   25.559	[FECTRL] left=0 gpio=8 pressed
+   25.559	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=20
+   25.664	[FECTRL] left=1 gpio=8
+   26.581	[FECTRL] left=0 gpio=8 pressed
+   26.581	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=19
+   26.633	[FECTRL] left=1 gpio=8
+   27.581	[FECTRL] left=0 gpio=8 pressed
+   27.581	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=18
+   27.634	[FECTRL] left=1 gpio=8
+   30.508	#CMD :fe_ctrl=status
+   30.529	[FECTRL] status pick=bottom/mode left_ms=2045 top: mode=8 pal=2 bright=0.80  bottom: mode=18 pal=40 bright=1.00  sens=2.40 word=0x00000002
+   30.529	[FECTRL] cost events=14 last_us=464 max_us=1030 over_5ms=0

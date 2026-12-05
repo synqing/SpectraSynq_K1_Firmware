@@ -322,7 +322,13 @@ static int k1_pcm_init_i2s1(void) {
   }
   i2s_std_config_t std = {};
   std.clk_cfg.sample_rate_hz = 48000;
+#ifdef K1_PLATFORM_S31
+  // S31 slave receive fails on the 40 MHz crystal source ("sample rate is too large");
+  // the audio PLL works (K1-FE-S31-Gx bring-up, Stage 7 PASS, 4 Dec 2026).
+  std.clk_cfg.clk_src = I2S_CLK_SRC_APLL;
+#else
   std.clk_cfg.clk_src = I2S_CLK_SRC_DEFAULT;
+#endif
   std.clk_cfg.ext_clk_freq_hz = 0;
   std.clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_256;
   std.slot_cfg.data_bit_width = I2S_DATA_BIT_WIDTH_24BIT;

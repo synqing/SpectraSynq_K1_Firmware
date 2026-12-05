@@ -1,0 +1,21 @@
+{
+ "seconds": 6.0,
+ "restart_at": null,
+ "plan": [
+  [
+   1.0,
+   ":fe_ctrl=status"
+  ],
+  [
+   2.5,
+   ":fe_status"
+  ],
+  [
+   4.0,
+   ":secondary_status"
+  ]
+ ],
+ "port_lost": 0,
+ "port_opened": 1,
+ "started": "2026-12-05 02:49:12 AWST"
+}

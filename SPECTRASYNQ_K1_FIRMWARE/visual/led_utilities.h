@@ -18,6 +18,9 @@
 #if ENABLE_VPAB_PROBE
 #include "vpab_capture.h"
 #endif
+#ifdef K1_FE_S31_WS2812_V1
+#include "k1_fe_controls_state.h" // G02 physical-controls pick marker (bench image only)
+#endif
 #ifdef K1_RENDER_TRACE_V1
 #include "k1_render_trace.h" // rtrace_* LED-level capture (colour-fix-lane env only)
 #ifdef K1_EMU_FIXTURE
@@ -297,7 +300,7 @@ inline void clip_led_values(CRGB16* buffer) {
   clip_led_values_count(buffer, NATIVE_RESOLUTION);
 }
 
-#ifdef K1_FE_BOARD_GX
+#if defined(K1_FE_BOARD_GX) && defined(K1_WS2816_LEVER2_V1)  // packer helpers; not on WS2812
 // Retain unscaled post-look pixels so a held peer can be re-limited without
 // repeatedly dimming its previous output. Function-local caches, one owner.
 inline Pixel16* k1_fe_gx_cache(bool secondary) {
@@ -1630,6 +1633,18 @@ inline void show_leds() {
     k1_hue_lit_primary = chromatic;
   }
 #endif
+#ifdef K1_FE_S31_WS2812_V1
+  // G02 physical controls: the pick marker (system/k1_fe_controls_state.h). Drawn into the final
+  // bytes before the trace tap so rtrace shows it; one atomic load, no clock/heap/print.
+  // Full strip lengths (ends at the real strip ends); no marker on a bottom edge switched off.
+  // The overlay also keeps the frame under FastLED's power cap (same cap as setup below), so an
+  // indicator never makes FastLED scale both strips with the music (G02 run9, 5 Dec 2026).
+  k1_fe_controls_overlay(leds_out, CONFIG.LED_COUNT,
+                         ENABLE_SECONDARY_LEDS ? leds_out_secondary : nullptr, SECONDARY_LED_COUNT,
+                         5u * (CONFIG.MAX_CURRENT_MA < (uint32_t)K1_FE_S31_WS2812_LED_CAP_MA
+                                   ? (uint32_t)CONFIG.MAX_CURRENT_MA
+                                   : (uint32_t)K1_FE_S31_WS2812_LED_CAP_MA));
+#endif
 #ifdef K1_RENDER_TRACE_V1
 #ifdef K1_RTRACE_DUAL_WS2812_V1
   // Both single-wire edges for the dual capture (arm→tick→dump; no printf, heap
@@ -1829,7 +1844,25 @@ inline void init_leds() {
   }
 #endif
 
+#ifdef K1_FE_S31_WS2812_V1
+  // Gx carrier on single-wire strips: the Gx limiter lives in the WS2816 packer and is
+  // not on this path, so FastLED's power model is the cap. Never above the build cap,
+  // whatever a saved setting says (bring-up DEF-004: <= 0.9 A with POWER_PERMIT low).
+  // :max_current_ma does not reach FastLED on Gx builds (serial_cmd_handlers.cpp).
+  static_assert(K1_FE_S31_WS2812_LED_CAP_MA > 0 && K1_FE_S31_WS2812_LED_CAP_MA <= 900,
+                "Gx carrier LED cap must stay at or under 0.9 A until DEF-004 is ruled");
+  const uint32_t k1_led_cap_ma = CONFIG.MAX_CURRENT_MA < (uint32_t)K1_FE_S31_WS2812_LED_CAP_MA
+                                     ? CONFIG.MAX_CURRENT_MA
+                                     : (uint32_t)K1_FE_S31_WS2812_LED_CAP_MA;
+  FastLED.setMaxPowerInVoltsAndMilliamps(5.0, k1_led_cap_ma);
+  USBSerial.printf("[FELED] ws2812 x2 primary_gpio=%d secondary_gpio=%d count=%u+%u "
+                   "cap_ma=%u (saved=%u build_max=%u) order=GRB\n",
+                   (int)LED_DATA_PIN, (int)SECONDARY_LED_DATA_PIN, (unsigned)CONFIG.LED_COUNT,
+                   (unsigned)SECONDARY_LED_COUNT, (unsigned)k1_led_cap_ma,
+                   (unsigned)CONFIG.MAX_CURRENT_MA, (unsigned)K1_FE_S31_WS2812_LED_CAP_MA);
+#else
   FastLED.setMaxPowerInVoltsAndMilliamps(5.0, CONFIG.MAX_CURRENT_MA);
+#endif
 
   for (uint16_t x = 0; x < CONFIG.LED_COUNT; x++) {
     leds_out[x] = CRGB(0, 0, 0);

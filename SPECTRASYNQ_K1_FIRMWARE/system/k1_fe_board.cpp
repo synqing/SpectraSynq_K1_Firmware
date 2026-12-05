@@ -19,6 +19,10 @@
 #define USBSerial Serial
 #endif
 
+#ifdef K1_FE_S31_WS2812_V1
+#include "k1_fe_controls_engine.h"  // G02 physical controls (bench image only)
+#endif
+
 #if !K1_PCM1808_LINE_SWITCH
 #error "K1_FE_BOARD_V1 needs K1_PCM1808_LINE_SWITCH=1 (jack-selected PCM1808 line-in)"
 #endif
@@ -113,6 +117,36 @@ alignas(4) static std::atomic<uint32_t> s_gx_policy_seen_ms{0};
 static uint16_t s_gx_budget_generation;
 static uint32_t s_gx_cc1_mv, s_gx_cc2_mv, s_gx_sample_ms;
 static bool s_gx_sampled;
+#ifdef K1_PLATFORM_S31
+// LED enables as last driven (output pins do not read back) and the six controls.
+static int s_s31_oe_a = -1, s_s31_oe_b = -1;
+static constexpr int kS31CtrlCount = 6;
+static const int kS31CtrlPin[kS31CtrlCount] = {K1_FE_USER1_N_PIN,   K1_FE_USER2_N_PIN,
+                                               K1_FE_USER3_N_PIN,   K1_FE_NAV_LEFT_PIN,
+                                               K1_FE_NAV_PRESS_PIN, K1_FE_NAV_RIGHT_PIN};
+static const char* const kS31CtrlName[kS31CtrlCount] = {"user1", "user2", "user3",
+                                                        "nav_left", "nav_press", "nav_right"};
+static int s_s31_ctrl_level[kS31CtrlCount] = {-1, -1, -1, -1, -1, -1};
+
+// Prints one line per control whose level changed (0 = pressed). Core 0 housekeeping.
+static void k1_fe_s31_controls_poll(bool force) {
+#ifdef K1_FE_S31_WS2812_V1
+  if (!force) {  // the controls engine debounces, logs and acts; :fe_status still prints levels
+    k1fc::poll(millis());
+    return;
+  }
+#endif
+  for (int i = 0; i < kS31CtrlCount; i++) {
+    if (kS31CtrlPin[i] < 0) continue;
+    const int level = gpio_get_level((gpio_num_t)kS31CtrlPin[i]);
+    if (force || level != s_s31_ctrl_level[i]) {
+      USBSerial.printf("[FECTRL] %s=%d gpio=%d%s\n", kS31CtrlName[i], level, kS31CtrlPin[i],
+                       level == 0 ? " pressed" : "");
+      s_s31_ctrl_level[i] = level;
+    }
+  }
+}
+#endif
 // Xtensa advertises sometimes-lock-free atomics; this mailbox uses only
 // aligned 32-bit loads/stores. Target disassembly is l32i/s32i + memw,
 // with no atomic helper, lock, compare/exchange or retry loop.
@@ -442,9 +476,10 @@ static void k1_fe_gx_power_status_poll(uint32_t now) {
   s_gx_sampled = true;
   s_gx_sample_ms = now;
   const int pg = digitalRead(K1_FE_VBUS_PG_PIN);
-#if defined(K1_PLATFORM_S31) && (K1_FE_CC1_SENSE_PIN < 0 || K1_FE_CC2_SENSE_PIN < 0)
-  // Gx2 does not wire CC1/CC2 sense to the S31: no CC means default USB power, the
-  // policy's own safe floor (LED budget stays low, POWER_PERMIT stays low).
+#if defined(K1_PLATFORM_S31)
+  // Gx2 did not wire CC1/CC2 sense to the S31; REV G02 reaches them through posts, but
+  // this chip revision has no ADC calibration (bring-up DEF-005), so a millivolt figure
+  // cannot be trusted. Feed the policy no CC: its own safe floor (POWER_PERMIT low).
   s_gx_cc1_mv = 0;
   s_gx_cc2_mv = 0;
 #else
@@ -601,6 +636,10 @@ void k1_fe_board_begin() {
   k1_fe_output_low(K1_FE_LED_OE_B_PIN);
   gpio_set_level((gpio_num_t)K1_FE_LED_OE_A_PIN, 1);
   gpio_set_level((gpio_num_t)K1_FE_LED_OE_B_PIN, 1);
+  s_s31_oe_a = s_s31_oe_b = 1;
+  // Six controls: active low, 10k pull-ups on the board. Inputs only, read by
+  // k1_fe_board_poll() (state changes) and fe_status.
+  for (int i = 0; i < kS31CtrlCount; i++) k1_fe_input(kS31CtrlPin[i]);
 #else
   k1_fe_input(K1_FE_LED_OE_A_PIN);          // external 10k pull-up enables buffer
   k1_fe_input(K1_FE_LED_OE_B_PIN);          // these are OE controls, not PG inputs
@@ -696,6 +735,9 @@ void k1_fe_board_poll(uint32_t t_now_ms) {
   if (s_board) {
 #ifdef K1_FE_BOARD_GX
     k1_fe_gx_power_status_poll(t_now_ms);
+#ifdef K1_PLATFORM_S31
+    k1_fe_s31_controls_poll(false);
+#endif
 #else
     k1_fe_power_poll(t_now_ms);
 #endif
@@ -770,6 +812,11 @@ static void k1_fe_status() {
                    (unsigned)s_gx_power.led_budget_ma,
                    (unsigned)s_gx_cc1_mv, (unsigned)s_gx_cc2_mv,
                    s_board ? digitalRead(K1_FE_ADC_SHDNZ_PIN) : -1);
+#ifdef K1_PLATFORM_S31
+  USBSerial.printf("[FESTATUS] s31 oe_a_driven=%d oe_b_driven=%d (1 = LED edge enabled)\n",
+                   s_s31_oe_a, s_s31_oe_b);
+  if (s_board) k1_fe_s31_controls_poll(true);
+#endif
 #else
   USBSerial.printf("[FESTATUS] fe_board=%d stusb4500=%s permit=%d led_enable=%d input_20v_pg=%d "
                    "led_pg_a=%d led_pg_b=%d pd_fault_n=%d\n",
@@ -798,6 +845,9 @@ static void k1_fe_status() {
 }
 
 bool k1_fe_board_dispatch(const char *command_type, char *command_data) {
+#ifdef K1_FE_S31_WS2812_V1
+  if (k1fc::dispatch(command_type, command_data)) return true;
+#endif
   if (strcmp(command_type, "fe_status") == 0) {
     k1_fe_status();
     return true;
@@ -914,6 +964,22 @@ bool k1_fe_board_dispatch(const char *command_type, char *command_data) {
     k1_fe_source_poll(millis());
     return true;
   }
+#if defined(K1_PLATFORM_S31) && defined(K1_FE_BOARD_GX)
+  if (strcmp(command_type, "fe_oe") == 0) {
+    // Bench check of the two LED level-shifter enables (RAM only; boot drives both high).
+    const bool on = command_data[1] == '1';
+    if ((command_data[0] != 'a' && command_data[0] != 'b') || (command_data[1] != '0' && !on) ||
+        command_data[2] != 0) {
+      USBSerial.println("[FEOE] usage: fe_oe=a1|a0|b1|b0 (a = north/primary, b = south/secondary)");
+      return true;
+    }
+    const bool a = command_data[0] == 'a';
+    gpio_set_level((gpio_num_t)(a ? K1_FE_LED_OE_A_PIN : K1_FE_LED_OE_B_PIN), on ? 1 : 0);
+    (a ? s_s31_oe_a : s_s31_oe_b) = on ? 1 : 0;
+    USBSerial.printf("[FEOE] oe_a=%d oe_b=%d (RAM only; reboot drives both high)\n", s_s31_oe_a, s_s31_oe_b);
+    return true;
+  }
+#endif
   return false;
 }
 

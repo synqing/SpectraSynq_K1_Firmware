@@ -274,6 +274,11 @@ SERIAL_TYPED_CMD("line_floor", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("line_hpf", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("line_abs_floor", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("line_cfg", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
+#ifdef K1_FE_S31_WS2812_V1
+// G02 physical-controls harness (system/k1_fe_controls_engine.h): injects one press through the
+// real debounce path, or prints the pick and per-edge values. Bench image only.
+SERIAL_TYPED_CMD("fe_ctrl", serial_typed_wrap_fe_board, SC_TYPED_ONLY, CMD_PERSISTS)
+#endif
 #endif
 #ifdef K1_AB_BENCH_V1
 // A/B bench (k1_ab_bench_serial.cpp): routed on secondaryMode, never saved.

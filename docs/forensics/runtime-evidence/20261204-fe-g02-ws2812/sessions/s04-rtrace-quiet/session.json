@@ -1,0 +1,33 @@
+{
+ "seconds": 50.0,
+ "restart_at": null,
+ "plan": [
+  [
+   1.0,
+   ":build"
+  ],
+  [
+   2.0,
+   ":fe_status"
+  ],
+  [
+   4.0,
+   ":rtrace_arm=15,4"
+  ],
+  [
+   22.0,
+   ":rtrace_status"
+  ],
+  [
+   24.0,
+   ":rtrace_dump"
+  ],
+  [
+   46.0,
+   ":fe_status"
+  ]
+ ],
+ "port_lost": 0,
+ "port_opened": 1,
+ "started": "2026-12-04 06:42:50 AWST"
+}

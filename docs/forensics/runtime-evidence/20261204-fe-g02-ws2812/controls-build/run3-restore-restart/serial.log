@@ -1,0 +1,44 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    1.204	#RESTART esptool read-mac + watchdog reset on /dev/cu.usbmodem1101
+    2.196	#RESTART esptool exit 0
+    2.211	#PORT-OPEN /dev/cu.usbmodem1101
+    2.480	---------------------------
+    2.480	K1 | VER: 40103
+    2.480	---------------------------
+    2.480	
+    2.480	INIT_SERIAL: PASS
+    2.534	INIT FILESYSTEM: PASS
+    2.534	[FELED] ws2812 x2 primary_gpio=22 secondary_gpio=25 count=160+160 cap_ma=800 (saved=2500 build_max=800) order=GRB
+    2.534	INIT_LEDS: PASS
+    2.534	INIT I2S (channel): PASS
+    2.534	I2S PDM RX INIT: PASS slot=RIGHT
+    2.534	I2S ENABLE: PASS
+    2.639	[PCMCLK] lrck_hz=47994.7
+    2.639	[PCMCLK] bclk_hz=3070580.0
+    2.639	[PCMCLK] ratio=63.977
+    2.639	[PCMCLK] mode=48K_MASTER_I2S24
+    2.639	[PCMCLK] gate=PASS
+    2.639	[PCMCLK] MCLK=UNMEASURED logic=UNMEASURED_EXTERNALLY jitter=UNMEASURED
+    2.639	[PCM1808] init=PASS i2s=1 pins=46,19,5 slot=24in32 philips
+    3.610	[PCMRATE] frames=48060 us=1001050 hz=48009.6 gate=PASS
+    3.610	[PCM_RATE_PROOF] PASS
+    3.610	[PCMCAP] task=ok core=0 pri=2 ring_frames=2048 ring_ms=42.7
+    3.610	[PCMING] source=im69d line=pcm1808 switch=jack canonical_hz=12800 hop=96
+    3.610	[PCMMAP] slot0=RIGHT slot1=LEFT policy=LINE_LEFT:slot1 LINE_RIGHT:slot0 LINE_MID:(s1+s0)/2
+    3.610	[FEBOARD] profile=Gx i2c=ready sda=3 scl=4 external_adc=held_shutdown
+    3.610	[FEPWR] profile=Gx pg=1 cc1_mv=0 cc2_mv=0 source=unqualified permit=0 led_budget_est_ma=0 board_reserve_est_ma=400
+    3.610	[FEAUD] source=line reason=jack_in jack=in
+    3.661	GENERATING A-WEIGHTS: DONE IN 0.440 MS
+    3.661	GENERATING HANN WINDOW LOOKUP TABLE: DONE IN 2.284 MS
+    3.661	INITIALIZING COCHLEAR AGC: DONE IN 0.047 MS
+    3.661	SYSTEM INIT COMPLETE!
+    3.661	BOOT_LOOP_GUARD: reset_reason=1 fail_count=0 safe_mode=0
+    3.661	WAVEFORM_HISTORY: OK @ 0x50000A1C
+    3.661	INIT_SECONDARY_LEDS: PASS
+    3.661	RUNTIME_TIMING_GUARD: timing_ok=INTRO: vp_core1 sample_rate=
+    3.661	12800 samples_per_chunk=96 tempo_decim=3 declared_ap_hz=133.333 declared_nov_hz=44.444 response_gain=1.000 dma_desc=3 ap_core=0 vp_core=1 core_ok=1 vp_task_created=1
+    3.661	RMT_ALLOC: first_show core=1
+   10.012	#CMD :fe_ctrl=status
+   10.064	[FECTRL] status pick=none/mode top: mode=8 pal=2 bright=0.80 auto=1  bottom: mode=18 pal=40 bright=1.00 auto=1  sens=2.40 edge=split/1 pilot=off word=0x00000000
+   10.064	[FECTRL] cost events=0 last_us=0 max_us=0 over_5ms=0
+   12.481	BOOT_LOOP_GUARD: stable_clear=1

@@ -1,0 +1,40 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    0.503	#CMD :fe_ctrl=status
+    0.509	[FECTRL] status pick=none/mode top: mode=8 pal=33 bright=0.80 auto=1  bottom: mode=18 pal=40 bright=1.00 auto=1  sens=2.40 edge=split/1 pilot=off word=0x00000000
+    0.509	[FECTRL] cost events=0 last_us=0 max_us=0 over_5ms=0
+    1.509	#CMD :fe_status
+    1.514	[FESTATUS] profile=Gx fe_board=1 i2c_ready=1 vbus_protected_pg=1 power_permit=0 source=unqualified led_budget_est_ma=0 cc1_mv=0 cc2_mv=0 oe_a=external_pullup oe_b=external_pullup adc_shdnz=0
+    1.514	[FESTATUS] s31 oe_a_driven=1 oe_b_driven=1 (1 = LED edge enabled)
+    1.514	[FECTRL] user1=1 gpio=50
+    1.514	[FECTRL] user2=1 gpio=49
+    1.514	[FECTRL] user3=1 gpio=14
+    1.514	[FECTRL] nav_left=1 gpio=8
+    1.514	[FECTRL] nav_press=1 gpio=15
+    1.514	[FECTRL] nav_right=1 gpio=13
+    1.514	[FESTATUS] source=line override=auto jack=in pcm1808_gate=PASS line_floor=0.30 line_hpf=1 line_abs_floor=0
+    1.515	[FELINECFG] fullres=1 afe=1 sil=1 tel=0 level=0 amin=4.0 sil_in=2.0 sil_out=3.0 k=7.5000 nf=0.50 (levels: counts rms at unity trim, nf canonical counts; RAM only, reboot returns the build defaults)
+    1.515	[PCMRAW] frames=18539520 short=0 err=0 rmsL=7492 rmsR=7466 minL=-57591 maxL=45053 minR=-57551 maxR=45102 clip=0 n=18539280
+    1.515	[PCMRS] in=18539280 out=4943808 blocks=51498 invariant=PASS
+    1.515	[PCMOVF] ovf=0 ovf_bytes=0 dropped_frames_signaled=0 dropped_exact=UNKNOWN ring_drop=0 acq=18587580 cons=18539280 canon=51498 hw=960
+    1.515	[PCMCAN] rms=2.3 peak=15 n=4943808 trim_q15=2048 mono=MID
+    1.515	[PCMSNAP] frames=2048 bytes=12288 dump=hex24le
+    1.516	[PCMSNAP] 0 96FFFF E6FFFF
+    1.516	[PCMSNAP] 1 360000 860000
+    1.516	[PCMSNAP] 2 360000 B6FFFF
+    1.516	[PCMSNAP] 3 1E0000 EEFFFF
+    1.516	[PCMSNAP] 4 3E0000 4E0000
+    1.516	[PCMSNAP] 5 C60000 7EFFFF
+    1.516	[PCMSNAP] 6 560000 E6FFFF
+    1.516	[PCMSNAP] 7 A60000 460000
+    1.516	[PCMSNAP] 8 E5FFFF A60000
+    1.516	[PCMSNAP] 9 FEFFFF 560000
+    1.516	[PCMSNAP] 10 160000 F6FFFF
+    1.516	[PCMSNAP] 11 C60000 3E0000
+    1.516	[PCMSNAP] 12 B5FFFF CEFFFF
+    1.516	[PCMSNAP] 13 4E0000 5E0000
+    1.516	[PCMSNAP] 14 350000 BEFFFF
+    1.516	[PCMSNAP] 15 95FFFF E60000
+    2.505	#CMD :line_cfg=status
+    2.511	[FELINECFG] fullres=1 afe=1 sil=1 tel=0 level=0 amin=4.0 sil_in=2.0 sil_out=3.0 k=7.5000 nf=0.50 (levels: counts rms at unity trim, nf canonical counts; RAM only, reboot returns the build defaults)
+    3.507	#CMD :fe_ctrl=state
+    3.509	[FESTATE] p_mode=8 p_applied=3 p_pal=33 p_palmode=1 p_photons=0.800 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=2.400 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=0 fade=0

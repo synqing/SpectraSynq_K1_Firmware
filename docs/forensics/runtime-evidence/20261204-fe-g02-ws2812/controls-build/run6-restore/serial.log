@@ -1,0 +1,187 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    1.006	#CMD :fe_ctrl=state
+    1.013	[FESTATE] p_mode=12 p_applied=12 p_pal=31 p_palmode=1 p_photons=0.800 p_auto=0 s_mode=13 s_pal=40 s_palmode=1 s_photons=0.650 s_auto=0 s_enabled=1 sens=13.500 edge_mode=5 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+    1.708	#CMD :fe_ctrl=push
+    1.709	[FECTRL] sim press push (60 ms, same debounce path)
+    1.732	[FECTRL] push=0 gpio=15 pressed
+    1.732	[FECTRL] press push -> pick=sensitivity (13.50)
+    1.799	[FECTRL] push=1 gpio=15
+    2.404	#CMD :fe_ctrl=left
+    2.406	[FECTRL] sim press left (60 ms, same debounce path)
+    2.429	[FECTRL] left=0 gpio=8 pressed
+    2.429	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=9.55 step=10/11
+    2.488	[FECTRL] left=1 gpio=8
+    2.541	[FECTRL] left=0 gpio=8 pressed
+    2.541	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=6.77 step=9/11
+    2.713	[FECTRL] left=1 gpio=8
+    3.108	#CMD :fe_ctrl=left
+    3.111	[FECTRL] sim press left (60 ms, same debounce path)
+    3.134	[FECTRL] left=0 gpio=8 pressed
+    3.134	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=4.79 step=8/11
+    3.194	[FECTRL] left=1 gpio=8
+    3.808	#CMD :fe_ctrl=left
+    3.816	[FECTRL] sim press left (60 ms, same debounce path)
+    3.838	[FECTRL] left=0 gpio=8 pressed
+    3.838	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=3.39 step=7/11
+    3.899	[FECTRL] left=1 gpio=8
+    4.507	#CMD :fe_ctrl=left
+    4.513	[FECTRL] sim press left (60 ms, same debounce path)
+    4.536	[FECTRL] left=0 gpio=8 pressed
+    4.536	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=2.40 step=6/11
+    4.596	[FECTRL] left=1 gpio=8
+    5.207	#CMD :fe_ctrl=left
+    5.211	[FECTRL] sim press left (60 ms, same debounce path)
+    5.233	[FECTRL] left=0 gpio=8 pressed
+    5.234	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=1.70 step=5/11
+    5.294	[FECTRL] left=1 gpio=8
+    5.676	[FECTRL] b2=0 gpio=49 pressed
+    5.676	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+    5.834	[FECTRL] b2=1 gpio=49
+    5.906	#CMD :fe_ctrl=b2
+    5.909	[FECTRL] sim press b2 (60 ms, same debounce path)
+    5.931	[FECTRL] b2=0 gpio=49 pressed
+    5.931	[FECTRL] double b2 -> pick colour-modes/edge-colours ended
+    5.998	[FECTRL] b2=1 gpio=49
+    6.611	#CMD :fe_ctrl=right
+    6.614	[FECTRL] sim press right (60 ms, same debounce path)
+    6.637	[FECTRL] right=0 gpio=13 pressed
+    6.655	[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only
+    6.696	[FECTRL] right=1 gpio=13
+    6.816	[FECTRL] right=0 gpio=13 pressed
+    6.816	[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only
+    7.019	[FECTRL] right=1 gpio=13
+    7.309	#CMD :fe_ctrl=right
+    7.311	[FECTRL] sim press right (60 ms, same debounce path)
+    7.334	[FECTRL] right=0 gpio=13 pressed
+    7.334	[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only
+    7.393	[FECTRL] right=1 gpio=13
+    7.409	[FECTRL] left=0 gpio=8 pressed
+    7.409	[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only
+    7.582	[FECTRL] left=1 gpio=8
+    7.836	[FECTRL] left=0 gpio=8 pressed
+    7.836	[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only
+    8.001	[FECTRL] left=1 gpio=8
+    8.005	#CMD :fe_ctrl=right
+    8.009	[FECTRL] sim press right (60 ms, same debounce path)
+    8.032	[FECTRL] right=0 gpio=13 pressed
+    8.032	[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only
+    8.099	[FECTRL] right=1 gpio=13
+    8.496	[FECTRL] b1=0 gpio=50 pressed
+    8.496	[FECTRL] press b1 -> pick=top/mode
+    8.639	[FECTRL] b1=1 gpio=50
+    8.702	#CMD :fe_ctrl=b2
+    8.707	[FECTRL] sim press b2 (60 ms, same debounce path)
+    8.729	[FECTRL] b2=0 gpio=49 pressed
+    8.729	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+    8.797	[FECTRL] b2=1 gpio=49
+    9.402	#CMD :fe_ctrl=right
+    9.404	[FECTRL] sim press right (60 ms, same debounce path)
+    9.426	[FECTRL] right=0 gpio=13 pressed
+    9.426	[FECTRL] nudge next pick=colour-modes/edge-colours -> edge-colours=tetradic (7/7) strength=0.65
+    9.494	[FECTRL] right=1 gpio=13
+    9.846	[FECTRL] right=0 gpio=13 pressed
+    9.846	[FECTRL] nudge next pick=colour-modes/edge-colours -> edge-colours=off (1/7) strength=0.65
+   10.048	[FECTRL] right=1 gpio=13
+   10.111	#CMD :fe_ctrl=right
+   10.116	[FECTRL] sim press right (60 ms, same debounce path)
+   10.139	[FECTRL] right=0 gpio=13 pressed
+   10.139	[FECTRL] nudge next pick=colour-modes/edge-colours -> edge-colours=analogous (2/7) strength=0.65
+   10.199	[FECTRL] right=1 gpio=13
+   10.626	[FECTRL] right=0 gpio=13 pressed
+   10.627	[FECTRL] nudge next pick=colour-modes/edge-colours -> edge-colours=complementary (3/7) strength=0.65
+   10.810	#CMD :fe_ctrl=right
+   10.814	[FECTRL] sim press right (60 ms, same debounce path)
+   10.896	[FECTRL] right=1 gpio=13
+   10.986	[FECTRL] push=0 gpio=15 pressed
+   10.986	[FECTRL] press push -> pick=sensitivity (1.70)
+   11.136	[FECTRL] push=1 gpio=15
+   11.511	#CMD :fe_ctrl=b2
+   11.519	[FECTRL] sim press b2 (60 ms, same debounce path)
+   11.542	[FECTRL] b2=0 gpio=49 pressed
+   11.542	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+   11.609	[FECTRL] b2=1 gpio=49
+   11.684	[FECTRL] right=0 gpio=13 pressed
+   11.685	[FECTRL] nudge next pick=colour-modes/edge-colours -> edge-colours=split (4/7) strength=0.65
+   11.857	[FECTRL] right=1 gpio=13
+   12.208	#CMD :fe_ctrl=left
+   12.216	[FECTRL] sim press left (60 ms, same debounce path)
+   12.239	[FECTRL] left=0 gpio=8 pressed
+   12.239	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=complementary (3/7) strength=0.65
+   12.298	[FECTRL] left=1 gpio=8
+   12.419	[FECTRL] push=0 gpio=15 pressed
+   12.419	[FECTRL] press push -> pick=sensitivity (1.70)
+   12.606	[FECTRL] push=1 gpio=15
+   12.899	[FECTRL] push=0 gpio=15 pressed
+   12.899	[FECTRL] press push -> pick=sensitivity (1.70)
+   12.905	#CMD :fe_ctrl=b3
+   12.906	[FECTRL] sim press b3 (60 ms, same debounce path)
+   12.928	[FECTRL] b3=0 gpio=14 pressed
+   12.928	[FECTRL] press b3 -> pick=bottom/mode
+   12.989	[FECTRL] b3=1 gpio=14
+   13.094	[FECTRL] push=1 gpio=15
+   13.244	[FECTRL] push=0 gpio=15 pressed
+   13.244	[FECTRL] press push -> pick=sensitivity (1.70)
+   13.394	[FECTRL] push=1 gpio=15
+   13.521	[FECTRL] push=0 gpio=15 pressed
+   13.521	[FECTRL] double push -> pick sensitivity/mode ended
+   13.600	#CMD :fe_ctrl=right
+   13.603	[FECTRL] sim press right (60 ms, same debounce path)
+   13.626	[FECTRL] right=0 gpio=13 pressed
+   13.626	[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only
+   13.686	[FECTRL] push=1 gpio=15
+   13.686	[FECTRL] right=1 gpio=13
+   14.091	[FECTRL] push=0 gpio=15 pressed
+   14.091	[FECTRL] press push -> pick=sensitivity (1.70)
+   14.233	[FECTRL] push=1 gpio=15
+   14.310	#CMD :fe_ctrl=right
+   14.316	[FECTRL] sim press right (60 ms, same debounce path)
+   14.339	[FECTRL] right=0 gpio=13 pressed
+   14.339	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=2.40 step=6/11
+   14.399	[FECTRL] right=1 gpio=13
+   14.886	[FECTRL] b1=0 gpio=50 pressed
+   14.886	[FECTRL] press b1 -> pick=top/mode
+   15.002	#CMD :fe_ctrl=right
+   15.007	[FECTRL] sim press right (60 ms, same debounce path)
+   15.014	[FECTRL] b1=1 gpio=50
+   15.029	[FECTRL] right=0 gpio=13 pressed
+   15.029	[FECTRL] nudge next pick=top/mode -> mode top=15 (instant)
+   15.097	[FECTRL] right=1 gpio=13
+   15.584	[FECTRL] right=0 gpio=13 pressed
+   15.584	[FECTRL] nudge next pick=top/mode -> mode top=16 (instant)
+   15.702	#CMD :fe_ctrl=right
+   15.704	[FECTRL] sim press right (60 ms, same debounce path)
+   15.801	[FECTRL] right=1 gpio=13
+   16.403	#CMD :fe_ctrl=b3
+   16.409	[FECTRL] sim press b3 (60 ms, same debounce path)
+   16.431	[FECTRL] b3=0 gpio=14 pressed
+   16.431	[FECTRL] press b3 -> pick=bottom/mode
+   16.492	[FECTRL] b3=1 gpio=14
+   17.076	[FECTRL] right=0 gpio=13 pressed
+   17.077	[FECTRL] nudge next pick=bottom/mode -> mode bottom=14 (instant)
+   17.111	#CMD :fe_ctrl=b3
+   17.113	[FECTRL] sim press b3 (60 ms, same debounce path)
+   17.135	[FECTRL] b3=0 gpio=14 pressed
+   17.136	[FECTRL] press b3 -> pick=bottom/palette
+   17.195	[FECTRL] b3=1 gpio=14
+   17.255	[FECTRL] right=1 gpio=13
+   17.624	[FECTRL] right=0 gpio=13 pressed
+   17.624	[FECTRL] nudge next pick=bottom/palette -> palette bottom=41
+   17.805	#CMD :fe_ctrl=right
+   17.811	[FECTRL] sim press right (60 ms, same debounce path)
+   17.894	[FECTRL] right=1 gpio=13
+   18.134	[FECTRL] right=0 gpio=13 pressed
+   18.134	[FECTRL] nudge next pick=bottom/palette -> palette bottom=42
+   18.291	[FECTRL] right=1 gpio=13
+   18.509	#CMD :fe_ctrl=right
+   18.516	[FECTRL] sim press right (60 ms, same debounce path)
+   18.539	[FECTRL] right=0 gpio=13 pressed
+   18.539	[FECTRL] nudge next pick=bottom/palette -> palette bottom=43
+   18.599	[FECTRL] right=1 gpio=13
+   18.629	[FECTRL] right=0 gpio=13 pressed
+   18.629	[FECTRL] nudge next pick=bottom/palette -> palette bottom=0
+   18.800	[FECTRL] right=1 gpio=13
+   19.200	#CMD :fe_ctrl=state
+   19.206	[FESTATE] p_mode=16 p_applied=16 p_pal=31 p_palmode=1 p_photons=0.800 p_auto=0 s_mode=14 s_pal=0 s_palmode=1 s_photons=0.650 s_auto=0 s_enabled=1 sens=2.400 edge_mode=2 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   19.829	[FECTRL] right=0 gpio=13 pressed
+   19.829	[FECTRL] nudge next pick=bottom/palette -> palette bottom=1
+   20.015	[FECTRL] right=1 gpio=13

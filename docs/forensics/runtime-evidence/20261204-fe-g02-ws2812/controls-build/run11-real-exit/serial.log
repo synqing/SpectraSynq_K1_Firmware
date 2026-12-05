@@ -1,0 +1,6 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    2.011	#CMD :fe_ctrl=status
+    2.014	[FECTRL] status pick=none/mode top: mode=8 pal=2 bright=0.80 auto=1  bottom: mode=18 pal=40 bright=1.00 auto=1  sens=2.40 edge=split/1 pilot=off word=0x00000000
+    2.014	[FECTRL] cost events=142 last_us=299 max_us=38417 over_5ms=1
+  238.007	#CMD :fe_ctrl=state
+  238.013	[FESTATE] p_mode=8 p_applied=13 p_pal=2 p_palmode=1 p_photons=0.800 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=2.400 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=0 fade=0

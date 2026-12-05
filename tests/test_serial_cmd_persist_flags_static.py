@@ -90,6 +90,17 @@ HAND_VERIFIED: dict[str, tuple[bool, str]] = {
         "K1_FE_BOARD_GX builds print 'unavailable' instead (build-dependent; "
         "flagged conservatively).",
     ),
+    "fe_ctrl": (
+        True,
+        "system/k1_fe_board.cpp k1_fe_board_dispatch() -> k1fc::dispatch() "
+        "(system/k1_fe_controls_engine.h, inline, namespace k1fc) arms a simulated "
+        "press; the next k1fc::poll() runs on_press() -> nudge_pick() -> "
+        "publish_modes() / set_palette() / set_photons() / set_auto_colour() / "
+        "CONFIG.SENSITIVITY -> save_config_delayed() for the primary edge's "
+        "mode/palette/photons/auto colour and the sensitivity. Deferred to the "
+        "next main-loop poll and inside a header namespace, so the call walk cannot "
+        "reach it (2026-12-04; setters direct since 2026-12-05).",
+    ),
     "gdft_agc_probe": (
         False,
         "serial/serial_cmd_handlers.cpp gdft_run_agc_probe() -> process_GDFT(). The "

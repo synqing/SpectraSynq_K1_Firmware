@@ -1,0 +1,61 @@
+{
+ "seconds": 46.0,
+ "restart_at": null,
+ "plan": [
+  [
+   1.0,
+   ":paint_rgb=64,0,0"
+  ],
+  [
+   1.5,
+   ":paint_target=primary"
+  ],
+  [
+   2.0,
+   ":paint=solid"
+  ],
+  [
+   3.0,
+   ":rtrace_arm=4,4"
+  ],
+  [
+   9.0,
+   ":rtrace_dump"
+  ],
+  [
+   20.0,
+   ":paint_rgb=0,0,64"
+  ],
+  [
+   20.5,
+   ":paint_target=secondary"
+  ],
+  [
+   22.0,
+   ":rtrace_arm=4,4"
+  ],
+  [
+   28.0,
+   ":rtrace_dump"
+  ],
+  [
+   40.0,
+   ":paint=off"
+  ],
+  [
+   41.0,
+   ":paint_target=both"
+  ],
+  [
+   42.0,
+   ":paint_status"
+  ],
+  [
+   44.0,
+   ":fe_status"
+  ]
+ ],
+ "port_lost": 0,
+ "port_opened": 1,
+ "started": "2026-12-04 06:45:50 AWST"
+}

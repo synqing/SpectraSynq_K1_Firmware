@@ -1,0 +1,336 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    0.006	[FECTRL] left=1 gpio=8
+    1.996	[FECTRL] b2=0 gpio=49 pressed
+    1.996	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+    2.131	[FECTRL] b2=1 gpio=49
+    2.873	[FECTRL] b2=0 gpio=49 pressed
+    2.873	[FECTRL] press b2 -> pick=colour-modes/auto-colour
+    2.969	[FECTRL] b2=1 gpio=49
+    3.179	[FECTRL] b2=0 gpio=49 pressed
+    3.179	[FECTRL] press b2 -> pick=colour-modes/auto-pilot
+    3.308	[FECTRL] b2=1 gpio=49
+    3.780	[FECTRL] right=0 gpio=13 pressed
+    3.780	[FECTRL] nudge next pick=colour-modes/auto-pilot -> auto-pilot=auto (was assist)
+    3.967	[FECTRL] right=1 gpio=13
+    4.439	[FECTRL] left=0 gpio=8 pressed
+    4.439	[FECTRL] nudge prev pick=colour-modes/auto-pilot -> auto-pilot=assist (was auto)
+    4.605	[FECTRL] left=1 gpio=8
+    4.777	[FECTRL] left=0 gpio=8 pressed
+    4.778	[FECTRL] nudge prev pick=colour-modes/auto-pilot -> auto-pilot=off (was assist)
+    4.957	[FECTRL] left=1 gpio=8
+    7.305	[FECTRL] b1=0 gpio=50 pressed
+    7.305	[FECTRL] press b1 -> pick=top/mode
+    7.440	[FECTRL] b1=1 gpio=50
+    8.032	[FECTRL] right=0 gpio=13 pressed
+    8.033	[FECTRL] nudge next pick=top/mode -> mode top=15 (instant)
+    8.227	[FECTRL] right=1 gpio=13
+    8.453	[FECTRL] left=0 gpio=8 pressed
+    8.453	[FECTRL] nudge prev pick=top/mode -> mode top=14 (instant)
+    8.632	[FECTRL] left=1 gpio=8
+    8.775	[FECTRL] left=0 gpio=8 pressed
+    8.775	[FECTRL] nudge prev pick=top/mode -> mode top=13 (instant)
+    8.925	[FECTRL] left=1 gpio=8
+    9.052	[FECTRL] left=0 gpio=8 pressed
+    9.052	[FECTRL] nudge prev pick=top/mode -> mode top=12 (instant)
+    9.179	[FECTRL] left=1 gpio=8
+    9.330	[FECTRL] left=0 gpio=8 pressed
+    9.330	[FECTRL] nudge prev pick=top/mode -> mode top=11 (instant)
+    9.495	[FECTRL] left=1 gpio=8
+   10.019	[FECTRL] right=0 gpio=13 pressed
+   10.020	[FECTRL] nudge next pick=top/mode -> mode top=12 (instant)
+   10.154	[FECTRL] right=1 gpio=13
+   10.469	[FECTRL] right=0 gpio=13 pressed
+   10.470	[FECTRL] nudge next pick=top/mode -> mode top=13 (instant)
+   10.665	[FECTRL] right=1 gpio=13
+   12.832	[FECTRL] b1=0 gpio=50 pressed
+   12.833	[FECTRL] press b1 -> pick=top/palette
+   12.982	[FECTRL] b1=1 gpio=50
+   13.740	[FECTRL] right=0 gpio=13 pressed
+   13.740	[FECTRL] nudge next pick=top/palette -> palette top=32
+   13.942	[FECTRL] right=1 gpio=13
+   16.537	[FECTRL] left=0 gpio=8 pressed
+   16.537	[FECTRL] nudge prev pick=top/palette -> palette top=31
+   16.733	[FECTRL] left=1 gpio=8
+   18.787	[FECTRL] left=0 gpio=8 pressed
+   18.787	[FECTRL] nudge prev pick=top/palette -> palette top=30
+   18.960	[FECTRL] left=1 gpio=8
+   19.874	[FECTRL] right=0 gpio=13 pressed
+   19.875	[FECTRL] nudge next pick=top/palette -> palette top=31
+   20.047	[FECTRL] right=1 gpio=13
+   22.357	[FECTRL] right=0 gpio=13 pressed
+   22.357	[FECTRL] nudge next pick=top/palette -> palette top=32
+   22.590	[FECTRL] right=1 gpio=13
+   22.927	[FECTRL] left=0 gpio=8 pressed
+   22.927	[FECTRL] nudge prev pick=top/palette -> palette top=31
+   23.032	[FECTRL] left=1 gpio=8
+   23.857	[FECTRL] b1=0 gpio=50 pressed
+   23.857	[FECTRL] press b1 -> pick=top/brightness
+   24.022	[FECTRL] b1=1 gpio=50
+   24.615	[FECTRL] left=0 gpio=8 pressed
+   24.616	[FECTRL] nudge prev pick=top/brightness -> brightness top=0.65 step=8/10
+   24.787	[FECTRL] left=1 gpio=8
+   24.997	[FECTRL] left=0 gpio=8 pressed
+   24.997	[FECTRL] nudge prev pick=top/brightness -> brightness top=0.50 step=7/10
+   25.140	[FECTRL] left=1 gpio=8
+   25.328	[FECTRL] left=0 gpio=8 pressed
+   25.328	[FECTRL] nudge prev pick=top/brightness -> brightness top=0.35 step=6/10
+   25.485	[FECTRL] left=1 gpio=8
+   25.612	[FECTRL] left=0 gpio=8 pressed
+   25.613	[FECTRL] nudge prev pick=top/brightness -> brightness top=0.25 step=5/10
+   25.769	[FECTRL] left=1 gpio=8
+   26.504	[FECTRL] left=0 gpio=8 pressed
+   26.504	[FECTRL] nudge prev pick=top/brightness -> brightness top=0.18 step=4/10
+   26.662	[FECTRL] left=1 gpio=8
+   27.164	[FECTRL] right=0 gpio=13 pressed
+   27.164	[FECTRL] nudge next pick=top/brightness -> brightness top=0.25 step=5/10
+   27.299	[FECTRL] right=1 gpio=13
+   27.457	[FECTRL] right=0 gpio=13 pressed
+   27.458	[FECTRL] nudge next pick=top/brightness -> brightness top=0.35 step=6/10
+   27.569	[FECTRL] right=1 gpio=13
+   27.839	[FECTRL] right=0 gpio=13 pressed
+   27.839	[FECTRL] nudge next pick=top/brightness -> brightness top=0.50 step=7/10
+   27.967	[FECTRL] right=1 gpio=13
+   41.857	[FECTRL] b2=0 gpio=49 pressed
+   41.857	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+   42.007	[FECTRL] b2=1 gpio=49
+   42.427	[FECTRL] b2=0 gpio=49 pressed
+   42.427	[FECTRL] press b2 -> pick=colour-modes/auto-colour
+   42.569	[FECTRL] b2=1 gpio=49
+   42.915	[FECTRL] b2=0 gpio=49 pressed
+   42.915	[FECTRL] press b2 -> pick=colour-modes/auto-pilot
+   43.034	[FECTRL] b2=1 gpio=49
+   43.251	[FECTRL] b2=0 gpio=49 pressed
+   43.252	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+   43.379	[FECTRL] b2=1 gpio=49
+   43.582	[FECTRL] b2=0 gpio=49 pressed
+   43.582	[FECTRL] press b2 -> pick=colour-modes/auto-colour
+   43.687	[FECTRL] b2=1 gpio=49
+   43.889	[FECTRL] b2=0 gpio=49 pressed
+   43.890	[FECTRL] press b2 -> pick=colour-modes/auto-pilot
+   43.965	[FECTRL] b2=1 gpio=49
+   44.205	[FECTRL] b2=0 gpio=49 pressed
+   44.205	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+   44.302	[FECTRL] b2=1 gpio=49
+   45.824	[FECTRL] right=0 gpio=13 pressed
+   45.826	[FECTRL] nudge next pick=colour-modes/edge-colours -> edge-colours=split (4/7) strength=0.65
+   46.042	[FECTRL] right=1 gpio=13
+   46.326	[FECTRL] right=0 gpio=13 pressed
+   46.327	[FECTRL] nudge next pick=colour-modes/edge-colours -> edge-colours=veil (5/7) strength=0.65
+   46.507	[FECTRL] right=1 gpio=13
+   46.739	[FECTRL] left=0 gpio=8 pressed
+   46.741	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=split (4/7) strength=0.65
+   46.890	[FECTRL] left=1 gpio=8
+   46.994	[FECTRL] left=0 gpio=8 pressed
+   46.995	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=complementary (3/7) strength=0.65
+   47.137	[FECTRL] left=1 gpio=8
+   47.256	[FECTRL] left=0 gpio=8 pressed
+   47.257	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=analogous (2/7) strength=0.65
+   47.406	[FECTRL] left=1 gpio=8
+   47.504	[FECTRL] left=0 gpio=8 pressed
+   47.505	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=off (1/7) strength=0.65
+   47.624	[FECTRL] left=1 gpio=8
+   47.729	[FECTRL] left=0 gpio=8 pressed
+   47.730	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=tetradic (7/7) strength=0.65
+   47.857	[FECTRL] left=1 gpio=8
+   48.584	[FECTRL] b2=0 gpio=49 pressed
+   48.584	[FECTRL] press b2 -> pick=colour-modes/auto-colour
+   48.726	[FECTRL] b2=1 gpio=49
+   50.609	[FECTRL] left=0 gpio=8 pressed
+   50.609	[FECTRL] nudge prev pick=colour-modes/auto-colour -> auto-colour=both
+   50.759	[FECTRL] left=1 gpio=8
+   50.946	[FECTRL] left=0 gpio=8 pressed
+   50.947	[FECTRL] nudge prev pick=colour-modes/auto-colour -> auto-colour=bottom
+   51.119	[FECTRL] left=1 gpio=8
+   51.261	[FECTRL] left=0 gpio=8 pressed
+   51.262	[FECTRL] nudge prev pick=colour-modes/auto-colour -> auto-colour=top
+   51.456	[FECTRL] left=1 gpio=8
+   51.636	[FECTRL] right=0 gpio=13 pressed
+   51.637	[FECTRL] nudge next pick=colour-modes/auto-colour -> auto-colour=bottom
+   51.839	[FECTRL] right=1 gpio=13
+   51.974	[FECTRL] push=0 gpio=15 pressed
+   51.975	[FECTRL] press push -> pick=sensitivity (2.40)
+   52.124	[FECTRL] push=1 gpio=15
+   52.792	[FECTRL] right=0 gpio=13 pressed
+   52.792	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=3.39 step=7/11
+   52.934	[FECTRL] right=1 gpio=13
+   53.272	[FECTRL] right=0 gpio=13 pressed
+   53.272	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=4.79 step=8/11
+   53.489	[FECTRL] right=1 gpio=13
+   53.744	[FECTRL] right=0 gpio=13 pressed
+   53.745	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=6.77 step=9/11
+   53.916	[FECTRL] right=1 gpio=13
+   54.156	[FECTRL] right=0 gpio=13 pressed
+   54.157	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=9.55 step=10/11
+   54.352	[FECTRL] right=1 gpio=13
+   54.951	[FECTRL] push=0 gpio=15 pressed
+   54.952	[FECTRL] press push -> pick=sensitivity (9.55)
+   55.124	[FECTRL] push=1 gpio=15
+   56.444	[FECTRL] b2=0 gpio=49 pressed
+   56.444	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+   56.557	[FECTRL] b2=1 gpio=49
+   57.194	[FECTRL] left=0 gpio=8 pressed
+   57.195	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=triadic (6/7) strength=0.65
+   57.344	[FECTRL] left=1 gpio=8
+   57.471	[FECTRL] left=0 gpio=8 pressed
+   57.472	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=veil (5/7) strength=0.65
+   57.659	[FECTRL] left=1 gpio=8
+   57.772	[FECTRL] left=0 gpio=8 pressed
+   57.773	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=split (4/7) strength=0.65
+   57.929	[FECTRL] left=1 gpio=8
+   58.042	[FECTRL] left=0 gpio=8 pressed
+   58.043	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=complementary (3/7) strength=0.65
+   58.191	[FECTRL] left=1 gpio=8
+   58.326	[FECTRL] left=0 gpio=8 pressed
+   58.327	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=analogous (2/7) strength=0.65
+   58.424	[FECTRL] left=1 gpio=8
+   58.866	[FECTRL] b2=0 gpio=49 pressed
+   58.866	[FECTRL] press b2 -> pick=colour-modes/auto-colour
+   58.987	[FECTRL] b2=1 gpio=49
+   59.736	[FECTRL] left=0 gpio=8 pressed
+   59.737	[FECTRL] nudge prev pick=colour-modes/auto-colour -> auto-colour=top
+   59.939	[FECTRL] left=1 gpio=8
+   60.119	[FECTRL] push=0 gpio=15 pressed
+   60.120	[FECTRL] press push -> pick=sensitivity (9.55)
+   60.269	[FECTRL] push=1 gpio=15
+   60.674	[FECTRL] right=0 gpio=13 pressed
+   60.675	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=13.50 step=11/11
+   60.854	[FECTRL] right=1 gpio=13
+   61.109	[FECTRL] right=0 gpio=13 pressed
+   61.110	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=13.50 step=11/11
+   61.237	[FECTRL] right=1 gpio=13
+   61.424	[FECTRL] right=0 gpio=13 pressed
+   61.425	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=13.50 step=11/11
+   61.619	[FECTRL] right=1 gpio=13
+   61.724	[FECTRL] left=0 gpio=8 pressed
+   61.724	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=9.55 step=10/11
+   61.881	[FECTRL] left=1 gpio=8
+   61.979	[FECTRL] left=0 gpio=8 pressed
+   61.980	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=6.77 step=9/11
+   62.121	[FECTRL] left=1 gpio=8
+   62.211	[FECTRL] left=0 gpio=8 pressed
+   62.212	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=4.79 step=8/11
+   62.346	[FECTRL] left=1 gpio=8
+   62.407	[FECTRL] left=0 gpio=8 pressed
+   62.407	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=3.39 step=7/11
+   62.564	[FECTRL] left=1 gpio=8
+   62.654	[FECTRL] left=0 gpio=8 pressed
+   62.654	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=2.40 step=6/11
+   62.834	[FECTRL] left=1 gpio=8
+   63.029	[FECTRL] left=0 gpio=8 pressed
+   63.030	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=1.70 step=5/11
+   63.156	[FECTRL] left=1 gpio=8
+   63.307	[FECTRL] left=0 gpio=8 pressed
+   63.308	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=1.20 step=4/11
+   63.471	[FECTRL] left=1 gpio=8
+   64.364	[FECTRL] b3=0 gpio=14 pressed
+   64.364	[FECTRL] press b3 -> pick=bottom/mode
+   64.484	[FECTRL] b3=1 gpio=14
+   65.654	[FECTRL] left=0 gpio=8 pressed
+   65.654	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=3 (instant)
+   65.841	[FECTRL] left=1 gpio=8
+   65.999	[FECTRL] left=0 gpio=8 pressed
+   65.999	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=39 (instant)
+   66.164	[FECTRL] left=1 gpio=8
+   66.269	[FECTRL] left=0 gpio=8 pressed
+   66.269	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=37 (instant)
+   66.434	[FECTRL] left=1 gpio=8
+   66.966	[FECTRL] left=0 gpio=8 pressed
+   66.966	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=36 (instant)
+   67.139	[FECTRL] left=1 gpio=8
+   67.341	[FECTRL] left=0 gpio=8 pressed
+   67.342	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=35 (instant)
+   67.506	[FECTRL] left=1 gpio=8
+   67.724	[FECTRL] left=0 gpio=8 pressed
+   67.724	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=34 (instant)
+   67.904	[FECTRL] left=1 gpio=8
+   68.174	[FECTRL] right=0 gpio=13 pressed
+   68.174	[FECTRL] nudge next pick=bottom/mode -> mode bottom=35 (instant)
+   68.369	[FECTRL] right=1 gpio=13
+   68.572	[FECTRL] right=0 gpio=13 pressed
+   68.572	[FECTRL] nudge next pick=bottom/mode -> mode bottom=36 (instant)
+   68.721	[FECTRL] right=1 gpio=13
+   69.051	[FECTRL] right=0 gpio=13 pressed
+   69.051	[FECTRL] nudge next pick=bottom/mode -> mode bottom=37 (instant)
+   69.164	[FECTRL] right=1 gpio=13
+   70.124	[FECTRL] b3=0 gpio=14 pressed
+   70.124	[FECTRL] press b3 -> pick=bottom/palette
+   70.251	[FECTRL] b3=1 gpio=14
+   70.949	[FECTRL] right=0 gpio=13 pressed
+   70.949	[FECTRL] nudge next pick=bottom/palette -> palette bottom=8
+   71.151	[FECTRL] right=1 gpio=13
+   71.331	[FECTRL] right=0 gpio=13 pressed
+   71.331	[FECTRL] nudge next pick=bottom/palette -> palette bottom=9
+   71.504	[FECTRL] right=1 gpio=13
+   72.074	[FECTRL] left=0 gpio=8 pressed
+   72.074	[FECTRL] nudge prev pick=bottom/palette -> palette bottom=8
+   72.224	[FECTRL] left=1 gpio=8
+   73.124	[FECTRL] push=0 gpio=15 pressed
+   73.124	[FECTRL] press push -> pick=sensitivity (1.20)
+   73.319	[FECTRL] push=1 gpio=15
+   73.702	[FECTRL] left=0 gpio=8 pressed
+   73.703	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=0.85 step=3/11
+   73.889	[FECTRL] left=1 gpio=8
+   74.031	[FECTRL] left=0 gpio=8 pressed
+   74.032	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=0.60 step=2/11
+   74.189	[FECTRL] left=1 gpio=8
+   74.287	[FECTRL] left=0 gpio=8 pressed
+   74.288	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=0.43 step=1/11
+   74.436	[FECTRL] left=1 gpio=8
+   74.684	[FECTRL] left=0 gpio=8 pressed
+   74.684	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=0.43 step=1/11
+   74.864	[FECTRL] left=1 gpio=8
+   75.426	[FECTRL] right=0 gpio=13 pressed
+   75.426	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=0.60 step=2/11
+   75.592	[FECTRL] right=1 gpio=13
+   75.696	[FECTRL] right=0 gpio=13 pressed
+   75.696	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=0.85 step=3/11
+   75.854	[FECTRL] right=1 gpio=13
+   76.004	[FECTRL] right=0 gpio=13 pressed
+   76.004	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=1.20 step=4/11
+   76.146	[FECTRL] right=1 gpio=13
+   76.326	[FECTRL] right=0 gpio=13 pressed
+   76.327	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=1.70 step=5/11
+   76.484	[FECTRL] right=1 gpio=13
+   76.649	[FECTRL] right=0 gpio=13 pressed
+   76.649	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=2.40 step=6/11
+   76.829	[FECTRL] right=1 gpio=13
+   77.039	[FECTRL] right=0 gpio=13 pressed
+   77.039	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=3.39 step=7/11
+   77.212	[FECTRL] right=1 gpio=13
+   77.774	[FECTRL] push=0 gpio=15 pressed
+   77.775	[FECTRL] press push -> pick=sensitivity (3.39)
+   77.939	[FECTRL] push=1 gpio=15
+  158.994	#PORT-LOST read failed: [Errno 6] Device not configured
+  163.378	#PORT-OPEN /dev/cu.usbmodem1101
+  163.380	PASS
+  163.396	[FELED] ws2812 x2 primary_gpio=22 secondary_gpio=25 count=160+160 cap_ma=800 (saved=2500 build_max=800) order=GRB
+  163.396	INIT_LEDS: PASS
+  163.396	INIT I2S (channel): PASS
+  163.397	I2S PDM RX INIT: PASS slot=RIGHT
+  163.397	I2S ENABLE: PASS
+  163.504	[PCMCLK] lrck_hz=47994.8
+  163.504	[PCMCLK] bclk_hz=3070003.5
+  163.504	[PCMCLK] ratio=63.965
+  163.504	[PCMCLK] mode=48K_MASTER_I2S24
+  163.504	[PCMCLK] gate=PASS
+  163.504	[PCMCLK] MCLK=UNMEASURED logic=UNMEASURED_EXTERNALLY jitter=UNMEASURED
+  163.504	[PCM1808] init=PASS i2s=1 pins=46,19,5 slot=24in32 philips
+  164.504	[PCMRATE] frames=48060 us=1001080 hz=48008.2 gate=PASS
+  164.504	[PCM_RATE_PROOF] PASS
+  164.504	[PCMCAP] task=ok core=0 pri=2 ring_frames=2048 ring_ms=42.7
+  164.504	[PCMING] source=im69d line=pcm1808 switch=jack canonical_hz=12800 hop=96
+  164.505	[PCMMAP] slot0=RIGHT slot1=LEFT policy=LINE_LEFT:slot1 LINE_RIGHT:slot0 LINE_MID:(s1+s0)/2
+  164.506	[FEBOARD] profile=Gx i2c=ready sda=3 scl=4 external_adc=held_shutdown
+  164.506	[FEPWR] profile=Gx pg=1 cc1_mv=0 cc2_mv=0 source=unqualified permit=0 led_budget_est_ma=0 board_reserve_est_ma=400
+  164.506	[FEAUD] source=line reason=jack_in jack=in
+  164.507	GENERATING A-WEIGHTS: DONE IN 0.440 MS
+  164.510	GENERATING HANN WINDOW LOOKUP TABLE: DONE IN 2.243 MS
+  164.511	INITIALIZING COCHLEAR AGC: DONE IN 0.049 MS
+  164.511	SYSTEM INIT COMPLETE!
+  164.522	BOOT_LOOP_GUARD: reset_reason=1 fail_count=0 safe_mode=0
+  164.522	WAVEFORM_HISTORY: OK @ 0x50000A1C
+  164.523	INIT_SECONDARY_LEDS: PASS
+  164.523	RUNTIME_TIMING_GUARD: timing_ok=1INTRO: vp_core sample_rate=
+  164.523	12800 samples_per_chunk=96 tempo_decim=3 declared_ap_hz=133.333 declared_nov_hz=44.444 response_gain=1.000 dma_desc=3 ap_core=0 vp_core=1 core_ok=1 vp_task_created=1
+  164.524	RMT_ALLOC: first_show core=1
+  173.365	BOOT_LOOP_GUARD: stable_clear=1

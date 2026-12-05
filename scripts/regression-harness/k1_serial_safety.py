@@ -85,7 +85,7 @@ __all__ = [
 
 TYPED_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def"
 BARE_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_cmd_table.def"
-TYPED_DEF_BLOB_SHA = "b76da29412e6a5426cc853df64017c41a53d9171"  # 2026-12-05: + line_floor/line_hpf/line_abs_floor/line_cfg (K1_FE_BOARD_V1, AFE2-S7 line-in front end, RAM only); 2026-11-27: + bloom_colour (K1_BLOOM_HYBRID_V1, RAM only); 2026-11-26: + hoplog_arm/hoplog_status/hoplog_dump/bloom_ref (K1_BLOOM_REF_PROBE_V1) and bloom_fix (K1_BLOOM_HYBRID_V1), bench env k1_s31_zero_bench_bloomlab only
+TYPED_DEF_BLOB_SHA = "c92ad24d1018bf0e8c0d5da12d9a0ead144b8562"  # 2026-12-04: + fe_ctrl (K1_FE_S31_WS2812_V1, G02 controls harness); 2026-12-05: + line_floor/line_hpf/line_abs_floor/line_cfg (K1_FE_BOARD_V1, AFE2-S7 line-in front end, RAM only); 2026-11-27: + bloom_colour (K1_BLOOM_HYBRID_V1, RAM only); 2026-11-26: + hoplog_arm/hoplog_status/hoplog_dump/bloom_ref (K1_BLOOM_REF_PROBE_V1) and bloom_fix (K1_BLOOM_HYBRID_V1), bench env k1_s31_zero_bench_bloomlab only
 BARE_DEF_BLOB_SHA = "c0a494d45e0317aff62f44b63ddff7cdc604d721"  # 2026-11-10: vp_out_test row gated by ENABLE_VP_PROBE_CMD (classification unchanged)
 
 # --------------------------------------------------------------------------
@@ -123,6 +123,7 @@ PERSISTING_COMMANDS = frozenset({
     "boot_animation",
     "bulb_opacity",
     "chroma",
+    "fe_ctrl",  # 2026-12-04 G02 physical-controls harness (K1_FE_S31_WS2812_V1): an injected press can change and save the top edge's mode/palette/brightness
     "chromagram_range",
     "clear_noise_cal",
     "commit",

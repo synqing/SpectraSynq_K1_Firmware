@@ -1,0 +1,21 @@
+{
+ "seconds": 32.0,
+ "restart_at": null,
+ "plan": [
+  [
+   1.0,
+   ":fe_ctrl=cost_reset"
+  ],
+  [
+   1.5,
+   ":fe_ctrl=later"
+  ],
+  [
+   30.5,
+   ":fe_ctrl=status"
+  ]
+ ],
+ "port_lost": 0,
+ "port_opened": 1,
+ "started": "2026-12-04 23:48:07 AWST"
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>G02 exit fix options</title>
+<style>
+html,body{margin:0;background:#fbfaf7;color:#111;font-family:-apple-system,Helvetica,Arial,sans-serif}
+svg text{font-family:-apple-system,Helvetica,Arial,sans-serif}
+.h{font-size:24px;font-weight:700}
+.n{font-size:18px}
+.s{font-size:16px;fill:#333}
+.box{fill:#fff;stroke:#222;stroke-width:2.5}
+.idle{fill:#e8f0ff;stroke:#1b4fd6;stroke-width:3}
+.t{font-size:20px;font-weight:600;text-anchor:middle}
+.ar{stroke:#222;stroke-width:2.5;fill:none;marker-end:url(#a)}
+.ok{stroke:#0a7d32;stroke-width:3.5;fill:none;marker-end:url(#g)}
+.okl{font-size:18px;font-weight:700;fill:#0a7d32}
+.l{font-size:17px;font-weight:700}
+.panel{fill:#fff;stroke:#bbb;stroke-width:1.5}
+.rec{fill:#f2fbf4;stroke:#0a7d32;stroke-width:3}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+<marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#222"/></marker>
+<marker id="g" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0a7d32"/></marker>
+</defs>
+<text x="800" y="44" text-anchor="middle" style="font-size:30px;font-weight:700">Getting out of a pick: what your presses showed, and the fix</text>
+
+<!-- EVIDENCE -->
+<rect x="30" y="70" width="1540" height="330" rx="10" class="panel"/>
+<text x="54" y="106" class="h">Your real presses (logged 03:41–03:45 today)</text>
+<text x="54" y="142" class="n">• 47 presses in 44 s: the firmware ended a pick <tspan font-weight="700" fill="#c8102e">zero times</tspan>.</text>
+<text x="54" y="172" class="n">• You pressed the thumb switch IN 5 times right after adjusting, as an "OK". It never ends a pick: once it threw you</text>
+<text x="74" y="198" class="n">from edge colours into sensitivity, and your next nudges pushed sensitivity to its maximum (13.5).</text>
+<text x="54" y="228" class="n">• One press takes you 0.11–0.25 s on its own. Your timing, press-down to press-down, same button:</text>
+
+<!-- timing strip -->
+<line x1="420" y1="350" x2="1500" y2="350" stroke="#222" stroke-width="2"/>
+<g class="s">
+<line x1="420" y1="343" x2="420" y2="357" stroke="#222" stroke-width="2"/><text x="420" y="378" text-anchor="middle">0 s</text>
+<line x1="600" y1="343" x2="600" y2="357" stroke="#222" stroke-width="2"/><text x="600" y="378" text-anchor="middle">0.1</text>
+<line x1="780" y1="343" x2="780" y2="357" stroke="#222" stroke-width="2"/><text x="780" y="378" text-anchor="middle">0.2</text>
+<line x1="960" y1="343" x2="960" y2="357" stroke="#222" stroke-width="2"/><text x="960" y="378" text-anchor="middle">0.3</text>
+<line x1="1140" y1="343" x2="1140" y2="357" stroke="#222" stroke-width="2"/><text x="1140" y="378" text-anchor="middle">0.4</text>
+<line x1="1320" y1="343" x2="1320" y2="357" stroke="#222" stroke-width="2"/><text x="1320" y="378" text-anchor="middle">0.5 s</text>
+</g>
+<rect x="420" y="250" width="540" height="90" fill="#fde7ea"/>
+<text x="690" y="276" text-anchor="middle" class="l" fill="#c8102e">firmware's exit window today (0.30 s)</text>
+<text x="300" y="304" text-anchor="end" class="l">your exit try (B2, B2)</text>
+<circle cx="1149" cy="298" r="10" fill="#c8102e"/><text x="1166" y="304" class="l" fill="#c8102e">0.405 s: read as two steps</text>
+<text x="300" y="334" text-anchor="end" class="l">your quick steps (B3, B3)</text>
+<circle cx="1109" cy="328" r="10" fill="#222"/><circle cx="1176" cy="328" r="10" fill="#222"/>
+<text x="1196" y="334" class="l">0.383 s and 0.420 s</text>
+<text x="1000" y="142" class="l" fill="#c8102e">Same timing, opposite meaning:</text>
+<text x="1000" y="166" class="l" fill="#c8102e">no time window can tell them apart.</text>
+
+<!-- OPTION A -->
+<rect x="30" y="420" width="760" height="560" rx="10" class="rec"/>
+<text x="54" y="458" class="h" fill="#0a7d32">A (recommended): thumb push = OK / done</text>
+<text x="54" y="488" class="n">No double presses anywhere. Every button is a plain single press.</text>
+<rect x="60" y="640" width="220" height="100" rx="14" class="idle"/>
+<text x="170" y="680" class="t">NOTHING</text><text x="170" y="704" class="t">PICKED</text><text x="170" y="728" class="s" text-anchor="middle">thumb: prev / next show</text>
+<rect x="420" y="515" width="270" height="58" rx="10" class="box"/><text x="555" y="539" class="t">Top edge</text><text x="555" y="563" class="s" text-anchor="middle">B1 again: mode → palette → bright</text>
+<rect x="420" y="595" width="270" height="58" rx="10" class="box"/><text x="555" y="619" class="t">Colour modes</text><text x="555" y="643" class="s" text-anchor="middle">B2 again: next of 3 settings</text>
+<rect x="420" y="675" width="270" height="58" rx="10" class="box"/><text x="555" y="699" class="t">Bottom edge</text><text x="555" y="723" class="s" text-anchor="middle">B3 again: mode → palette → bright</text>
+<rect x="420" y="755" width="270" height="58" rx="10" class="box"/><text x="555" y="779" class="t">Sensitivity</text><text x="555" y="803" class="s" text-anchor="middle">thumb: less / more</text>
+<path d="M280,660 L416,544" class="ar"/><text x="330" y="590" class="l">B1</text>
+<path d="M280,680 L416,624" class="ar"/><text x="362" y="636" class="l">B2</text>
+<path d="M280,705 L416,704" class="ar"/><text x="348" y="698" class="l">B3</text>
+<path d="M280,725 L416,784" class="ar"/><text x="318" y="776" class="l">push</text>
+<path d="M690,544 L735,544 M690,624 L735,624 M690,704 L735,704 M690,784 L735,784 M735,544 L735,850 L170,850" stroke="#0a7d32" stroke-width="3.5" fill="none"/>
+<path d="M170,850 L170,746" class="ok"/>
+<text x="452" y="878" class="okl" text-anchor="middle">push = done, from any pick</text>
+<text x="54" y="918" class="n">• Sensitivity: push when nothing is picked; push again = done.</text>
+<text x="54" y="950" class="n">• Changes your approved plan only in: double press gone, push now = OK.</text>
+
+<!-- OPTION B -->
+<rect x="810" y="420" width="760" height="560" rx="10" class="panel"/>
+<text x="834" y="458" class="h">B: A, plus an end stop on each button</text>
+<text x="834" y="488" class="n">Pressing on past the last setting also ends the pick:</text>
+<rect x="834" y="530" width="140" height="64" rx="10" class="box"/><text x="904" y="569" class="t">Mode</text>
+<rect x="1024" y="530" width="140" height="64" rx="10" class="box"/><text x="1094" y="569" class="t">Palette</text>
+<rect x="1214" y="530" width="150" height="64" rx="10" class="box"/><text x="1289" y="569" class="t">Brightness</text>
+<rect x="1420" y="520" width="135" height="84" rx="14" class="idle"/><text x="1487" y="556" class="t" style="font-size:17px">NOTHING</text><text x="1487" y="580" class="t" style="font-size:17px">PICKED</text>
+<path d="M974,562 L1020,562" class="ar"/><text x="997" y="520" class="l" text-anchor="middle">B1</text>
+<path d="M1164,562 L1210,562" class="ar"/><text x="1187" y="520" class="l" text-anchor="middle">B1</text>
+<path d="M1364,562 L1416,562" class="ok"/><text x="1390" y="510" class="okl" text-anchor="middle">B1</text>
+<text x="834" y="670" class="n">• Two ways out: push (OK), or one more press after brightness.</text>
+<text x="834" y="704" class="n">• Cost: to go from brightness back to mode you press 2 more times</text>
+<text x="854" y="730" class="n">(out, then in) instead of 1.</text>
+<text x="834" y="764" class="n">• Cost: a press too many leaves the pick when you meant to stay.</text>
+<text x="834" y="830" class="s">Not offered: a wider double-press window. Your timing above shows it</text>
+<text x="834" y="854" class="s">would keep eating your quick steps. No timeout in A or B.</text>
+</svg>
+</body></html>

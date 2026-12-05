@@ -1,0 +1,8 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    0.810	#CMD :fe_ctrl=cost_reset
+    0.854	[FECTRL] cost counters reset
+    1.209	#CMD :rtrace_arm=40,4
+    1.224	[RTRACE] INIT PASS: 2000 frames capacity (160 px/frame, stride=6)
+    1.224	[RTRACE] ARMED: 40 s, every 4 frames (cap 2000)
+    1.602	#CMD :fe_ctrl=later
+    1.659	[FECTRL] later: b3, right x3, left x3 start in 20 s (one per second)

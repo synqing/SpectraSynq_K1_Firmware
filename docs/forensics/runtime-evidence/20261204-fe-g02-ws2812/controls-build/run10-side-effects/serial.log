@@ -1,0 +1,306 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    1.006	#CMD :rtrace_arm=56,8
+    1.013	[RTRACE] INIT PASS: 2000 frames capacity (160 px/frame, stride=6)
+    1.013	[RTRACE] ARMED: 56 s, every 8 frames (cap 2000)
+    1.710	BOOT_LOOP_GUARD: stable_clear=1
+    3.011	#CMD :fe_ctrl=state
+    3.017	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=0 fade=0
+    3.252	#CMD :fe_ctrl=b1
+    3.256	[FECTRL] sim press b1 (60 ms, same debounce path)
+    3.277	[FECTRL] b1=0 gpio=50 pressed
+    3.278	[FECTRL] press b1 -> pick=top/mode
+    3.338	[FECTRL] b1=1 gpio=50
+    4.205	#CMD :fe_ctrl=state
+    4.209	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=0 fade=0
+    4.456	#CMD :fe_ctrl=right
+    4.464	[FECTRL] sim press right (60 ms, same debounce path)
+    4.486	[FECTRL] right=0 gpio=13 pressed
+    4.486	[FECTRL] nudge next pick=top/mode -> mode top=14 (instant)
+    4.553	[FECTRL] right=1 gpio=13
+    5.404	#CMD :fe_ctrl=state
+    5.409	[FESTATE] p_mode=14 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+    5.653	#CMD :fe_ctrl=left
+    5.656	[FECTRL] sim press left (60 ms, same debounce path)
+    5.678	[FECTRL] left=0 gpio=8 pressed
+    5.678	[FECTRL] nudge prev pick=top/mode -> mode top=13 (instant)
+    5.737	[FECTRL] left=1 gpio=8
+    6.601	#CMD :fe_ctrl=state
+    6.609	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+    6.852	#CMD :fe_ctrl=b1
+    6.855	[FECTRL] sim press b1 (60 ms, same debounce path)
+    6.878	[FECTRL] b1=0 gpio=50 pressed
+    6.878	[FECTRL] press b1 -> pick=top/palette
+    6.938	[FECTRL] b1=1 gpio=50
+    7.802	#CMD :fe_ctrl=state
+    7.808	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+    8.051	#CMD :fe_ctrl=right
+    8.056	[FECTRL] sim press right (60 ms, same debounce path)
+    8.077	[FECTRL] right=0 gpio=13 pressed
+    8.078	[FECTRL] nudge next pick=top/palette -> palette top=32
+    8.138	[FECTRL] right=1 gpio=13
+    9.009	#CMD :fe_ctrl=state
+    9.016	[FESTATE] p_mode=13 p_applied=3 p_pal=32 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+    9.255	#CMD :fe_ctrl=left
+    9.263	[FECTRL] sim press left (60 ms, same debounce path)
+    9.285	[FECTRL] left=0 gpio=8 pressed
+    9.285	[FECTRL] nudge prev pick=top/palette -> palette top=31
+    9.346	[FECTRL] left=1 gpio=8
+   10.203	#CMD :fe_ctrl=state
+   10.209	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   10.455	#CMD :fe_ctrl=b1
+   10.463	[FECTRL] sim press b1 (60 ms, same debounce path)
+   10.485	[FECTRL] b1=0 gpio=50 pressed
+   10.485	[FECTRL] press b1 -> pick=top/brightness
+   10.545	[FECTRL] b1=1 gpio=50
+   11.404	#CMD :fe_ctrl=state
+   11.409	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   11.653	#CMD :fe_ctrl=left
+   11.655	[FECTRL] sim press left (60 ms, same debounce path)
+   11.677	[FECTRL] left=0 gpio=8 pressed
+   11.678	[FECTRL] nudge prev pick=top/brightness -> brightness top=0.35 step=6/10
+   11.737	[FECTRL] left=1 gpio=8
+   12.604	#CMD :fe_ctrl=state
+   12.609	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.350 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   12.856	#CMD :fe_ctrl=right
+   12.863	[FECTRL] sim press right (60 ms, same debounce path)
+   12.885	[FECTRL] right=0 gpio=13 pressed
+   12.886	[FECTRL] nudge next pick=top/brightness -> brightness top=0.50 step=7/10
+   12.945	[FECTRL] right=1 gpio=13
+   13.810	#CMD :fe_ctrl=state
+   13.816	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   14.059	#CMD :fe_ctrl=b3
+   14.063	[FECTRL] sim press b3 (60 ms, same debounce path)
+   14.085	[FECTRL] b3=0 gpio=14 pressed
+   14.086	[FECTRL] press b3 -> pick=bottom/mode
+   14.146	[FECTRL] b3=1 gpio=14
+   15.001	#CMD :fe_ctrl=state
+   15.009	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   15.255	#CMD :fe_ctrl=right
+   15.265	[FECTRL] sim press right (60 ms, same debounce path)
+   15.286	[FECTRL] right=0 gpio=13 pressed
+   15.286	[FECTRL] nudge next pick=bottom/mode -> mode bottom=19 (instant)
+   15.353	[FECTRL] right=1 gpio=13
+   16.204	#CMD :fe_ctrl=state
+   16.209	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=19 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   16.450	#CMD :fe_ctrl=left
+   16.455	[FECTRL] sim press left (60 ms, same debounce path)
+   16.478	[FECTRL] left=0 gpio=8 pressed
+   16.478	[FECTRL] nudge prev pick=bottom/mode -> mode bottom=18 (instant)
+   16.538	[FECTRL] left=1 gpio=8
+   17.412	#CMD :fe_ctrl=state
+   17.416	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   17.653	#CMD :fe_ctrl=b3
+   17.655	[FECTRL] sim press b3 (60 ms, same debounce path)
+   17.678	[FECTRL] b3=0 gpio=14 pressed
+   17.678	[FECTRL] press b3 -> pick=bottom/palette
+   17.738	[FECTRL] b3=1 gpio=14
+   18.603	#CMD :fe_ctrl=state
+   18.609	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   18.852	#CMD :fe_ctrl=right
+   18.855	[FECTRL] sim press right (60 ms, same debounce path)
+   18.877	[FECTRL] right=0 gpio=13 pressed
+   18.877	[FECTRL] nudge next pick=bottom/palette -> palette bottom=41
+   18.938	[FECTRL] right=1 gpio=13
+   19.811	#CMD :fe_ctrl=state
+   19.816	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=41 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   20.056	#CMD :fe_ctrl=left
+   20.063	[FECTRL] sim press left (60 ms, same debounce path)
+   20.085	[FECTRL] left=0 gpio=8 pressed
+   20.085	[FECTRL] nudge prev pick=bottom/palette -> palette bottom=40
+   20.146	[FECTRL] left=1 gpio=8
+   21.012	#CMD :fe_ctrl=state
+   21.016	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   21.260	#CMD :fe_ctrl=b3
+   21.262	[FECTRL] sim press b3 (60 ms, same debounce path)
+   21.285	[FECTRL] b3=0 gpio=14 pressed
+   21.285	[FECTRL] press b3 -> pick=bottom/brightness
+   21.345	[FECTRL] b3=1 gpio=14
+   22.211	#CMD :fe_ctrl=state
+   22.217	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   22.450	#CMD :fe_ctrl=left
+   22.455	[FECTRL] sim press left (60 ms, same debounce path)
+   22.477	[FECTRL] left=0 gpio=8 pressed
+   22.477	[FECTRL] nudge prev pick=bottom/brightness -> brightness bottom=0.80 step=9/10
+   22.538	[FECTRL] left=1 gpio=8
+   23.400	#CMD :fe_ctrl=state
+   23.409	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=0.800 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   23.657	#CMD :fe_ctrl=right
+   23.663	[FECTRL] sim press right (60 ms, same debounce path)
+   23.685	[FECTRL] right=0 gpio=13 pressed
+   23.685	[FECTRL] nudge next pick=bottom/brightness -> brightness bottom=1.00 step=10/10
+   23.746	[FECTRL] right=1 gpio=13
+   24.604	#CMD :fe_ctrl=state
+   24.609	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   24.852	#CMD :fe_ctrl=b2
+   24.855	[FECTRL] sim press b2 (60 ms, same debounce path)
+   24.877	[FECTRL] b2=0 gpio=49 pressed
+   24.877	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+   24.938	[FECTRL] b2=1 gpio=49
+   25.802	#CMD :fe_ctrl=state
+   25.809	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   26.056	#CMD :fe_ctrl=right
+   26.063	[FECTRL] sim press right (60 ms, same debounce path)
+   26.086	[FECTRL] right=0 gpio=13 pressed
+   26.086	[FECTRL] nudge next pick=colour-modes/edge-colours -> edge-colours=veil (5/7) strength=0.65
+   26.145	[FECTRL] right=1 gpio=13
+   27.007	#CMD :fe_ctrl=state
+   27.009	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=4 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   27.257	#CMD :fe_ctrl=left
+   27.263	[FECTRL] sim press left (60 ms, same debounce path)
+   27.285	[FECTRL] left=0 gpio=8 pressed
+   27.286	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=split (4/7) strength=0.65
+   27.346	[FECTRL] left=1 gpio=8
+   28.202	#CMD :fe_ctrl=state
+   28.209	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   28.461	#CMD :fe_ctrl=b2
+   28.470	[FECTRL] sim press b2 (60 ms, same debounce path)
+   28.493	[FECTRL] b2=0 gpio=49 pressed
+   28.493	[FECTRL] press b2 -> pick=colour-modes/auto-colour
+   28.552	[FECTRL] b2=1 gpio=49
+   29.403	#CMD :fe_ctrl=state
+   29.409	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   29.656	#CMD :fe_ctrl=right
+   29.663	[FECTRL] sim press right (60 ms, same debounce path)
+   29.686	[FECTRL] right=0 gpio=13 pressed
+   29.686	[FECTRL] nudge next pick=colour-modes/auto-colour -> auto-colour=off
+   29.745	[FECTRL] right=1 gpio=13
+   30.605	#CMD :fe_ctrl=state
+   30.609	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=0 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=0 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   30.860	#CMD :fe_ctrl=left
+   30.863	[FECTRL] sim press left (60 ms, same debounce path)
+   30.885	[FECTRL] left=0 gpio=8 pressed
+   30.885	[FECTRL] nudge prev pick=colour-modes/auto-colour -> auto-colour=both
+   30.945	[FECTRL] left=1 gpio=8
+   31.804	#CMD :fe_ctrl=state
+   31.809	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   32.060	#CMD :fe_ctrl=b2
+   32.063	[FECTRL] sim press b2 (60 ms, same debounce path)
+   32.085	[FECTRL] b2=0 gpio=49 pressed
+   32.085	[FECTRL] press b2 -> pick=colour-modes/auto-pilot
+   32.145	[FECTRL] b2=1 gpio=49
+   33.011	#CMD :fe_ctrl=state
+   33.017	[FESTATE] p_mode=13 p_applied=3 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   33.254	#CMD :fe_ctrl=right
+   33.255	[FECTRL] sim press right (60 ms, same debounce path)
+   33.277	[FECTRL] right=0 gpio=13 pressed
+   33.278	[FECTRL] nudge next pick=colour-modes/auto-pilot -> auto-pilot=assist (was off)
+   33.337	[FECTRL] right=1 gpio=13
+   34.203	#CMD :fe_ctrl=state
+   34.209	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   34.453	#CMD :fe_ctrl=b1
+   34.455	[FECTRL] sim press b1 (60 ms, same debounce path)
+   34.478	[FECTRL] b1=0 gpio=50 pressed
+   34.478	[FECTRL] press b1 -> pick=top/mode
+   34.537	[FECTRL] b1=1 gpio=50
+   35.410	#CMD :fe_ctrl=state
+   35.415	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   35.655	#CMD :fe_ctrl=b1
+   35.662	[FECTRL] sim press b1 (60 ms, same debounce path)
+   35.684	[FECTRL] b1=0 gpio=50 pressed
+   35.685	[FECTRL] press b1 -> pick=top/palette
+   35.745	[FECTRL] b1=1 gpio=50
+   36.601	#CMD :fe_ctrl=state
+   36.609	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   36.857	#CMD :fe_ctrl=right
+   36.863	[FECTRL] sim press right (60 ms, same debounce path)
+   36.886	[FECTRL] right=0 gpio=13 pressed
+   36.886	[FECTRL] nudge next pick=top/palette -> palette top=32
+   36.945	[FECTRL] right=1 gpio=13
+   37.803	#CMD :fe_ctrl=state
+   37.809	[FESTATE] p_mode=13 p_applied=13 p_pal=32 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   38.057	#CMD :fe_ctrl=left
+   38.063	[FECTRL] sim press left (60 ms, same debounce path)
+   38.085	[FECTRL] left=0 gpio=8 pressed
+   38.085	[FECTRL] nudge prev pick=top/palette -> palette top=31
+   38.146	[FECTRL] left=1 gpio=8
+   39.005	#CMD :fe_ctrl=state
+   39.009	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   39.259	#CMD :fe_ctrl=push
+   39.263	[FECTRL] sim press push (60 ms, same debounce path)
+   39.284	[FECTRL] push=0 gpio=15 pressed
+   39.285	[FECTRL] press push -> done, pick top/palette ended
+   39.345	[FECTRL] push=1 gpio=15
+   40.212	#CMD :fe_ctrl=state
+   40.217	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   40.451	#CMD :fe_ctrl=push
+   40.455	[FECTRL] sim press push (60 ms, same debounce path)
+   40.477	[FECTRL] push=0 gpio=15 pressed
+   40.477	[FECTRL] press push -> pick=sensitivity (3.39)
+   40.537	[FECTRL] push=1 gpio=15
+   41.402	#CMD :fe_ctrl=state
+   41.409	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   41.653	#CMD :fe_ctrl=right
+   41.656	[FECTRL] sim press right (60 ms, same debounce path)
+   41.678	[FECTRL] right=0 gpio=13 pressed
+   41.678	[FECTRL] nudge next pick=sensitivity/mode -> sensitivity=4.79 step=8/11
+   41.745	[FECTRL] right=1 gpio=13
+   42.609	#CMD :fe_ctrl=state
+   42.615	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=4.790 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   42.856	#CMD :fe_ctrl=left
+   42.863	[FECTRL] sim press left (60 ms, same debounce path)
+   42.884	[FECTRL] left=0 gpio=8 pressed
+   42.885	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=3.39 step=7/11
+   42.945	[FECTRL] left=1 gpio=8
+   43.803	#CMD :fe_ctrl=state
+   43.808	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   44.051	#CMD :fe_ctrl=b2
+   44.055	[FECTRL] sim press b2 (60 ms, same debounce path)
+   44.077	[FECTRL] b2=0 gpio=49 pressed
+   44.077	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+   44.138	[FECTRL] b2=1 gpio=49
+   45.006	#CMD :fe_ctrl=state
+   45.008	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   45.261	#CMD :fe_ctrl=b2
+   45.263	[FECTRL] sim press b2 (60 ms, same debounce path)
+   45.285	[FECTRL] b2=0 gpio=49 pressed
+   45.285	[FECTRL] press b2 -> pick=colour-modes/auto-colour
+   45.345	[FECTRL] b2=1 gpio=49
+   46.211	#CMD :fe_ctrl=state
+   46.216	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   46.453	#CMD :fe_ctrl=b2
+   46.455	[FECTRL] sim press b2 (60 ms, same debounce path)
+   46.478	[FECTRL] b2=0 gpio=49 pressed
+   46.478	[FECTRL] press b2 -> pick=colour-modes/auto-pilot
+   46.537	[FECTRL] b2=1 gpio=49
+   47.408	#CMD :fe_ctrl=state
+   47.416	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=1 dir_assist=1 dir_auto=0 master=1.000 save_pending=1 fade=0
+   47.652	#CMD :fe_ctrl=left
+   47.655	[FECTRL] sim press left (60 ms, same debounce path)
+   47.677	[FECTRL] left=0 gpio=8 pressed
+   47.678	[FECTRL] nudge prev pick=colour-modes/auto-pilot -> auto-pilot=off (was assist)
+   47.737	[FECTRL] left=1 gpio=8
+   48.601	#CMD :fe_ctrl=state
+   48.609	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   48.855	#CMD :fe_ctrl=push
+   48.863	[FECTRL] sim press push (60 ms, same debounce path)
+   48.884	[FECTRL] push=0 gpio=15 pressed
+   48.884	[FECTRL] press push -> done, pick colour-modes/auto-pilot ended
+   48.945	[FECTRL] push=1 gpio=15
+   49.811	#CMD :fe_ctrl=state
+   49.815	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   50.054	#CMD :fe_ctrl=right
+   50.062	[FECTRL] sim press right (60 ms, same debounce path)
+   50.084	[FECTRL] right=0 gpio=13 pressed
+   50.122	[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only
+   50.147	[FECTRL] right=1 gpio=13
+   51.002	#CMD :fe_ctrl=state
+   51.009	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   51.255	#CMD :fe_ctrl=b3
+   51.263	[FECTRL] sim press b3 (60 ms, same debounce path)
+   51.285	[FECTRL] b3=0 gpio=14 pressed
+   51.285	[FECTRL] press b3 -> pick=bottom/mode
+   51.344	[FECTRL] b3=1 gpio=14
+   51.650	#CMD :fe_ctrl=b3
+   51.652	[FECTRL] sim press b3 (60 ms, same debounce path)
+   51.674	[FECTRL] b3=0 gpio=14 pressed
+   51.674	[FECTRL] press b3 -> pick=bottom/palette
+   51.735	[FECTRL] b3=1 gpio=14
+   52.210	#CMD :fe_ctrl=state
+   52.215	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+   52.456	#CMD :fe_ctrl=push
+   52.463	[FECTRL] sim press push (60 ms, same debounce path)
+   52.484	[FECTRL] push=0 gpio=15 pressed
+   52.484	[FECTRL] press push -> done, pick bottom/palette ended
+   52.545	[FECTRL] push=1 gpio=15
+   53.401	#CMD :fe_ctrl=state
+   53.408	[FESTATE] p_mode=13 p_applied=13 p_pal=31 p_palmode=1 p_photons=0.500 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=3.390 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0

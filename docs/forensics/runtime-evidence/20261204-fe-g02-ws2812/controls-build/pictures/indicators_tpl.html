@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>G02 pick indicators</title>
+<style>
+html,body{margin:0;background:#fbfaf7;color:#111;font-family:-apple-system,Helvetica,Arial,sans-serif}
+h1{font-size:30px;margin:22px 0 4px 30px}
+.sub{font-size:17px;margin:0 0 14px 30px;color:#333}
+.row{margin:0 30px 14px 30px;border:1.5px solid #bbb;border-radius:10px;background:#fff;padding:10px 16px}
+.rt{font-size:21px;font-weight:700;margin-bottom:6px}
+.pair{display:grid;grid-template-columns:110px 960px 1fr;align-items:center;column-gap:14px;margin:4px 0}
+.lab{font-size:17px;font-weight:700}
+.lab.b{color:#8a1020}.lab.a{color:#0a6d2c}
+.note{font-size:16px;color:#222}
+canvas{display:block;background:#050507;border-radius:6px}
+</style></head><body>
+<h1>Pick indicators: today vs proposed</h1>
+<div class="sub">Both edges drawn LED by LED (160 each) from a real frame the firmware sent on the G02. Top strip = top edge, lower strip = bottom edge. Palettes are the real tables.</div>
+<div id="rows"></div>
+<script>
+const D = __DATA__;
+const W = 960, L = W / 160;
+function strip(edges) {
+  const c = document.createElement('canvas'); c.width = W; c.height = 58;
+  const g = c.getContext('2d');
+  edges.forEach((e, s) => {
+    e.forEach((p, i) => {
+      // LEDs shown 3x brighter than the raw bytes so dim show content is visible on screen
+      const k = v => Math.min(255, Math.round(v * 1.0));
+      g.fillStyle = `rgb(${k(p[0])},${k(p[1])},${k(p[2])})`;
+      g.fillRect(i * L + 0.6, 4 + s * 27, L - 1.2, 22);
+    });
+  });
+  return c;
+}
+const R = document.getElementById('rows');
+D.forEach(r => {
+  const d = document.createElement('div'); d.className = 'row';
+  d.innerHTML = `<div class="rt">${r.title}</div>`;
+  [['TODAY', 'b', r.before, r.bn], ['PROPOSED', 'a', r.after, r.an]].forEach(([n, cls, e, note]) => {
+    const p = document.createElement('div'); p.className = 'pair';
+    const l = document.createElement('div'); l.className = 'lab ' + cls; l.textContent = n;
+    const t = document.createElement('div'); t.className = 'note'; t.textContent = note;
+    p.append(l, strip(e), t); d.append(p);
+  });
+  R.append(d);
+});
+</script>
+</body></html>

@@ -39,7 +39,15 @@
 #  if defined(K1_WIRELESS_ENABLED)
 #    error "No Wi-Fi control on K1 (Captain 2026-10-22); BLE-MIDI is not ported to the S31 yet."
 #  endif
+#  if defined(K1_FE_S31_WS2812_V1) && (!defined(K1_FE_BOARD_GX) || defined(K1_S31_ZERO_BENCH_EDGE_V1) || \
+                                       defined(K1_WS2816_LEVER2_V1) || defined(K1_MAIN_RPL_PINMAP_V1) || \
+                                       !defined(K1_BENCH_REFERENCE_PINMAP))
+#    error "K1_FE_S31_WS2812_V1 is the Gx carrier with single-wire WS2812 strips: build k1_fe_s31_ws2812."
+#  endif
 #else
+#  if defined(K1_FE_S31_WS2812_V1)
+#    error "K1_FE_S31_WS2812_V1 is ESP32-S31 only (targets/esp32s31)."
+#  endif
 #  if defined(K1_S31_ZERO_BENCH_EDGE_V1)
 #    error "K1_S31_ZERO_BENCH_EDGE_V1 is ESP32-S31 only (targets/esp32s31)."
 #  endif

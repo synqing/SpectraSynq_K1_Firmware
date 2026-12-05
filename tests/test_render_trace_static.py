@@ -32,6 +32,7 @@ RTRACE_DIAG_ENVS = {
     "env:k1_main_rpl_show_bench]",  # 9087A500 prepared-show bench image (non-shippable)
     "env:k1_main_rpl_emu]",
     "env:k1_fe_emu]",
+    "env:k1_fe_s31_ws2812]",  # G02 carrier WS2812 bench image (non-shippable, S31 build only), 2026-12-04
 }
 
 

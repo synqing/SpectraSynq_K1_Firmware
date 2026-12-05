@@ -1,0 +1,103 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>G02 menu as built</title>
+<style>
+html,body{margin:0;background:#fbfaf7;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#111}
+svg text{font-family:-apple-system,Helvetica,Arial,sans-serif}
+.box{fill:#fff;stroke:#222;stroke-width:2.5}
+.idle{fill:#e8f0ff;stroke:#1b4fd6;stroke-width:3}
+.grp{fill:none;stroke:#888;stroke-width:1.5;stroke-dasharray:6 5}
+.t{font-size:22px;font-weight:600;text-anchor:middle}
+.s{font-size:17px;text-anchor:middle;fill:#333}
+.l{font-size:18px;font-weight:700;fill:#111}
+.ar{stroke:#222;stroke-width:2.5;fill:none;marker-end:url(#a)}
+.ex{stroke:#c8102e;stroke-width:3;fill:none;stroke-dasharray:9 6;marker-end:url(#r)}
+.exl{font-size:17px;font-weight:700;fill:#c8102e}
+.h{font-size:20px;font-weight:700}
+.n{font-size:17px;fill:#111}
+.badge{fill:#c8102e}
+.bt{font-size:15px;font-weight:700;fill:#fff;text-anchor:middle}
+</style></head><body>
+<svg width="1600" height="1140" viewBox="0 0 1600 1140">
+<defs>
+<marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#222"/></marker>
+<marker id="r" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#c8102e"/></marker>
+</defs>
+<text x="800" y="42" class="t" style="font-size:30px">G02 controls menu: how the firmware on the board behaves today</text>
+<text x="800" y="72" class="s" style="font-size:18px">Black = a press moves you on. Red dashed = the only way out. Every press acts the moment it goes down.</text>
+
+<!-- TOP EDGE column -->
+<rect x="40" y="100" width="360" height="470" class="grp"/>
+<text x="220" y="128" class="h" text-anchor="middle">TOP EDGE (button 1)</text>
+<rect x="90" y="150" width="260" height="70" rx="10" class="box"/><text x="220" y="183" class="t">Mode</text><text x="220" y="207" class="s">thumb: prev / next mode</text>
+<rect x="90" y="300" width="260" height="70" rx="10" class="box"/><text x="220" y="333" class="t">Palette</text><text x="220" y="357" class="s">thumb: prev / next palette</text>
+<rect x="90" y="450" width="260" height="70" rx="10" class="box"/><text x="220" y="483" class="t">Brightness</text><text x="220" y="507" class="s">thumb: down / up</text>
+<path d="M220,220 L220,296" class="ar"/><text x="232" y="265" class="l">B1</text>
+<path d="M220,370 L220,446" class="ar"/><text x="232" y="415" class="l">B1</text>
+<path d="M90,485 C55,485 55,185 86,185" class="ar"/><text x="48" y="340" class="l">B1</text>
+
+<!-- BOTTOM EDGE column -->
+<rect x="1200" y="100" width="360" height="470" class="grp"/>
+<text x="1380" y="128" class="h" text-anchor="middle">BOTTOM EDGE (button 3)</text>
+<rect x="1250" y="150" width="260" height="70" rx="10" class="box"/><text x="1380" y="183" class="t">Mode</text><text x="1380" y="207" class="s">thumb: prev / next mode</text>
+<rect x="1250" y="300" width="260" height="70" rx="10" class="box"/><text x="1380" y="333" class="t">Palette</text><text x="1380" y="357" class="s">thumb: prev / next palette</text>
+<rect x="1250" y="450" width="260" height="70" rx="10" class="box"/><text x="1380" y="483" class="t">Brightness</text><text x="1380" y="507" class="s">thumb: down / up</text>
+<path d="M1380,220 L1380,296" class="ar"/><text x="1392" y="265" class="l">B3</text>
+<path d="M1380,370 L1380,446" class="ar"/><text x="1392" y="415" class="l">B3</text>
+<path d="M1510,485 C1545,485 1545,185 1514,185" class="ar"/><text x="1527" y="340" class="l">B3</text>
+
+<!-- SENSITIVITY -->
+<rect x="640" y="140" width="320" height="80" rx="10" class="box"/><text x="800" y="175" class="t">Sensitivity</text><text x="800" y="203" class="s">thumb: less / more</text>
+<path d="M960,180 C1010,150 1010,230 962,205" class="ar"/><text x="1040" y="176" class="l">push</text>
+<text x="1040" y="200" class="s" text-anchor="start">(no change)</text>
+
+<!-- IDLE -->
+<rect x="600" y="370" width="400" height="120" rx="16" class="idle"/>
+<text x="800" y="410" class="t">NOTHING PICKED</text>
+<text x="800" y="440" class="s">thumb: prev / next show</text>
+<text x="800" y="464" class="s">(no shows saved: end ticks flash 0.6 s)</text>
+
+<!-- entries -->
+<path d="M600,400 C470,400 420,185 354,185" class="ar"/><text x="455" y="300" class="l">B1</text>
+<path d="M1000,400 C1130,400 1180,185 1246,185" class="ar"/><text x="1120" y="300" class="l">B3</text>
+<path d="M800,370 L800,224" class="ar"/><text x="812" y="300" class="l">push</text>
+<path d="M760,490 L470,746" class="ar"/><text x="590" y="610" class="l">B2</text>
+
+<!-- exits -->
+<path d="M400,540 C520,560 560,500 596,470" class="ex"/>
+<path d="M1200,540 C1080,560 1040,500 1004,470" class="ex"/>
+<path d="M700,220 C650,290 650,330 690,366" class="ex"/>
+<path d="M900,745 C900,640 880,560 860,494" class="ex"/>
+<text x="420" y="590" class="exl">B1 then B1 again</text>
+<text x="1020" y="590" class="exl">B3 then B3 again</text>
+<text x="540" y="300" class="exl">push, push</text>
+<text x="880" y="690" class="exl" text-anchor="end">B2 then B2 again</text>
+<rect x="1000" y="612" width="460" height="56" rx="8" fill="#fff0f2" stroke="#c8102e" stroke-width="2"/>
+<text x="1230" y="636" class="exl" text-anchor="middle">Counts only if the 2nd press goes DOWN</text>
+<text x="1230" y="658" class="exl" text-anchor="middle">within 0.30 s of the 1st press going DOWN</text>
+
+<!-- COLOUR MODES row -->
+<rect x="250" y="710" width="1100" height="170" class="grp"/>
+<text x="800" y="736" class="h" text-anchor="middle">COLOUR MODES (button 2, both edges)</text>
+<rect x="290" y="750" width="270" height="76" rx="10" class="box"/><text x="425" y="784" class="t">Edge colours</text><text x="425" y="810" class="s">thumb: 7 choices</text>
+<rect x="665" y="750" width="270" height="76" rx="10" class="box"/><text x="800" y="784" class="t">Auto colour</text><text x="800" y="810" class="s">thumb: off/top/bottom/both</text>
+<rect x="1040" y="750" width="270" height="76" rx="10" class="box"/><text x="1175" y="784" class="t">Auto-pilot</text><text x="1175" y="810" class="s">thumb: off/assist/auto</text>
+<path d="M560,788 L661,788" class="ar"/><text x="598" y="778" class="l">B2</text>
+<path d="M935,788 L1036,788" class="ar"/><text x="972" y="778" class="l">B2</text>
+<path d="M1175,826 C1175,872 425,872 425,830" class="ar"/><text x="800" y="866" class="l" text-anchor="middle">B2</text>
+
+<!-- problems -->
+<text x="40" y="918" class="h">What goes wrong (from the code; your real presses will confirm or rule out each)</text>
+<circle cx="52" cy="944" r="12" class="badge"/><text x="52" y="949" class="bt">1</text>
+<text x="74" y="950" class="n">The 0.30 s exit window runs from the 1st press DOWN, so a normal double press is often read as two single presses.</text>
+<circle cx="52" cy="974" r="12" class="badge"/><text x="52" y="979" class="bt">2</text>
+<text x="74" y="980" class="n">The 1st press of every double has already moved the setting on, so a missed exit lands you on a different setting.</text>
+<circle cx="52" cy="1004" r="12" class="badge"/><text x="52" y="1009" class="bt">3</text>
+<text x="74" y="1010" class="n">That double press is the only way out; while anything is picked the thumb switch can never reach the shows.</text>
+<circle cx="52" cy="1034" r="12" class="badge"/><text x="52" y="1039" class="bt">4</text>
+<text x="74" y="1040" class="n">Pressing a different control jumps straight to its pick (no exit in between).</text>
+<circle cx="52" cy="1064" r="12" class="badge"/><text x="52" y="1069" class="bt">5</text>
+<text x="74" y="1070" class="n">A 3rd quick press after a good exit starts a new pick at once.</text>
+<circle cx="52" cy="1094" r="12" class="badge"/><text x="52" y="1099" class="bt">6</text>
+<text x="74" y="1100" class="n">Holding B1 and B3 together: the 2nd is ignored; 8 s = factory reset.</text>
+</svg>
+</body></html>

@@ -1,0 +1,61 @@
+{
+ "seconds": 660.0,
+ "restart_at": 2.0,
+ "plan": [
+  [
+   14.0,
+   ":build"
+  ],
+  [
+   16.0,
+   ":fe_status"
+  ],
+  [
+   60.0,
+   ":fe_status"
+  ],
+  [
+   120.0,
+   ":fe_status"
+  ],
+  [
+   180.0,
+   ":fe_status"
+  ],
+  [
+   240.0,
+   ":fe_status"
+  ],
+  [
+   300.0,
+   ":fe_status"
+  ],
+  [
+   360.0,
+   ":fe_status"
+  ],
+  [
+   420.0,
+   ":fe_status"
+  ],
+  [
+   480.0,
+   ":fe_status"
+  ],
+  [
+   540.0,
+   ":fe_status"
+  ],
+  [
+   600.0,
+   ":fe_status"
+  ],
+  [
+   655.0,
+   ":reset_reason"
+  ]
+ ],
+ "port_lost": 0,
+ "port_opened": 2,
+ "started": "2026-12-04 04:35:12 AWST"
+}

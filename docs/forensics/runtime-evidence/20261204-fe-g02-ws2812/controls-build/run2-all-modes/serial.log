@@ -1,0 +1,346 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    1.008	#CMD :build
+    1.021	sbr{{
+    1.021	BUILD: version=40103 git=b2d50b35 epoch=1796329771 env=k1_fe_s31_ws2812@esp32s31
+    1.021	}}
+    2.506	#CMD :fe_ctrl=b1
+    2.521	[FECTRL] sim press b1 (60 ms, same debounce path)
+    2.576	[FECTRL] b1=0 gpio=50 pressed
+    2.576	[FECTRL] press b1 -> pick=top/mode
+    2.631	[FECTRL] b1=1 gpio=50
+    4.001	#CMD :fe_ctrl=right
+    4.017	[FECTRL] sim press right (60 ms, same debounce path)
+    4.072	[FECTRL] right=0 gpio=13 pressed
+    4.072	[FECTRL] nudge next pick=top/mode -> mode top=7
+    4.123	[FECTRL] right=1 gpio=13
+    5.300	#CMD :fe_ctrl=right
+    5.344	[FECTRL] sim press right (60 ms, same debounce path)
+    5.344	[FECTRL] right=0 gpio=13 pressed
+    5.344	[FECTRL] nudge next pick=top/mode -> mode top=8
+    5.394	[FECTRL] right=1 gpio=13
+    6.608	#CMD :fe_ctrl=right
+    6.617	[FECTRL] sim press right (60 ms, same debounce path)
+    6.672	[FECTRL] right=0 gpio=13 pressed
+    6.672	[FECTRL] nudge next pick=top/mode -> mode top=9
+    6.725	[FECTRL] right=1 gpio=13
+    7.905	#CMD :fe_ctrl=right
+    7.949	[FECTRL] sim press right (60 ms, same debounce path)
+    7.949	[FECTRL] right=0 gpio=13 pressed
+    7.949	[FECTRL] nudge next pick=top/mode -> mode top=11
+    7.999	[FECTRL] right=1 gpio=13
+    9.200	#CMD :fe_ctrl=right
+    9.236	[FECTRL] sim press right (60 ms, same debounce path)
+    9.236	[FECTRL] right=0 gpio=13 pressed
+    9.236	[FECTRL] nudge next pick=top/mode -> mode top=12
+    9.344	[FECTRL] right=1 gpio=13
+   10.510	#CMD :fe_ctrl=right
+   10.525	[FECTRL] sim press right (60 ms, same debounce path)
+   10.579	[FECTRL] right=0 gpio=13 pressed
+   10.579	[FECTRL] nudge next pick=top/mode -> mode top=13
+   10.634	[FECTRL] right=1 gpio=13
+   11.809	#CMD :fe_ctrl=right
+   11.819	[FECTRL] sim press right (60 ms, same debounce path)
+   11.874	[FECTRL] right=0 gpio=13 pressed
+   11.874	[FECTRL] nudge next pick=top/mode -> mode top=14
+   11.929	[FECTRL] right=1 gpio=13
+   13.101	#CMD :fe_ctrl=right
+   13.157	[FECTRL] sim press right (60 ms, same debounce path)
+   13.157	[FECTRL] right=0 gpio=13 pressed
+   13.157	[FECTRL] nudge next pick=top/mode -> mode top=15
+   13.212	[FECTRL] right=1 gpio=13
+   14.408	#CMD :fe_ctrl=right
+   14.456	[FECTRL] sim press right (60 ms, same debounce path)
+   14.456	[FECTRL] right=0 gpio=13 pressed
+   14.456	[FECTRL] nudge next pick=top/mode -> mode top=16
+   14.509	[FECTRL] right=1 gpio=13
+   15.705	#CMD :fe_ctrl=right
+   15.728	[FECTRL] sim press right (60 ms, same debounce path)
+   15.783	[FECTRL] right=0 gpio=13 pressed
+   15.783	[FECTRL] nudge next pick=top/mode -> mode top=18
+   15.836	[FECTRL] right=1 gpio=13
+   17.009	#CMD :fe_ctrl=right
+   17.016	[FECTRL] sim press right (60 ms, same debounce path)
+   17.069	[FECTRL] right=0 gpio=13 pressed
+   17.069	[FECTRL] nudge next pick=top/mode -> mode top=19
+   17.122	[FECTRL] right=1 gpio=13
+   18.303	#CMD :fe_ctrl=right
+   18.350	[FECTRL] sim press right (60 ms, same debounce path)
+   18.350	[FECTRL] right=0 gpio=13 pressed
+   18.350	[FECTRL] nudge next pick=top/mode -> mode top=20
+   18.402	[FECTRL] right=1 gpio=13
+   19.606	#CMD :fe_ctrl=right
+   19.638	[FECTRL] sim press right (60 ms, same debounce path)
+   19.638	[FECTRL] right=0 gpio=13 pressed
+   19.638	[FECTRL] nudge next pick=top/mode -> mode top=21
+   19.738	[FECTRL] right=1 gpio=13
+   20.908	#CMD :fe_ctrl=right
+   20.921	[FECTRL] sim press right (60 ms, same debounce path)
+   20.974	[FECTRL] right=0 gpio=13 pressed
+   20.974	[FECTRL] nudge next pick=top/mode -> mode top=22
+   21.029	[FECTRL] right=1 gpio=13
+   22.202	#CMD :fe_ctrl=right
+   22.250	[FECTRL] sim press right (60 ms, same debounce path)
+   22.250	[FECTRL] right=0 gpio=13 pressed
+   22.250	[FECTRL] nudge next pick=top/mode -> mode top=23
+   22.304	[FECTRL] right=1 gpio=13
+   23.510	#CMD :fe_ctrl=right
+   23.539	[FECTRL] sim press right (60 ms, same debounce path)
+   23.540	[FECTRL] right=0 gpio=13 pressed
+   23.591	[FECTRL] nudge next pick=top/mode -> mode top=24
+   23.643	[FECTRL] right=1 gpio=13
+   24.801	#CMD :fe_ctrl=right
+   24.812	[FECTRL] sim press right (60 ms, same debounce path)
+   24.863	[FECTRL] right=0 gpio=13 pressed
+   24.863	[FECTRL] nudge next pick=top/mode -> mode top=25
+   24.916	[FECTRL] right=1 gpio=13
+   26.110	#CMD :fe_ctrl=right
+   26.161	[FECTRL] sim press right (60 ms, same debounce path)
+   26.161	[FECTRL] right=0 gpio=13 pressed
+   26.161	[FECTRL] nudge next pick=top/mode -> mode top=26
+   26.213	[FECTRL] right=1 gpio=13
+   27.409	#CMD :fe_ctrl=right
+   27.446	[FECTRL] sim press right (60 ms, same debounce path)
+   27.446	[FECTRL] right=0 gpio=13 pressed
+   27.446	[FECTRL] nudge next pick=top/mode -> mode top=27
+   27.552	[FECTRL] right=1 gpio=13
+   28.704	#CMD :fe_ctrl=right
+   28.737	[FECTRL] sim press right (60 ms, same debounce path)
+   28.737	[FECTRL] right=0 gpio=13 pressed
+   28.737	[FECTRL] nudge next pick=top/mode -> mode top=28
+   28.843	[FECTRL] right=1 gpio=13
+   30.003	#CMD :fe_ctrl=right
+   30.017	[FECTRL] sim press right (60 ms, same debounce path)
+   30.072	[FECTRL] right=0 gpio=13 pressed
+   30.072	[FECTRL] nudge next pick=top/mode -> mode top=29
+   30.127	[FECTRL] right=1 gpio=13
+   31.302	#CMD :fe_ctrl=right
+   31.310	[FECTRL] sim press right (60 ms, same debounce path)
+   31.365	[FECTRL] right=0 gpio=13 pressed
+   31.365	[FECTRL] nudge next pick=top/mode -> mode top=32
+   31.415	[FECTRL] right=1 gpio=13
+   32.608	#CMD :fe_ctrl=right
+   32.638	[FECTRL] sim press right (60 ms, same debounce path)
+   32.638	[FECTRL] right=0 gpio=13 pressed
+   32.638	[FECTRL] nudge next pick=top/mode -> mode top=33
+   32.749	[FECTRL] right=1 gpio=13
+   33.902	#CMD :fe_ctrl=right
+   33.930	[FECTRL] sim press right (60 ms, same debounce path)
+   33.930	[FECTRL] right=0 gpio=13 pressed
+   33.930	[FECTRL] nudge next pick=top/mode -> mode top=34
+   34.034	[FECTRL] right=1 gpio=13
+   35.209	#CMD :fe_ctrl=right
+   35.219	[FECTRL] sim press right (60 ms, same debounce path)
+   35.274	[FECTRL] right=0 gpio=13 pressed
+   35.274	[FECTRL] nudge next pick=top/mode -> mode top=35
+   35.329	[FECTRL] right=1 gpio=13
+   36.506	#CMD :fe_ctrl=right
+   36.507	[FECTRL] sim press right (60 ms, same debounce path)
+   36.562	[FECTRL] right=0 gpio=13 pressed
+   36.562	[FECTRL] nudge next pick=top/mode -> mode top=36
+   36.614	[FECTRL] right=1 gpio=13
+   37.802	#CMD :fe_ctrl=right
+   37.841	[FECTRL] sim press right (60 ms, same debounce path)
+   37.841	[FECTRL] right=0 gpio=13 pressed
+   37.841	[FECTRL] nudge next pick=top/mode -> mode top=37
+   37.892	[FECTRL] right=1 gpio=13
+   39.109	#CMD :fe_ctrl=right
+   39.130	[FECTRL] sim press right (60 ms, same debounce path)
+   39.182	[FECTRL] right=0 gpio=13 pressed
+   39.182	[FECTRL] nudge next pick=top/mode -> mode top=39
+   39.235	[FECTRL] right=1 gpio=13
+   40.408	#CMD :fe_ctrl=right
+   40.417	[FECTRL] sim press right (60 ms, same debounce path)
+   40.469	[FECTRL] right=0 gpio=13 pressed
+   40.469	[FECTRL] nudge next pick=top/mode -> mode top=3
+   40.522	[FECTRL] right=1 gpio=13
+   41.701	#CMD :fe_ctrl=right
+   41.741	[FECTRL] sim press right (60 ms, same debounce path)
+   41.741	[FECTRL] right=0 gpio=13 pressed
+   41.741	[FECTRL] nudge next pick=top/mode -> mode top=7
+   41.792	[FECTRL] right=1 gpio=13
+   43.011	#CMD :fe_ctrl=right
+   43.024	[FECTRL] sim press right (60 ms, same debounce path)
+   43.079	[FECTRL] right=0 gpio=13 pressed
+   43.079	[FECTRL] nudge next pick=top/mode -> mode top=8
+   43.134	[FECTRL] right=1 gpio=13
+   44.306	#CMD :fe_ctrl=right
+   44.310	[FECTRL] sim press right (60 ms, same debounce path)
+   44.363	[FECTRL] right=0 gpio=13 pressed
+   44.363	[FECTRL] nudge next pick=top/mode -> mode top=9
+   44.417	[FECTRL] right=1 gpio=13
+   48.503	#CMD :fe_ctrl=b3
+   48.510	[FECTRL] sim press b3 (60 ms, same debounce path)
+   48.565	[FECTRL] b3=0 gpio=14 pressed
+   48.565	[FECTRL] press b3 -> pick=bottom/mode
+   48.620	[FECTRL] b3=1 gpio=14
+   50.011	#CMD :fe_ctrl=right
+   50.066	[FECTRL] sim press right (60 ms, same debounce path)
+   50.066	[FECTRL] right=0 gpio=13 pressed
+   50.066	[FECTRL] nudge next pick=bottom/mode -> mode bottom=7
+   50.120	[FECTRL] right=1 gpio=13
+   51.305	#CMD :fe_ctrl=right
+   51.354	[FECTRL] sim press right (60 ms, same debounce path)
+   51.354	[FECTRL] right=0 gpio=13 pressed
+   51.354	[FECTRL] nudge next pick=bottom/mode -> mode bottom=8
+   51.406	[FECTRL] right=1 gpio=13
+   52.612	#CMD :fe_ctrl=right
+   52.644	[FECTRL] sim press right (60 ms, same debounce path)
+   52.644	[FECTRL] right=0 gpio=13 pressed
+   52.644	[FECTRL] nudge next pick=bottom/mode -> mode bottom=9
+   52.754	[FECTRL] right=1 gpio=13
+   53.903	#CMD :fe_ctrl=right
+   53.929	[FECTRL] sim press right (60 ms, same debounce path)
+   53.984	[FECTRL] right=0 gpio=13 pressed
+   53.984	[FECTRL] nudge next pick=bottom/mode -> mode bottom=11
+   54.034	[FECTRL] right=1 gpio=13
+   55.210	#CMD :fe_ctrl=right
+   55.263	[FECTRL] sim press right (60 ms, same debounce path)
+   55.263	[FECTRL] right=0 gpio=13 pressed
+   55.263	[FECTRL] nudge next pick=bottom/mode -> mode bottom=12
+   55.317	[FECTRL] right=1 gpio=13
+   56.503	#CMD :fe_ctrl=right
+   56.536	[FECTRL] sim press right (60 ms, same debounce path)
+   56.536	[FECTRL] right=0 gpio=13 pressed
+   56.536	[FECTRL] nudge next pick=bottom/mode -> mode bottom=13
+   56.646	[FECTRL] right=1 gpio=13
+   57.813	#CMD :fe_ctrl=right
+   57.822	[FECTRL] sim press right (60 ms, same debounce path)
+   57.877	[FECTRL] right=0 gpio=13 pressed
+   57.877	[FECTRL] nudge next pick=bottom/mode -> mode bottom=14
+   57.932	[FECTRL] right=1 gpio=13
+   59.104	#CMD :fe_ctrl=right
+   59.105	[FECTRL] sim press right (60 ms, same debounce path)
+   59.161	[FECTRL] right=0 gpio=13 pressed
+   59.161	[FECTRL] nudge next pick=bottom/mode -> mode bottom=15
+   59.214	[FECTRL] right=1 gpio=13
+   60.412	#CMD :fe_ctrl=right
+   60.448	[FECTRL] sim press right (60 ms, same debounce path)
+   60.448	[FECTRL] right=0 gpio=13 pressed
+   60.448	[FECTRL] nudge next pick=bottom/mode -> mode bottom=16
+   60.500	[FECTRL] right=1 gpio=13
+   61.707	#CMD :fe_ctrl=right
+   61.752	[FECTRL] sim press right (60 ms, same debounce path)
+   61.752	[FECTRL] right=0 gpio=13 pressed
+   61.752	[FECTRL] nudge next pick=bottom/mode -> mode bottom=18
+   61.803	[FECTRL] right=1 gpio=13
+   63.003	#CMD :fe_ctrl=right
+   63.042	[FECTRL] sim press right (60 ms, same debounce path)
+   63.042	[FECTRL] right=0 gpio=13 pressed
+   63.042	[FECTRL] nudge next pick=bottom/mode -> mode bottom=19
+   63.092	[FECTRL] right=1 gpio=13
+   64.300	#CMD :fe_ctrl=right
+   64.327	[FECTRL] sim press right (60 ms, same debounce path)
+   64.327	[FECTRL] right=0 gpio=13 pressed
+   64.327	[FECTRL] nudge next pick=bottom/mode -> mode bottom=20
+   64.436	[FECTRL] right=1 gpio=13
+   65.607	#CMD :fe_ctrl=right
+   65.609	[FECTRL] sim press right (60 ms, same debounce path)
+   65.663	[FECTRL] right=0 gpio=13 pressed
+   65.663	[FECTRL] nudge next pick=bottom/mode -> mode bottom=21
+   65.717	[FECTRL] right=1 gpio=13
+   66.903	#CMD :fe_ctrl=right
+   66.945	[FECTRL] sim press right (60 ms, same debounce path)
+   66.945	[FECTRL] right=0 gpio=13 pressed
+   66.945	[FECTRL] nudge next pick=bottom/mode -> mode bottom=22
+   66.997	[FECTRL] right=1 gpio=13
+   68.207	#CMD :fe_ctrl=right
+   68.233	[FECTRL] sim press right (60 ms, same debounce path)
+   68.233	[FECTRL] right=0 gpio=13 pressed
+   68.233	[FECTRL] nudge next pick=bottom/mode -> mode bottom=23
+   68.339	[FECTRL] right=1 gpio=13
+   69.501	#CMD :fe_ctrl=right
+   69.523	[FECTRL] sim press right (60 ms, same debounce path)
+   69.574	[FECTRL] right=0 gpio=13 pressed
+   69.574	[FECTRL] nudge next pick=bottom/mode -> mode bottom=24
+   69.625	[FECTRL] right=1 gpio=13
+   70.804	#CMD :fe_ctrl=right
+   70.858	[FECTRL] sim press right (60 ms, same debounce path)
+   70.858	[FECTRL] right=0 gpio=13 pressed
+   70.858	[FECTRL] nudge next pick=bottom/mode -> mode bottom=25
+   70.912	[FECTRL] right=1 gpio=13
+   72.102	#CMD :fe_ctrl=right
+   72.150	[FECTRL] sim press right (60 ms, same debounce path)
+   72.150	[FECTRL] right=0 gpio=13 pressed
+   72.150	[FECTRL] nudge next pick=bottom/mode -> mode bottom=26
+   72.202	[FECTRL] right=1 gpio=13
+   73.400	#CMD :fe_ctrl=right
+   73.435	[FECTRL] sim press right (60 ms, same debounce path)
+   73.435	[FECTRL] right=0 gpio=13 pressed
+   73.435	[FECTRL] nudge next pick=bottom/mode -> mode bottom=27
+   73.545	[FECTRL] right=1 gpio=13
+   74.708	#CMD :fe_ctrl=right
+   74.718	[FECTRL] sim press right (60 ms, same debounce path)
+   74.772	[FECTRL] right=0 gpio=13 pressed
+   74.772	[FECTRL] nudge next pick=bottom/mode -> mode bottom=28
+   74.827	[FECTRL] right=1 gpio=13
+   76.003	#CMD :fe_ctrl=right
+   76.047	[FECTRL] sim press right (60 ms, same debounce path)
+   76.047	[FECTRL] right=0 gpio=13 pressed
+   76.047	[FECTRL] nudge next pick=bottom/mode -> mode bottom=29
+   76.098	[FECTRL] right=1 gpio=13
+   77.302	#CMD :fe_ctrl=right
+   77.341	[FECTRL] sim press right (60 ms, same debounce path)
+   77.341	[FECTRL] right=0 gpio=13 pressed
+   77.341	[FECTRL] nudge next pick=bottom/mode -> mode bottom=32
+   77.449	[FECTRL] right=1 gpio=13
+   78.609	#CMD :fe_ctrl=right
+   78.623	[FECTRL] sim press right (60 ms, same debounce path)
+   78.674	[FECTRL] right=0 gpio=13 pressed
+   78.674	[FECTRL] nudge next pick=bottom/mode -> mode bottom=33
+   78.727	[FECTRL] right=1 gpio=13
+   79.906	#CMD :fe_ctrl=right
+   79.917	[FECTRL] sim press right (60 ms, same debounce path)
+   79.968	[FECTRL] right=0 gpio=13 pressed
+   79.968	[FECTRL] nudge next pick=bottom/mode -> mode bottom=34
+   80.023	[FECTRL] right=1 gpio=13
+   81.210	#CMD :fe_ctrl=right
+   81.251	[FECTRL] sim press right (60 ms, same debounce path)
+   81.251	[FECTRL] right=0 gpio=13 pressed
+   81.251	[FECTRL] nudge next pick=bottom/mode -> mode bottom=35
+   81.302	[FECTRL] right=1 gpio=13
+   82.510	#CMD :fe_ctrl=right
+   82.536	[FECTRL] sim press right (60 ms, same debounce path)
+   82.536	[FECTRL] right=0 gpio=13 pressed
+   82.588	[FECTRL] nudge next pick=bottom/mode -> mode bottom=36
+   82.643	[FECTRL] right=1 gpio=13
+   83.804	#CMD :fe_ctrl=right
+   83.824	[FECTRL] sim press right (60 ms, same debounce path)
+   83.879	[FECTRL] right=0 gpio=13 pressed
+   83.879	[FECTRL] nudge next pick=bottom/mode -> mode bottom=37
+   83.931	[FECTRL] right=1 gpio=13
+   85.109	#CMD :fe_ctrl=right
+   85.148	[FECTRL] sim press right (60 ms, same debounce path)
+   85.148	[FECTRL] right=0 gpio=13 pressed
+   85.148	[FECTRL] nudge next pick=bottom/mode -> mode bottom=39
+   85.198	[FECTRL] right=1 gpio=13
+   86.402	#CMD :fe_ctrl=right
+   86.436	[FECTRL] sim press right (60 ms, same debounce path)
+   86.436	[FECTRL] right=0 gpio=13 pressed
+   86.436	[FECTRL] nudge next pick=bottom/mode -> mode bottom=3
+   86.542	[FECTRL] right=1 gpio=13
+   87.709	#CMD :fe_ctrl=right
+   87.721	[FECTRL] sim press right (60 ms, same debounce path)
+   87.774	[FECTRL] right=0 gpio=13 pressed
+   87.774	[FECTRL] nudge next pick=bottom/mode -> mode bottom=7
+   87.829	[FECTRL] right=1 gpio=13
+   89.005	#CMD :fe_ctrl=right
+   89.014	[FECTRL] sim press right (60 ms, same debounce path)
+   89.068	[FECTRL] right=0 gpio=13 pressed
+   89.068	[FECTRL] nudge next pick=bottom/mode -> mode bottom=8
+   89.122	[FECTRL] right=1 gpio=13
+   90.306	#CMD :fe_ctrl=right
+   90.365	[FECTRL] sim press right (60 ms, same debounce path)
+   90.365	[FECTRL] right=0 gpio=13 pressed
+   90.365	[FECTRL] nudge next pick=bottom/mode -> mode bottom=9
+   90.418	[FECTRL] right=1 gpio=13
+   94.007	#CMD :secondary_mode=18
+   94.064	sbr{{
+   94.064	SECONDARY_MODE: 18 (WAVEFORM TEMPO)
+   94.064	}}
+   95.344	[FECTRL] pick bottom/mode ended (5 s)
+   96.001	#CMD :set_mode=3
+   96.044	sbr{{
+   96.044	CONFIG.LIGHTSHOW_MODE: 3
+   96.044	}}
+   98.005	#CMD :fe_ctrl=status
+   98.027	[FECTRL] status pick=none/mode left_ms=0 top: mode=3 pal=40 bright=1.00  bottom: mode=18 pal=40 bright=1.00  sens=2.40 word=0x00000000

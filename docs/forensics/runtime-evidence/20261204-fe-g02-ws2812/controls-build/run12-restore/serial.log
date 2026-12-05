@@ -1,0 +1,86 @@
+    0.003	#PORT-OPEN /dev/cu.usbmodem1101
+    1.008	#CMD :fe_ctrl=b1
+    1.009	[FECTRL] sim press b1 (60 ms, same debounce path)
+    1.031	[FECTRL] b1=0 gpio=50 pressed
+    1.031	[FECTRL] press b1 -> pick=top/mode
+    1.091	[FECTRL] b1=1 gpio=50
+    1.405	#CMD :fe_ctrl=left
+    1.406	[FECTRL] sim press left (60 ms, same debounce path)
+    1.429	[FECTRL] left=0 gpio=8 pressed
+    1.429	[FECTRL] nudge prev pick=top/mode -> mode top=9 (instant)
+    1.489	[FECTRL] left=1 gpio=8
+    1.800	#CMD :fe_ctrl=left
+    1.804	[FECTRL] sim press left (60 ms, same debounce path)
+    1.827	[FECTRL] left=0 gpio=8 pressed
+    1.827	[FECTRL] nudge prev pick=top/mode -> mode top=8 (instant)
+    1.886	[FECTRL] left=1 gpio=8
+    2.208	#CMD :fe_ctrl=b1
+    2.209	[FECTRL] sim press b1 (60 ms, same debounce path)
+    2.232	[FECTRL] b1=0 gpio=50 pressed
+    2.232	[FECTRL] press b1 -> pick=top/palette
+    2.291	[FECTRL] b1=1 gpio=50
+    2.604	#CMD :fe_ctrl=right
+    2.606	[FECTRL] sim press right (60 ms, same debounce path)
+    2.629	[FECTRL] right=0 gpio=13 pressed
+    2.629	[FECTRL] nudge next pick=top/palette -> palette top=1
+    2.689	[FECTRL] right=1 gpio=13
+    3.007	#CMD :fe_ctrl=right
+    3.011	[FECTRL] sim press right (60 ms, same debounce path)
+    3.034	[FECTRL] right=0 gpio=13 pressed
+    3.034	[FECTRL] nudge next pick=top/palette -> palette top=2
+    3.094	[FECTRL] right=1 gpio=13
+    3.403	#CMD :fe_ctrl=b1
+    3.409	[FECTRL] sim press b1 (60 ms, same debounce path)
+    3.431	[FECTRL] b1=0 gpio=50 pressed
+    3.431	[FECTRL] press b1 -> pick=top/brightness
+    3.492	[FECTRL] b1=1 gpio=50
+    3.806	#CMD :fe_ctrl=left
+    3.807	[FECTRL] sim press left (60 ms, same debounce path)
+    3.829	[FECTRL] left=0 gpio=8 pressed
+    3.830	[FECTRL] nudge prev pick=top/brightness -> brightness top=0.80 step=9/10
+    3.897	[FECTRL] left=1 gpio=8
+    4.209	#CMD :fe_ctrl=b2
+    4.212	[FECTRL] sim press b2 (60 ms, same debounce path)
+    4.234	[FECTRL] b2=0 gpio=49 pressed
+    4.234	[FECTRL] press b2 -> pick=colour-modes/edge-colours
+    4.302	[FECTRL] b2=1 gpio=49
+    4.609	#CMD :fe_ctrl=left
+    4.617	[FECTRL] sim press left (60 ms, same debounce path)
+    4.639	[FECTRL] left=0 gpio=8 pressed
+    4.640	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=triadic (6/7) strength=0.65
+    4.707	[FECTRL] left=1 gpio=8
+    5.008	#CMD :fe_ctrl=left
+    5.014	[FECTRL] sim press left (60 ms, same debounce path)
+    5.036	[FECTRL] left=0 gpio=8 pressed
+    5.037	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=veil (5/7) strength=0.65
+    5.096	[FECTRL] left=1 gpio=8
+    5.405	#CMD :fe_ctrl=left
+    5.411	[FECTRL] sim press left (60 ms, same debounce path)
+    5.434	[FECTRL] left=0 gpio=8 pressed
+    5.435	[FECTRL] nudge prev pick=colour-modes/edge-colours -> edge-colours=split (4/7) strength=0.65
+    5.494	[FECTRL] left=1 gpio=8
+    5.801	#CMD :fe_ctrl=push
+    5.809	[FECTRL] sim press push (60 ms, same debounce path)
+    5.832	[FECTRL] push=0 gpio=15 pressed
+    5.832	[FECTRL] press push -> done, pick colour-modes/edge-colours ended
+    5.891	[FECTRL] push=1 gpio=15
+    6.211	#CMD :fe_ctrl=push
+    6.214	[FECTRL] sim press push (60 ms, same debounce path)
+    6.237	[FECTRL] push=0 gpio=15 pressed
+    6.237	[FECTRL] press push -> pick=sensitivity (3.39)
+    6.296	[FECTRL] push=1 gpio=15
+    6.601	#CMD :fe_ctrl=left
+    6.604	[FECTRL] sim press left (60 ms, same debounce path)
+    6.626	[FECTRL] left=0 gpio=8 pressed
+    6.626	[FECTRL] nudge prev pick=sensitivity/mode -> sensitivity=2.40 step=6/11
+    6.687	[FECTRL] left=1 gpio=8
+    7.008	#CMD :fe_ctrl=push
+    7.016	[FECTRL] sim press push (60 ms, same debounce path)
+    7.039	[FECTRL] push=0 gpio=15 pressed
+    7.039	[FECTRL] press push -> done, pick sensitivity/mode ended
+    7.099	[FECTRL] push=1 gpio=15
+    7.407	#CMD :fe_ctrl=state
+    7.415	[FESTATE] p_mode=8 p_applied=3 p_pal=2 p_palmode=1 p_photons=0.800 p_auto=1 s_mode=18 s_pal=40 s_palmode=1 s_photons=1.000 s_auto=1 s_enabled=1 sens=2.400 edge_mode=3 edge_en=1 edge_str=0.650 dir_en=0 dir_assist=0 dir_auto=0 master=1.000 save_pending=1 fade=0
+    7.810	#CMD :fe_ctrl=status
+    7.813	[FECTRL] status pick=none/mode top: mode=8 pal=2 bright=0.80 auto=1  bottom: mode=18 pal=40 bright=1.00 auto=1  sens=2.40 edge=split/1 pilot=off word=0x00000000
+    7.813	[FECTRL] cost events=162 last_us=258 max_us=39901 over_5ms=1

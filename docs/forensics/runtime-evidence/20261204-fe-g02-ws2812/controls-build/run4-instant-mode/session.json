@@ -1,0 +1,37 @@
+{
+ "seconds": 30.0,
+ "restart_at": null,
+ "plan": [
+  [
+   1.0,
+   ":rtrace_arm=8,2"
+  ],
+  [
+   2.0,
+   ":fe_ctrl=b1"
+  ],
+  [
+   3.0,
+   ":fe_ctrl=right"
+  ],
+  [
+   5.0,
+   ":fe_ctrl=left"
+  ],
+  [
+   6.5,
+   ":fe_ctrl=b1"
+  ],
+  [
+   6.67,
+   ":fe_ctrl=b1"
+  ],
+  [
+   11.0,
+   ":rtrace_dump"
+  ]
+ ],
+ "port_lost": 418,
+ "port_opened": 418,
+ "started": "2026-12-05 02:25:11 AWST"
+}

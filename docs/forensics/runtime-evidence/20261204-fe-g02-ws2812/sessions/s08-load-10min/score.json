@@ -1,0 +1,49 @@
+{
+ "header": {
+  "frames": 1198,
+  "every": 100,
+  "px": 160,
+  "fmt": "rgb16hex",
+  "bpp": 16,
+  "edges": 2,
+  "crc32": "b4274c17",
+  "repaired_frames": 1
+ },
+ "frames_parsed": 1197,
+ "frames_in_header": 1198,
+ "crc32_host": "2f0d46a2",
+ "crc_match": false,
+ "span_ms": 599093,
+ "modes": [
+  3
+ ],
+ "edges": [
+  {
+   "edge": 0,
+   "lit_pixel_share": 1.0,
+   "all_zero_frames": 0,
+   "frame_change_share": 0.0,
+   "peak_level_8bit": 64,
+   "near_white_pixels": 0,
+   "highest_lit_pixel_index": 159
+  },
+  {
+   "edge": 1,
+   "lit_pixel_share": 0.3886,
+   "all_zero_frames": 0,
+   "frame_change_share": 1.0,
+   "peak_level_8bit": 225,
+   "near_white_pixels": 0,
+   "highest_lit_pixel_index": 159
+  }
+ ],
+ "power_model_ma_unscaled": {
+  "min": 962,
+  "median": 1055,
+  "p99": 1250,
+  "max": 1347,
+  "frames_over_cap": 1197,
+  "cap_ma": 800.0,
+  "note": "FastLED default model of submitted bytes, not a measurement; FastLED scales frames above the cap down"
+ }
+}

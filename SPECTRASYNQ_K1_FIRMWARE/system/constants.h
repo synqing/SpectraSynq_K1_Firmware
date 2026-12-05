@@ -544,6 +544,13 @@ static inline uint8_t k1_gdft_clamp_bin_hi_to_nyquist(uint8_t lo, uint8_t hi,
       // Top/primary WS2812 DATA = GPIO46, bottom/secondary DATA = GPIO48.
       #define LED_DATA_PIN 46
       #define LED_CLOCK_PIN 48
+      #elif defined(K1_FE_S31_WS2812_V1)
+      // K1-FE-S31-Gx REV G02 carrier with two single-wire WS2812 strips (4 Dec 2026):
+      // north pad A (LED0) = primary DATA, south pad A (LED2) = secondary DATA. The
+      // numbers come from the board file; LED_CLOCK_PIN is the second data line, as on
+      // every bench loom. Pads B (LED1/LED3) are not driven.
+      #define LED_DATA_PIN K1_S31_LED_PRIMARY_DIN_A_PIN      // GPIO22
+      #define LED_CLOCK_PIN K1_S31_LED_SECONDARY_DIN_A_PIN   // GPIO25
       #else
       #define LED_DATA_PIN 4
       #define LED_CLOCK_PIN 5
@@ -597,6 +604,10 @@ static inline uint8_t k1_gdft_clamp_bin_hi_to_nyquist(uint8_t lo, uint8_t hi,
       #define K1_PDM_CLK_PIN 13
       #define K1_PDM_DIN_PIN 14
       #define K1_IM69_PDM_SEL_PIN 12
+      #elif defined(K1_FE_S31_WS2812_V1)
+      // MIC_CLK / MIC_DATA come from the carrier board file (k1_fe_board_s31_zero.h).
+      // SELECT is strapped on the board.
+      #define K1_IM69_PDM_SEL_PIN (-1)
       #elif defined(K1_S31_ZERO_BENCH_EDGE_V1)
       // Bare ESP32-S31-Zero edge pads: IM69D130 CLK = GPIO50, DATA = GPIO51.
       // SELECT is strapped on the mic board; no S31 pin drives it.
