@@ -79,7 +79,14 @@ The old line-in DMA cover was 3.75 ms: 4 descriptors, of which the IDF 6.1 drive
 
 Every S31 FE image (`K1_PLATFORM_S31`: `k1_fe_s31_ws2812`, `k1_fe_s31_ws2812_enc8`) now uses 16 descriptors (18.75 ms cover). The older S3 Main RPL probe envs that also build `audio/k1_pcm1808_input.cpp` keep 4. The line-in lane asked for this: on the standard image a top-edge settings save also dropped one buffer (`ring_drop=60`). The line-in lane's render check on c7 showed no change to the line-in picture; the line-in code is otherwise unchanged.
 
-Results: c7, 0 overruns in 20 reconnects and in a 35-minute soak with music. c11, 0 overruns and 0 dropped buffers in 20 reconnects and in the 35-minute soak (no music); ring high-water 1,320 (c7: 1,020-1,140). Two windows outside the soak read a line-in gap over the cover: 20,562 µs (the recovery tests and a long trace dump, before the soak) and 20,939 µs (the settings restore after it). Both windows held settings saves; no soak window did (the soak edits bottom brightness, which is not saved), and every soak window stayed at or under 5,667 µs. The overrun counters (`ovf`, `ring_drop`) stayed at 0 in both, but they count overflow only. **Whether about 20 ms of line-in audio is skipped during a settings save is not established** (section 13). Before the DMA change, the line-in lane saw a top-edge save drop one buffer on the standard image.
+Results: c7, 0 overruns in 20 reconnects and in a 35-minute soak with music. c11, 0 overruns and 0 dropped buffers in 20 reconnects and in the 35-minute soak (no music); ring high-water 1,320 (c7: 1,020-1,140). Two windows outside the soak read a line-in gap over the cover: 20,562 µs (the recovery tests and a long trace dump, before the soak) and 20,939 µs (the settings restore after it). Both windows held settings saves; no soak window did (the soak edits bottom brightness, which is not saved), and every soak window stayed at or under 5,667 µs. The overrun counters (`ovf`, `ring_drop`) stayed at 0 in both, but they count overflow only. Before the DMA change, the line-in lane saw a top-edge save drop one buffer on the standard image.
+
+**Save check (6 Dec, `bench/save-gap/`, criteria in `criteria.txt` before measuring).** Two 2-minute legs on c11. In both, the frames the line-in reader received were counted against time. Leg A had no saves; leg B had 8 saves.
+- Leg A: 48,000.5 frames/s (fit error 3.8).
+- Leg B: 47,984.6 frames/s; the read gap reached 20.7 ms; 0 overruns.
+- The shortfall is about 1,860 frames, or about 230 frames (4.8 ms) per save.
+- A 20 ms skip would be 960 frames per save, so **saves do not skip 20 ms of audio**.
+- The ~5 ms per save is about 4 times the fit error, so it may be real. This check cannot tell a real loss from host timing, so its cause is not established. The save path is the same on the standard image.
 
 `[PCMOVF]` prints `read_gap_max_us` (since the last print) and `dma_cover_us`.
 
@@ -156,7 +163,7 @@ Settings after the bench were put back to the Captain's 6 Dec 02:00 state (Home 
 ## 13. Open items (6 Dec 2026)
 
 1. Issue 1: Tab5 write replies go missing; side not established. Next: NimBLE statistics on the K1 (count ATT write responses) or an HCI trace on the Tab5's C6 path (`/tab5-hosted-ble-debug`).
-2. Line-in during a settings save: whether about 20 ms of audio is skipped (section 3). Next: one top-edge save with line-in running, comparing frames acquired (`acq`) against time.
+2. Line-in during a settings save: checked; no 20 ms skip. A possible loss of about 5 ms per save remains unattributed (section 3). It affects the standard image's save path too, so it belongs to the line-in/controls lanes, not to the receiver.
 3. Tab5-side: Launcher reset, app exit, edit 17 (section 8).
 4. The Bloom streak draw hook is not committed (section 10).
 5. c11 has no music-driven soak; c7 has one.
@@ -166,6 +173,7 @@ Settings after the bench were put back to the Captain's 6 Dec 02:00 state (Home 
 
 | Date | Author | Change |
 |------|--------|--------|
+| 2026-12-06 | agent:claude (G02 BLE-MIDI receiver) | Save check (`bench/save-gap/`): settings saves do not skip 20 ms of line-in audio; a possible ~5 ms per save remains unattributed. Open item 2 updated. |
 | 2026-12-06 | agent:claude (G02 BLE-MIDI receiver) | After review of `45969c9a`: the line-in gaps during settings saves are no longer called harmless (open item); edit 17's cause marked not established; the 5 Dec 11:25-12:00 settings note and the c9-merged record pointer restored; `p_applied` note; section 13 open items. The controls lane's 42-check now reads 42/42 on the c11 run (their `bbf5a2c2`). |
 | 2026-12-06 | agent:claude (G02 BLE-MIDI receiver) | Rewritten at commit with the final state: c11 on the G02, Tab5 0.1.17, c8 Performance v1 fold-in, c10/c11 fixes and results, 42-check step 40, bottom-edge RAM-only, Tab5 Launcher reset and app exit, c8 `ring_drop=300` watch item, Bloom hook not committed. Issue 1 stays OPEN. |
 | 2026-12-06 | agent:claude (G02 BLE-MIDI receiver) | Created at merge, on the Captain's order ("Merge into shared code with a clear warning and description of all known BLE issues"). Section 9: pre-merge review fixes (c9) and the merged build hashes. |
