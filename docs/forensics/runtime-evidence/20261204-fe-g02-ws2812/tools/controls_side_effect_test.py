@@ -65,21 +65,45 @@ def parse_state(line):
     return st
 
 
+# A thumb nudge with nothing picked steps to the next SAVED SHOW (a top + bottom slot pair). With no
+# shows saved it only cues; with shows saved (the Captain saved 3 through the Tab5, 6 Dec 2026) it
+# loads one, which may change any per-edge field. Allowed only when the engine logged the load.
+SHOW_FIELDS = {"p_mode", "p_shown", "p_pal", "p_palmode", "p_photons", "p_auto",
+               "s_mode", "s_pal", "s_palmode", "s_photons", "s_auto", "s_enabled"}
+SHOW_LOAD = re.compile(r"\[FECTRL\] nudge (next|prev) show=\d+/\d+ .*commit=1")
+
+
 def check(path):
-    states = [parse_state(l.split("\t", 1)[-1]) for l in open(path, errors="replace") if "[FESTATE]" in l]
+    states, events = [], [[]]  # events[i] = engine lines between state i and state i+1
+    for l in open(path, errors="replace"):
+        text = l.split("\t", 1)[-1]
+        if "[FESTATE]" in text:
+            states.append(parse_state(text))
+            events.append([])
+        else:
+            events[-1].append(text)
     if len(states) != len(STEPS) + 1:
         print(f"FAIL: expected {len(STEPS) + 1} state lines, got {len(states)}")
         return 1
     bad = 0
+    show_loaded = False
     for i, (action, allowed) in enumerate(STEPS):
         a, b = states[i], states[i + 1]
+        allowed = set(allowed)
+        loaded = any(SHOW_LOAD.search(e) for e in events[i + 1])
+        if loaded:
+            allowed |= SHOW_FIELDS
+            show_loaded = True
         changed = {k for k in a if a.get(k) != b.get(k)}
-        unexpected = changed - set(allowed) - BOOKKEEPING
+        unexpected = changed - allowed - BOOKKEEPING
         note = ",".join(f"{k}:{a[k]}->{b[k]}" for k in sorted(changed)) or "no change"
         verdict = "FAIL" if unexpected else "ok"
         bad += bool(unexpected)
-        print(f"{i + 1:2d} {action:5s} {verdict:4s} {note}" + (f"   UNEXPECTED {sorted(unexpected)}" if unexpected else ""))
+        print(f"{i + 1:2d} {action:5s} {verdict:4s} {note}" + (" (saved show loaded)" if loaded else "")
+              + (f"   UNEXPECTED {sorted(unexpected)}" if unexpected else ""))
     end_diff = {k for k in states[0] if states[0][k] != states[-1][k]} - BOOKKEEPING
+    if show_loaded:  # a show load is meant to leave the edges on the show
+        end_diff -= SHOW_FIELDS
     print("end state equals start state" if not end_diff else f"end state differs: {sorted(end_diff)}")
     return 1 if bad else 0
 

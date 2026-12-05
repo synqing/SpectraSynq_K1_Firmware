@@ -12,7 +12,8 @@ abstract: "Handover for the K1-FE-S31-Gx REV G02 physical controls (3 buttons + 
 - **Source:** Captain, 5 Dec 08:24 (+08): "1. Keep it (for now)" (auto-pilot = the existing Smart Director, stays on Button 2; the name was the agent's) and "2. Keep the current level" (power-fitted indicator brightness, share 50 %).
 - **Source:** Captain, 5 Dec 08:39 (+08), on the BLE-MIDI lane (-a8) moving its engine setters (apply_*) into the shared tree: "The continual approval for the session's code to move into the shared code is that it passes its internal test run and audit." Controls-lane condition passed to -a8: after the merge, `tools/controls_side_effect_test.py` still passes 42/42 on the G02.
 - Committed 6 Dec 2026 on `lane/fe-g02-ws2812-20261204` (controls + G02 WS2812 lane hunks only; message lists what was verified). The BLE receiver lane later merged its apply_* setters into the engine in the shared tree, uncommitted at the time.
-- Still open: (3) the five firmware behaviours in section 6; (4) the 42-check side-effect run on the merged engine (needs the standard image on the G02; the Captain is keeping the Tab5 lane's c8 image on it for now).
+- Done 6 Dec: the 42-check side-effect run on the engine as merged by the BLE lane passed 42/42 (RESULT.md, "Merged engine check").
+- Still open: (3) the five firmware behaviours in section 6.
 
 ## 1. Where things stand (plain English)
 - The K1 firmware's own LED output runs both strips on the hand-built G02 board (proven 4 Dec; `RESULT.md` in the evidence folder).

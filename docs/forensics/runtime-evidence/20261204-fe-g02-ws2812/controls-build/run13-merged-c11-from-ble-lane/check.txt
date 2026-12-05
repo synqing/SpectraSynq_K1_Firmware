@@ -1,0 +1,43 @@
+ 1 b1    ok   no change
+ 2 right ok   p_mode:23->24,p_shown:23->24,save_pending:0->1
+ 3 left  ok   p_mode:24->23,p_shown:24->23
+ 4 b1    ok   no change
+ 5 right ok   p_pal:34->35
+ 6 left  ok   p_pal:35->34
+ 7 b1    ok   no change
+ 8 left  ok   p_photons:0.500->0.350
+ 9 right ok   p_photons:0.350->0.500
+10 b3    ok   no change
+11 right ok   s_mode:18->19
+12 left  ok   s_mode:19->18
+13 b3    ok   save_pending:1->0
+14 right ok   s_pal:40->41
+15 left  ok   s_pal:41->40
+16 b3    ok   no change
+17 left  ok   s_photons:1.000->0.800
+18 right ok   s_photons:0.800->1.000
+19 b2    ok   no change
+20 right ok   edge_mode:3->4
+21 left  ok   edge_mode:4->3
+22 b2    ok   no change
+23 right ok   p_auto:1->0,s_auto:1->0,save_pending:0->1
+24 left  ok   p_auto:0->1,s_auto:0->1
+25 b2    ok   no change
+26 right ok   dir_assist:0->1,dir_en:0->1
+27 b1    ok   no change
+28 b1    ok   save_pending:1->0
+29 right ok   p_pal:34->35,save_pending:0->1
+30 left  ok   p_pal:35->34
+31 push  ok   no change
+32 push  ok   no change
+33 right ok   sens:2.400->3.390
+34 left  ok   sens:3.390->2.400
+35 b2    ok   no change
+36 b2    ok   no change
+37 b2    ok   no change
+38 left  ok   dir_assist:1->0,dir_en:1->0,save_pending:1->0
+39 push  ok   no change
+40 right ok   s_mode:18->20,s_pal:40->1,s_photons:1.000->0.350,save_pending:0->1 (saved show loaded)
+41 b3+b3 ok   no change
+42 push  ok   no change
+end state equals start state

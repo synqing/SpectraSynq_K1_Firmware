@@ -56,6 +56,10 @@ Middle button became colour modes (edge colours → auto colour → auto-pilot);
 - Captain's settings restored afterwards (`run10-restore`).
 - **Push exit proven with the Captain's own presses** (5 Dec ~08:04, logged by the line-in lane's run; copy `controls-build/run12-real-exit-from-linein/serial.log`): 65 real presses; all 15 pushes made with a pick up ended it ("press push -> done"), every press did exactly one thing (no double reading, no bounce: shortest hold 113 ms), push with nothing picked picked sensitivity each time (4/4). With nothing picked, the cap still trims the show on loud frames (89 of 187 frames at his settings): existing behaviour, not the indicators.
 
+## Merged engine check (6 Dec 2026)
+- The BLE-MIDI receiver lane merged its apply_* setters (range-guarded) into `k1_fe_controls_engine.h` (commit 45969c9a) and ran `tools/controls_side_effect_test.py` on the G02 with the merged standard image (c11, ELF 76ab5b4d…2d2850): `controls-build/run13-merged-c11-from-ble-lane` (log copied from that lane's bench folder).
+- Result 42/42, end state = start state, after one test fix: with nothing picked, a thumb nudge now LOADS a saved show (the Captain saved 3 shows through the Tab5), so step 40 accepts per-edge changes when the engine logs `nudge … show=… commit=1`. Before the fix the same log read 41/42.
+
 ## Changelog
 | Date | Author | Change |
 |---|---|---|
@@ -63,3 +67,4 @@ Middle button became colour modes (edge colours → auto colour → auto-pilot);
 | 2026-12-04 | agent:claude | Added the physical-controls build and its evidence. |
 | 2026-12-05 | agent:claude | Added the reviewed controls image and its side-effect test. |
 | 2026-12-05 | agent:claude | Push = OK exit (Captain pick A), new indicators, indicator power fit; real-press timing evidence. |
+| 2026-12-06 | agent:claude | Merged-engine side-effect run (42/42) and the saved-show step fix. |
