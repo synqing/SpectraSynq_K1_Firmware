@@ -33,7 +33,16 @@ set(K1_S31_FLAGS -DK1_PLATFORM_S31)
 set(EXTRA_COMPONENT_DIRS "${K1_S31_DIR}/components")
 set(SDKCONFIG_DEFAULTS "${K1_S31_DIR}/sdkconfig.defaults")
 
+# G02 FE image with the Tab5 Dashboard v1 BLE-MIDI receiver: NimBLE C++ binding (NimBLE-Arduino
+# 2.5.1 over the IDF NimBLE host) and the BLE sdkconfig fragment. No other profile changes.
+if(K1_PROFILE STREQUAL "k1_fe_s31_ws2812_enc8")
+    set(PROJECT_VER "g02-performance-c11")
+    list(APPEND EXTRA_COMPONENT_DIRS "${K1_S31_DIR}/enc8-components/nimble_cpp")
+    list(APPEND SDKCONFIG_DEFAULTS "${K1_S31_DIR}/sdkconfig.enc8")
+endif()
+
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+idf_build_set_property(K1_PROFILE_NAME "${K1_PROFILE}")
 idf_build_set_property(K1_PROFILE_CMAKE "${K1_PROFILE_CMAKE}")
 idf_build_set_property(K1_S31_FLAGS "${K1_S31_FLAGS}")
 idf_build_set_property(K1_S31_DIR "${K1_S31_DIR}")

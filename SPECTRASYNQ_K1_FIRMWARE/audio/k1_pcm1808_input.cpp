@@ -44,6 +44,23 @@ static_assert(DEFAULT_SAMPLES_PER_CHUNK == 96, "PCM probe must keep the 96-sampl
 
 static const int K1_PCM_HOP_FRAMES = 360;
 static const int K1_PCM_DMA_FRAMES = 60;
+// DMA descriptors. The IDF 6.1 driver queues desc_num - 1 completed descriptors
+// (esp_driver_i2s/i2s_common.c: xQueueCreateWithCaps(desc_num - 1, ...)), so the cover pcm_cap has
+// before a descriptor is dropped is (desc - 1) x 1.25 ms: 4 gave only 3.75 ms. Two measured holds
+// exceeded that: (1) the Tab5 BLE receiver (K1_FE_DASHBOARD_V1) shares core 0 with a radio stack
+// that outranks pcm_cap, and on the G02 c6 bench (5 Dec 2026) connection set-up dropped 1-3
+// descriptors in 7 of 20 reconnects; (2) on the standard image a top-edge settings save dropped one
+// (line-in lane s7/riv_noauto, ring_drop=60). 16 gives 18.75 ms on the S31 FE images (line-in lane agreed,
+// 5 Dec; c7 bench: 0 overruns in 20 reconnects and a 35-min soak; line-in render check unchanged).
+// pcm_cap still reads each descriptor as it completes, so steady-state latency is unchanged;
+// frames stay 60 (hop/SRC cadence). Cost: about 5.8 KB more DMA-capable internal RAM.
+// Scope: the S31 FE images (K1_PLATFORM_S31), as agreed with the line-in lane; the older S3
+// Main RPL probe envs that also build this file keep 4 (unchanged).
+#if defined(K1_PLATFORM_S31)
+static const int K1_PCM_DMA_DESC = 16;
+#else
+static const int K1_PCM_DMA_DESC = 4;
+#endif
 static const int K1_PCM_SNAP_FRAMES = 2048;
 static const int K1_PCM_RING_FRAMES = 2048;  // 42.7 ms at 48 kHz
 
@@ -78,6 +95,8 @@ static volatile uint32_t s_acq_frames;
 static uint32_t s_ring_dropped_frames;
 static uint32_t s_pop_frames;
 static uint32_t s_ring_high_water;
+static int64_t s_read_last_us;              // pcm_cap only
+static volatile uint32_t s_read_gap_max_us; // pcm_cap writes; :fe_status reads and clears
 static uint8_t s_ring_store[K1_PCM_RING_FRAMES * K1_PCM_STEREO_FRAME_BYTES];
 static K1PcmRing s_ring;
 static TaskHandle_t s_cap_task;
@@ -186,6 +205,14 @@ static void k1_pcm_capture_task(void *) {
 #endif
     const esp_err_t e =
         i2s_channel_read(s_rx, s_dma, sizeof(s_dma), &got, pdMS_TO_TICKS(20));
+    {  // longest time between two reads returning: how close core-0 load came to the DMA cover
+      const int64_t t_now = esp_timer_get_time();
+      if (s_read_last_us != 0) {
+        const uint32_t gap = (uint32_t)(t_now - s_read_last_us);
+        if (gap > s_read_gap_max_us) s_read_gap_max_us = gap;
+      }
+      s_read_last_us = t_now;
+    }
 #if K1_PCM1808_SHADOW && defined(K1_PCM1808_PROBE_V1)
     __atomic_fetch_add(&s_cap_read_us_acc,
                        (uint32_t)(esp_timer_get_time() - t_read0), __ATOMIC_RELAXED);
@@ -313,7 +340,7 @@ static void k1_pcm_print_clk(void) {
 
 static int k1_pcm_init_i2s1(void) {
   i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_1, I2S_ROLE_SLAVE);
-  chan_cfg.dma_desc_num = 4;
+  chan_cfg.dma_desc_num = K1_PCM_DMA_DESC;  // S31: 16, see K1_PCM_DMA_DESC
   chan_cfg.dma_frame_num = K1_PCM_DMA_FRAMES;
   chan_cfg.auto_clear = false;
   if (i2s_new_channel(&chan_cfg, NULL, &s_rx) != ESP_OK) {
@@ -741,10 +768,16 @@ static void k1_pcm_print_telemetry(void) {
   const uint32_t acq = __atomic_load_n(&s_acq_frames, __ATOMIC_RELAXED);
   const uint32_t signaled =
       (ovf_b >= (uint32_t)K1_PCM_STEREO_FRAME_BYTES) ? (ovf_b / (uint32_t)K1_PCM_STEREO_FRAME_BYTES) : 0u;
+  // Read and clear in one step, so a gap pcm_cap records during the (long) print is kept for the
+  // next print. The gap also includes 20 ms read timeouts (no I2S clock), so it can exceed the cover
+  // with nothing lost; ovf/ring_drop are the loss counters.
+  const uint32_t gap_max = __atomic_exchange_n(&s_read_gap_max_us, 0u, __ATOMIC_RELAXED);
   USBSerial.printf(
-      "[PCMOVF] ovf=%u ovf_bytes=%u dropped_frames_signaled=%u dropped_exact=UNKNOWN ring_drop=%u acq=%u cons=%u canon=%u hw=%u\n",
+      "[PCMOVF] ovf=%u ovf_bytes=%u dropped_frames_signaled=%u dropped_exact=UNKNOWN ring_drop=%u acq=%u cons=%u canon=%u hw=%u read_gap_max_us=%u dma_cover_us=%u\n",
       (unsigned)ovf, (unsigned)ovf_b, (unsigned)signaled, (unsigned)s_ring_dropped_frames, (unsigned)acq,
-      (unsigned)s_pop_frames, (unsigned)s_src_blocks, (unsigned)s_ring_high_water);
+      (unsigned)s_pop_frames, (unsigned)s_src_blocks, (unsigned)s_ring_high_water,
+      (unsigned)gap_max,
+      (unsigned)((unsigned)(K1_PCM_DMA_DESC - 1) * (unsigned)K1_PCM_DMA_FRAMES * 1000000u / 48000u));
   const int64_t t_us = esp_timer_get_time();
   if (s_rate_poll_t0_us > 0 && t_us > s_rate_poll_t0_us) {
     const double dt = (double)(t_us - s_rate_poll_t0_us) / 1000000.0;

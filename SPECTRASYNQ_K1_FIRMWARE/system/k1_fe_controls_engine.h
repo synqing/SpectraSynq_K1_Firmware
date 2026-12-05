@@ -1,7 +1,9 @@
 #pragma once
-// K1-FE-S31-Gx (REV G02) physical controls engine. Included ONLY by k1_fe_board.cpp, and only
-// for the bench image k1_fe_s31_ws2812 (K1_FE_S31_WS2812_V1). Runs in the main loop (the same
-// place the BLE remote applies controls through k1_control_apply), never in the render task.
+// K1-FE-S31-Gx (REV G02) physical controls engine. Included by k1_fe_board.cpp, and by
+// network/k1_fe_dashboard_fe.cpp for its absolute setters (Tab5 dashboard image
+// k1_fe_s31_ws2812_enc8); state is C++17 inline, so both share one copy. Only for the bench images
+// k1_fe_s31_ws2812* (K1_FE_S31_WS2812_V1). Runs in the main loop (the same place the BLE remote
+// applies controls), never in the render task.
 //
 // Behaviour (Captain, 4 Dec 2026: single and double press only, holds only for resets; the
 // thumb switch is the browser; every edge gets mode, palette and brightness):
@@ -40,6 +42,10 @@
 #include "k1_mode_selection.h"
 #include "k1_smart_director.h"
 #include "k1_fe_controls_state.h"
+#ifdef K1_FE_DASHBOARD_V1
+#include "k1_look.h"
+#include "k1_performance_streak.h"
+#endif
 extern void save_config_delayed();  // persistence/bridge_fs.h (sketch translation unit)
 
 extern void factory_reset();  // persistence/bridge_fs.h (sketch translation unit)
@@ -199,50 +205,77 @@ inline int pilot_cur() {
   return !sd.enabled ? 0 : (sd.director_autonomy_enabled ? 2 : (sd.assist_switching_enabled ? 1 : 0));
 }
 
+// Absolute setters: the one side-effect path for the physical controls (nudge_pick below) and the
+// Tab5 BLE dashboard (network/k1_fe_dashboard_fe.cpp, image k1_fe_s31_ws2812_enc8).
+// Each setter range-checks its own input: the BLE dashboard is an external caller (controls lane
+// review, 5 Dec 2026). Main loop only, like every k1fc entry point.
+inline void apply_sensitivity(float v) {
+  if (!isfinite(v)) return;
+  v = v < kSens[0] ? kSens[0] : (v > kSens[kSensN - 1] ? kSens[kSensN - 1] : v);
+  CONFIG.SENSITIVITY = v;
+  save_config_delayed();
+}
+inline void apply_edge_colours(int i) {  // 0 off, 1..6 EdgeMixer modes
+  i = clampi(i, 0, kEdgeColN - 1);
+  const K1EdgeMixerConfig ec = k1_edgemixer_config();
+  K1EdgeMixerConfig next = ec;  // one config write, so no frame sees a half-applied state
+  next.mode = (K1EdgeMixerMode)i;
+  next.enabled = i != 0;
+  // A strength of 0 makes every edge-colour mode look like "off" (e.g. after an app scene
+  // "off"); give it the firmware's own scene value 0.35 so the step is visible.
+  if (i != 0 && next.strength < 0.05f) next.strength = 0.35f;
+  k1_edgemixer_set_config(next);
+}
+inline void apply_auto_colour(int i) {  // 0 off, 1 top, 2 bottom, 3 both
+  i &= 3;
+  set_auto_colour(top_is_primary(), (i & 1) != 0);   // top edge
+  set_auto_colour(!top_is_primary(), (i & 2) != 0);  // bottom edge
+}
+// Auto-pilot (smart director). NOT scene.smart: those presets also reset the edge colours
+// (scene "off" sets edge mode off, strength 0; G02 run3, 5 Dec 2026).
+inline void apply_pilot(int i) {  // 0 off, 1 assist, 2 auto
+  i = clampi(i, 0, kPilotN - 1);
+  const K1SmartDirectorConfig sd = k1_smart_director_config();
+  K1SmartDirectorConfig next = sd;  // one config write (review item 12)
+  next.enabled = i > 0;
+  next.assist_switching_enabled = i > 0;
+  next.director_autonomy_enabled = i == 2;
+  k1_smart_director_set_config(next);
+}
+inline void apply_mode(bool top, uint8_t m) {  // instant, through the command-channel scene
+  if (m >= NUM_MODES || !light_mode_is_enabled(m)) return;
+  const bool prim = (top == top_is_primary());
+  publish_modes(prim ? m : primary_mode_now(), prim ? secondary_mode_now() : m, prim);
+}
+
 inline void nudge_pick(int dir) {
   char out[96] = {0};
   if (s.target == K1FC_SENS) {
     const int i = clampi(nearest(kSens, kSensN, CONFIG.SENSITIVITY) + dir, 0, kSensN - 1);
-    CONFIG.SENSITIVITY = kSens[i];
-    save_config_delayed();
+    apply_sensitivity(kSens[i]);
     snprintf(out, sizeof(out), "sensitivity=%.2f step=%d/%d", (double)kSens[i], i + 1, kSensN);
   } else if (s.target == K1FC_BOTH) {  // middle button: colour modes
     if (s.setting == 0) {  // edge colours (EdgeMixer)
-      const K1EdgeMixerConfig ec = k1_edgemixer_config();
       const int cur = edge_colours_cur();
       const int i = (cur + dir + kEdgeColN) % kEdgeColN;
-      K1EdgeMixerConfig next = ec;  // one config write, so no frame sees a half-applied state
-      next.mode = (K1EdgeMixerMode)i;
-      next.enabled = i != 0;
-      // A strength of 0 makes every edge-colour mode look like "off" (e.g. after an app scene
-      // "off"); give it the firmware's own scene value 0.35 so the step is visible.
-      if (i != 0 && next.strength < 0.05f) next.strength = 0.35f;
-      k1_edgemixer_set_config(next);
+      apply_edge_colours(i);
       snprintf(out, sizeof(out), "edge-colours=%s (%d/%d) strength=%.2f", kEdgeCol[i], i + 1, kEdgeColN,
                (double)k1_edgemixer_config().strength);
     } else if (s.setting == 1) {  // auto colour shift: off, top, bottom, both
       const int cur = auto_colour_cur();
       const int i = (cur + dir + 4) % 4;
-      set_auto_colour(top_is_primary(), (i & 1) != 0);   // top edge
-      set_auto_colour(!top_is_primary(), (i & 2) != 0);  // bottom edge
+      apply_auto_colour(i);
       snprintf(out, sizeof(out), "auto-colour=%s", kAutoCol[i]);
-    } else {  // auto-pilot (smart director). NOT scene.smart: those presets also reset the edge
-              // colours (scene "off" sets edge mode off, strength 0; G02 run3, 5 Dec 2026).
-      const K1SmartDirectorConfig sd = k1_smart_director_config();
+    } else {  // auto-pilot
       const int cur = pilot_cur();
       const int i = (cur + dir + kPilotN) % kPilotN;
-      K1SmartDirectorConfig next = sd;  // one config write (review item 12)
-      next.enabled = i > 0;
-      next.assist_switching_enabled = i > 0;
-      next.director_autonomy_enabled = i == 2;
-      k1_smart_director_set_config(next);
+      apply_pilot(i);
       snprintf(out, sizeof(out), "auto-pilot=%s (was %s)", kPilot[i], kPilot[cur]);
     }
   } else if (s.setting == K1FC_MODE) {
     const bool top = s.target == K1FC_TOP;
     const uint8_t m = step_mode(edge_mode(top), dir);
-    const bool prim = (top == top_is_primary());
-    publish_modes(prim ? m : primary_mode_now(), prim ? secondary_mode_now() : m, prim);
+    apply_mode(top, m);
     snprintf(out, sizeof(out), "mode %s=%u (instant)", top ? "top" : "bottom", m);
   } else if (s.setting == K1FC_PALETTE) {
     const bool top = s.target == K1FC_TOP;
@@ -259,22 +292,72 @@ inline void nudge_pick(int dir) {
                    setting_name(s.setting), out);
 }
 
+#ifdef K1_FE_DASHBOARD_V1
+inline K1PairExtras capture_pair_extras() {
+  const auto e = k1_edgemixer_config();
+  return {e.strength, VP_WAVEFORM_SHIFT_RATE, CONFIG.SQUARE_ITER, SECONDARY_SQUARE_ITER,
+          k1_look_slot, k1_look_slot_sec, k1_streak_length(), static_cast<uint8_t>(ENABLE_SECONDARY_LEDS),
+          static_cast<uint8_t>(e.enabled), static_cast<uint8_t>(e.mode), e.spreadDegrees,
+          static_cast<uint8_t>(e.rotationSpace),static_cast<uint8_t>(e.spatialUniform),
+          static_cast<uint8_t>(e.dualEdge)};
+}
+inline void restore_pair_extras(const K1PairExtras& x) {
+  K1EdgeMixerConfig e{};
+  e.enabled = x.mixer_on; e.mode = static_cast<K1EdgeMixerMode>(x.mixer_mode);
+  e.strength=x.blend; e.spreadDegrees=x.spread;
+  e.rotationSpace=static_cast<K1EdgeMixerRotationSpace>(x.rotation);
+  e.spatialUniform=x.uniform; e.dualEdge=static_cast<K1EdgeMixerDualEdge>(x.dual);
+  k1_edgemixer_set_config(e);
+  VP_WAVEFORM_SHIFT_RATE=x.wave_speed;
+  k1_set_streak_length(x.streak);
+  k1_look_publish(x.top_look); k1_look_publish_sec(x.bottom_look);
+  CONFIG.LOOK=x.top_look; CONFIG.SECONDARY_LOOK=x.bottom_look;
+  CONFIG.SQUARE_ITER=x.top_contrast; SECONDARY_SQUARE_ITER=x.bottom_contrast;
+  ENABLE_SECONDARY_LEDS=x.secondary_on;
+}
+#endif
+// Main-loop owned. The metadata travels with the channel-commit sequence. A
+// superseding render request discards it before it changes any shared control.
+inline uint32_t pair_seq = 0;
+inline unsigned pair_number = 0;
+#ifdef K1_FE_DASHBOARD_V1
+inline bool pair_has_extras = false;
+inline K1PairExtras pair_extras{};
+#endif
+inline void finish_pair() {
+  if (!pair_seq) return;
+  const int result = k1_queue_pair_result(pair_seq);
+  if (!result) return;
+  pair_seq = 0;
+  if (result < 0) return;
+#ifdef K1_FE_DASHBOARD_V1
+  if (pair_has_extras) restore_pair_extras(pair_extras);
+#endif
+  s.show = static_cast<int>(pair_number);
+}
+inline uint32_t recall_show(unsigned pair, uint32_t now) {
+  finish_pair();
+  if (pair_seq || pair >= K1_PRESET_SLOT_COUNT / 2 || k1_queue_any_armed() || k1_queue_commit_pending()) return false;
+  K1ChannelPreset top{}, bottom{};
+  if (!k1_preset_slot_get(2*pair, &top) || !k1_preset_slot_get(2*pair+1, &bottom)) return false;
+  const uint32_t seq = k1_queue_request_pair(top_is_primary()?top:bottom,top_is_primary()?bottom:top,now);
+  if (!seq) return 0;
+#ifdef K1_FE_DASHBOARD_V1
+  pair_has_extras = k1_preset_pair_extras(pair, &pair_extras);
+#endif
+  pair_number = pair;
+  pair_seq = seq;
+  return seq;
+}
+
 // Shows: preset slot pairs (2k = top, 2k+1 = bottom). Which shows ship is the Captain's pick;
 // none are compiled in. With no complete pair saved, the nudge gives the "nothing to step" cue.
 inline void nudge_show(int dir, uint32_t now) {
-  // Which slot pairs are saved: read from flash once per boot. Reading all ten slots on every
-  // nudge stalled the main loop 37 ms on the G02 (run3, 5 Dec 2026); with no slot file the
-  // slot store re-reads flash on every call (review item 3). Slots saved later appear after a restart.
-  static int valid[K1_PRESET_SLOT_COUNT / 2];
-  static int n = 0;
-  static bool read_once = false;
-  if (!read_once) {
-    n = 0;
-    for (int k = 0; k < K1_PRESET_SLOT_COUNT / 2; k++) {
-      if (k1_preset_slot_valid(2 * k) && k1_preset_slot_valid(2 * k + 1)) valid[n++] = k;
-    }
-    read_once = true;
-  }
+  int valid[K1_PRESET_SLOT_COUNT / 2];
+  int n = 0;
+  const int mask = k1_preset_pair_mask();
+  for (int k = 0; mask >= 0 && k < K1_PRESET_SLOT_COUNT / 2; ++k)
+    if (mask & (1u << k)) valid[n++] = k;
   if (n == 0) {
     s.cue_until = now + kCueMs;
     USBSerial.println("[FECTRL] nudge show: no shows saved (slot pairs 0+1 .. 8+9 empty) -> cue only");
@@ -284,15 +367,7 @@ inline void nudge_show(int dir, uint32_t now) {
   for (int i = 0; i < n; i++) if (valid[i] == s.show) pos = i;
   pos = (pos < 0) ? (dir > 0 ? 0 : n - 1) : (pos + dir + n) % n;
   const int k = valid[pos];
-  K1ChannelPreset top = {}, bot = {};
-  if (!k1_preset_slot_get(2 * k, &top) || !k1_preset_slot_get(2 * k + 1, &bot)) {
-    USBSerial.printf("[FECTRL] nudge show %d: slot read FAILED\n", k);
-    return;
-  }
-  k1_queue_arm_preset(!top_is_primary(), top);
-  k1_queue_arm_preset(top_is_primary(), bot);
-  const bool ok = k1_queue_request_commit(false, now);
-  s.show = k;
+  const bool ok = recall_show(k, now);
   USBSerial.printf("[FECTRL] nudge %s show=%d/%d (slots %d+%d) commit=%d\n", dir > 0 ? "next" : "prev", pos + 1, n,
                    2 * k, 2 * k + 1, ok ? 1 : 0);
 }
@@ -362,6 +437,7 @@ inline void on_press(int in, uint32_t now) {
 }
 
 inline void poll(uint32_t now) {
+  finish_pair();
   if (!s.inited) {
     for (int i = 0; i < IN_COUNT; i++) {
       if (kPin[i] >= 0) {

@@ -1,0 +1,23 @@
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_CONTROLLER_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=y
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=y
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=n
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=n
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+# All radio execution on core 0 (Captain, 5 Dec 2026): the render task (led_task) owns core 1.
+# Host and controller tasks; the controller interrupt follows the core that initialises the
+# controller (the ble_remoted worker, pinned to core 0). NimBLE callouts use esp_timer, whose task
+# and ISR are core 0. The Arduino event task and the FreeRTOS timer service task are moved to
+# core 0 too (no K1, Arduino or NimBLE C++ code uses either today). Asserted at build time in
+# network/ble_remoted_central.cpp.
+CONFIG_BT_NIMBLE_PINNED_TO_CORE_0=y
+CONFIG_BT_CTRL_PINNED_TO_CORE_CHOICE_0=y
+CONFIG_ARDUINO_EVENT_RUN_CORE0=y
+CONFIG_FREERTOS_TIMER_TASK_AFFINITY_CPU0=y
+CONFIG_ESP_TIMER_TASK_AFFINITY_CPU0=y
+CONFIG_ESP_TIMER_ISR_AFFINITY_CPU0=y
+# Bench evidence: per-task core ID and priority (:dial_status DASH_TASKS).
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y

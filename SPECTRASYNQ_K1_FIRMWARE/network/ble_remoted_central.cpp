@@ -23,7 +23,12 @@
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
+#ifdef K1_FE_DASHBOARD_V1
+#include <esp_intr_alloc.h>  // esp_intr_dump: radio IRQ routing evidence
+void k1_ble_remoted_tasks();
+#endif
 
 #include "k1_ble_midi_decoder.h"
 #include "k1_ble_midi_map.h"
@@ -34,6 +39,14 @@
 #include "k1_deck_state_tx.h"
 #include "k1_claim_adv_v1.h"
 #include "config_types.h"
+#ifdef K1_FE_DASHBOARD_V1
+// G02 FE image k1_fe_s31_ws2812_enc8: the Tab5 0.1.10 "S31 Dashboard v1.0" is the only protocol.
+// Legacy traffic (Deck16, ENC8 absolute sync, CC 0x20/0x21 confirmations, deck-state TX and the
+// generic MIDI decoder -> k1_control_apply path) is compiled but never reached.
+#include "k1_fe_dashboard_fe.h"
+#include "k1_fe_dashboard_v1.h"
+#include "k1_fe_effects_v1.h"
+#endif
 
 #include <math.h>
 
@@ -41,6 +54,29 @@
 // (defined in globals.h, default false). Toggle live via serial :ble_stream=on/off
 // so the monitor isn't spammed unless a session is actively watching.
 extern bool BLE_STREAM_ENABLED;
+#ifdef K1_FE_DASHBOARD_V1
+// Arduino-ESP32 4.0.0-rc1 calls this before setup() and releases the BLE controller's memory
+// when no library claims it; the S31 central needs that RAM (donor build fix, 5 Dec 2026).
+extern "C" bool bleInUse(void) { return true; }
+
+// Core ownership (Captain, 5 Dec 2026): every radio context on core 0; the render task alone on
+// core 1. Build fails if any of these drift.
+#include "sdkconfig.h"
+#define K1_DASH_RADIO_CORE 0
+static_assert(K1_DASH_RADIO_CORE == 0, "radio worker must be core 0");
+static_assert(K1_LED_TASK_CORE == 1, "render task must be core 1 (disjoint from radio)");
+static_assert(K1_DASH_RADIO_CORE != K1_LED_TASK_CORE, "radio and render cores must be disjoint");
+static_assert(CONFIG_BT_NIMBLE_PINNED_TO_CORE == K1_DASH_RADIO_CORE, "NimBLE host task must be on the radio core");
+static_assert(CONFIG_BT_CTRL_PINNED_TO_CORE == K1_DASH_RADIO_CORE, "BLE controller task must be on the radio core");
+static_assert(CONFIG_ARDUINO_RUNNING_CORE == K1_DASH_RADIO_CORE, "main loop (session owner) must be on the radio core");
+static_assert(CONFIG_ARDUINO_EVENT_RUNNING_CORE == K1_DASH_RADIO_CORE, "Arduino event task must not be on the render core");
+static_assert(CONFIG_FREERTOS_TIMER_SERVICE_TASK_CORE_AFFINITY == K1_DASH_RADIO_CORE, "FreeRTOS timer task on the radio core");
+static_assert(CONFIG_ESP_TIMER_TASK_AFFINITY == K1_DASH_RADIO_CORE, "esp_timer task (NimBLE callouts) on the radio core");
+static_assert(CONFIG_BT_NIMBLE_USE_ESP_TIMER, "NimBLE callouts must run in the core-0 esp_timer task");
+#if !defined(CONFIG_ESP_TIMER_ISR_AFFINITY_CPU0)
+#error "esp_timer ISR must be on core 0"
+#endif
+#endif
 
 extern uint8_t k1_confirmed_mode(bool);       // feedback-only committed mode per channel
 extern conf CONFIG;
@@ -115,6 +151,33 @@ StaticQueue_t s_cmd_queue_struct;
 uint8_t s_cmd_queue_storage[CMD_QUEUE_CAPACITY * sizeof(QueuedControlRecord)];
 
 TaskHandle_t s_task = nullptr;
+#ifdef K1_FE_DASHBOARD_V1
+// Worker wake-up. NOT a task notification: NimBLE-C++ synchronous calls wait on this task's
+// notification value and return on any notify, so a foreign notify could complete a GATT wait.
+SemaphoreHandle_t s_wake = nullptr;
+StaticSemaphore_t s_wake_struct;
+void wake_worker() {
+  if (s_wake != nullptr) xSemaphoreGive(s_wake);
+}
+volatile uint32_t s_worker_loops = 0;  // progress counter (radio worker on core 0)
+bool s_offer_performance = false;
+bool s_offer_effects = false;           // last admitted identity offers Effects v1 (radio task)
+volatile bool s_radio_paused = false;   // :deck_proof=radio_off - baseline with no scan and no link
+// A peer whose identity was refused is ignored for 30 s, so an older Tab5 nearby does not get a full
+// GATT discovery every second in the core-0 host task (review, 5 Dec 2026).
+NimBLEAddress s_refused_addr;
+uint32_t s_refused_until_ms = 0;
+bool s_refused_valid = false;
+// Set only when an identity was actually read and judged not admissible. A dropped link, an empty
+// read or an interrupted discovery is transient and must not lock the real Tab5 out for 30 s
+// (independent review, 6 Dec 2026). Radio worker only.
+bool s_identity_refused = false;
+volatile int s_worker_core = -1;
+// Bench evidence for "no radio execution on core 1": every radio context ORs in the bit of the core
+// it ran on (bit 0 = core 0). Printed by :dial_status (DASH_RADIO radio_core_mask=...).
+volatile uint32_t s_radio_core_mask = 0;
+inline void note_radio_core() { s_radio_core_mask = s_radio_core_mask | (1u << xPortGetCoreID()); }
+#endif
 NimBLEClient* s_client = nullptr;
 NimBLERemoteCharacteristic* s_rx_char = nullptr; // subscribed + writable characteristic
 volatile bool s_connected = false;
@@ -297,6 +360,9 @@ void on_notify(
     uint8_t* data,
     size_t len,
     bool) {
+#ifdef K1_FE_DASHBOARD_V1
+  note_radio_core();  // NimBLE host task
+#endif
   portENTER_CRITICAL(&s_state_mux);
   const uint32_t generation = s_connection_generation;
   const bool usable =
@@ -308,18 +374,35 @@ void on_notify(
   if (!usable) {
     return;
   }
+#ifdef K1_FE_DASHBOARD_V1
+  portENTER_CRITICAL(&s_state_mux);
+  ++s_notify_packets;
+  portEXIT_CRITICAL(&s_state_mux);
+  k1_fe_dash_on_notify(data, len, generation);  // whole 17-byte records only
+#else
   decode_and_enqueue(data, len, generation);
+#endif
 }
 
 class ScanCB : public NimBLEScanCallbacks {
   void onResult(const NimBLEAdvertisedDevice* dev) override {
+#ifdef K1_FE_DASHBOARD_V1
+    note_radio_core();
+#endif
     if (s_have_target || s_connected || s_linked) {
       return;
     }
+#ifdef K1_FE_DASHBOARD_V1
+    // Only an ENC8-identity peripheral (the Tab5 advertises the name and, in its scan response,
+    // the identity service). Never the Remoted knob or an arbitrary BLE-MIDI device.
+    const bool match = dev->getName() == ENC8_ADV_HINT ||
+                       dev->isAdvertisingService(NimBLEUUID(K1_ENC8_IDENTITY_SERVICE_UUID));
+#else
     const bool match = (dev->getName() == KNOB_NAME) ||
                        (dev->getName() == ENC8_ADV_HINT) ||
                        (dev->haveServiceUUID() &&
                         dev->isAdvertisingService(NimBLEUUID(BLEMIDI_SERVICE_UUID)));
+#endif
     if (!match) {
       return;
     }
@@ -345,17 +428,32 @@ class ScanCB : public NimBLEScanCallbacks {
       }
       /* Non-claim mfg data: ignore and fall through (legacy-compatible). */
     }
+#ifdef K1_FE_DASHBOARD_V1
+    if (s_refused_valid) {
+      if (static_cast<int32_t>(millis() - s_refused_until_ms) >= 0) {
+        s_refused_valid = false;  // expired: never let the signed compare wrap back on (~24.9 days)
+      } else if (dev->getAddress() == s_refused_addr) {
+        return;
+      }
+    }
+#endif
     portENTER_CRITICAL(&s_target_mux);
     s_target_addr = dev->getAddress();
     s_have_target = true;
     portEXIT_CRITICAL(&s_target_mux);
     NimBLEDevice::getScan()->stop();
+#ifdef K1_FE_DASHBOARD_V1
+    wake_worker();
+#endif
   }
 };
 ScanCB s_scan_cb;
 
 class ClientCB : public NimBLEClientCallbacks {
   void onConnect(NimBLEClient*) override {
+#ifdef K1_FE_DASHBOARD_V1
+    note_radio_core();
+#endif
     // Raw GAP connection is not a usable dial link until subscribe() succeeds.
     // A new generation must not inherit a partial CC14/NRPN transaction.
     k1_ble_midi_decoder_reset_partial(&s_decoder);
@@ -367,6 +465,9 @@ class ClientCB : public NimBLEClientCallbacks {
   }
 
   void onDisconnect(NimBLEClient*, int reason) override {
+#ifdef K1_FE_DASHBOARD_V1
+    note_radio_core();
+#endif
     portENTER_CRITICAL(&s_state_mux);
     const bool was_linked = s_linked;
     const uint32_t generation = ++s_connection_generation;
@@ -384,6 +485,10 @@ class ClientCB : public NimBLEClientCallbacks {
     s_confirmation_inflight = false;
     s_dial_mode_target = {};
     portEXIT_CRITICAL(&s_state_mux);
+#ifdef K1_FE_DASHBOARD_V1
+    k1_fe_dash_link_down(generation);  // drops queued records; the loop ends the session
+    wake_worker();                     // resume scanning now
+#endif
     k1_deck_state_tx_reset();
     portENTER_CRITICAL(&s_target_mux);
     s_have_target = false;
@@ -391,6 +496,9 @@ class ClientCB : public NimBLEClientCallbacks {
   }
 
   void onConnectFail(NimBLEClient*, int) override {
+#ifdef K1_FE_DASHBOARD_V1
+    k1_fe_dash_link_down(s_connection_generation + 1);  // the generation this failure retires
+#endif
     portENTER_CRITICAL(&s_state_mux);
     ++s_connection_generation;
     s_connected = false;
@@ -547,6 +655,9 @@ void emit_enc8_absolute_sync(NimBLERemoteCharacteristic* midi_chr) {
 // false = service absent → try Deck16.
 bool try_admit_enc8_identity(uint32_t generation, bool* admitted_out) {
   *admitted_out = false;
+#ifdef K1_FE_DASHBOARD_V1
+  s_identity_refused = false;
+#endif
   NimBLERemoteService* id_svc =
       s_client->getService(K1_ENC8_IDENTITY_SERVICE_UUID);
   if (!id_svc) {
@@ -576,6 +687,10 @@ bool try_admit_enc8_identity(uint32_t generation, bool* admitted_out) {
     Serial.printf("[ble_remoted] enc8 identity REJECT decode=%s len=%u\n",
                   k1_enc8_identity_status_name(decode_status),
                   static_cast<unsigned>(value.size()));
+#ifdef K1_FE_DASHBOARD_V1
+    // An empty value is a failed read (link lost), not an answer.
+    s_identity_refused = value.size() > 0 && connection_is_current(generation);
+#endif
     return true;
   }
   const K1Enc8IdentityStatus admit =
@@ -589,8 +704,32 @@ bool try_admit_enc8_identity(uint32_t generation, bool* admitted_out) {
         k1_enc8_identity_status_name(admit),
         static_cast<unsigned>(decoded.product_id),
         static_cast<unsigned>(decoded.protocol_major));
+#ifdef K1_FE_DASHBOARD_V1
+    s_identity_refused = true;
+#endif
     return true;
   }
+#ifdef K1_FE_DASHBOARD_V1
+  // Dashboard v1 needs minor >= 1 and capability bits 0-2 (contract "Discovery and session").
+  // A legacy ENC8 identity alone does not admit the dashboard: refuse and disconnect.
+  if (!k1dash::identity_admits(decoded.protocol_major, decoded.protocol_minor,
+                               decoded.capability_bits, true)) {
+    portENTER_CRITICAL(&s_state_mux);
+    ++s_identity_fail;
+    portEXIT_CRITICAL(&s_state_mux);
+    Serial.printf(
+        "[ble_remoted] enc8 identity REJECT no_dashboard_v1 proto=%u.%u caps=0x%08lX\n",
+        static_cast<unsigned>(decoded.protocol_major),
+        static_cast<unsigned>(decoded.protocol_minor),
+        static_cast<unsigned long>(decoded.capability_bits));
+    s_identity_refused = true;
+    return true;
+  }
+  // Effects v1: major 1, minor >= 2, base map (validated above), capability bit 3.
+  s_offer_performance = decoded.protocol_minor >= 4 && (decoded.capability_bits & 0x20);
+  s_offer_effects = k1fx::identity_offers(decoded.protocol_major, decoded.protocol_minor,
+                                          decoded.capability_bits, true);
+#endif
   portENTER_CRITICAL(&s_state_mux);
   ++s_identity_ok;
   s_peer_kind = PeerKind::Enc8;
@@ -679,7 +818,16 @@ bool admit_peer_identity(uint32_t generation) {
   if (try_admit_enc8_identity(generation, &enc8_ok)) {
     return enc8_ok;
   }
+#ifdef K1_FE_DASHBOARD_V1
+  portENTER_CRITICAL(&s_state_mux);
+  ++s_identity_missing;
+  ++s_identity_fail;
+  portEXIT_CRITICAL(&s_state_mux);
+  Serial.println("[ble_remoted] identity REJECT no_enc8_identity_service");
+  return false;
+#else
   return admit_deck16_identity(generation);
+#endif
 }
 
 bool connect_and_subscribe() {
@@ -700,7 +848,14 @@ bool connect_and_subscribe() {
   s_client->setConnectionParams(12, 24, 0, 400);
   // Preserve discovered attribute objects across reconnects so the main-loop
   // writer cannot race deletion of a locally snapshotted characteristic.
-  if (!s_client->connect(addr, false)) {
+#ifdef K1_FE_DASHBOARD_V1
+  // Every characteristic access is on this radio task, so handles are rediscovered on each link:
+  // a restarted Tab5 (new attribute table) must not inherit the old ones.
+  const bool link_ok = s_client->connect(addr, true);
+#else
+  const bool link_ok = s_client->connect(addr, false);
+#endif
+  if (!link_ok) {
     char line[96];
     const int written = snprintf(
         line, sizeof(line),
@@ -718,6 +873,13 @@ bool connect_and_subscribe() {
   }
 
   if (!admit_peer_identity(generation)) {
+#ifdef K1_FE_DASHBOARD_V1
+    if (s_identity_refused && connection_is_current(generation)) {
+      s_refused_addr = addr;
+      s_refused_until_ms = millis() + 30000u;
+      s_refused_valid = true;
+    }
+#endif
     k1_ble_midi_decoder_reset(&s_decoder);
     k1_deck_state_tx_reset();
     s_client->disconnect();
@@ -734,6 +896,7 @@ bool connect_and_subscribe() {
 
   // ENC8: Deck16 state GATT may be absent — bind null and skip K1DS snapshot.
   NimBLERemoteCharacteristic* state_chr = nullptr;
+#ifndef K1_FE_DASHBOARD_V1
   if (peer != PeerKind::Enc8) {
     NimBLERemoteService* state_svc =
         s_client->getService(K1_DECK_STATE_SERVICE_UUID);
@@ -742,6 +905,9 @@ bool connect_and_subscribe() {
     }
   }
   k1_deck_state_tx_bind(state_chr);
+#else
+  (void)state_chr;
+#endif
 
   NimBLERemoteService* svc = s_client->getService(BLEMIDI_SERVICE_UUID);
   if (!svc) {
@@ -749,7 +915,11 @@ bool connect_and_subscribe() {
     return false;
   }
   NimBLERemoteCharacteristic* chr = svc->getCharacteristic(BLEMIDI_CHAR_UUID);
-  if (!chr) {
+  if (!chr
+#ifdef K1_FE_DASHBOARD_V1
+      || !chr->canWrite() || !chr->canNotify()  // dashboard records are written with response
+#endif
+  ) {
     s_client->disconnect();
     return false;
   }
@@ -763,7 +933,9 @@ bool connect_and_subscribe() {
       s_connected && s_connection_generation == generation;
   if (publish) {
     s_rx_char = chr;
+#ifndef K1_FE_DASHBOARD_V1
     s_force_confirm = true;
+#endif
     s_linked = true;
     ++s_link_up;
   }
@@ -771,6 +943,9 @@ bool connect_and_subscribe() {
   if (!publish) {
     return false;
   }
+#ifdef K1_FE_DASHBOARD_V1
+  k1_fe_dash_link_up(generation, s_offer_effects, s_offer_performance);  // the main loop sends HELLO(s), then snapshots after WELCOME
+#endif
   char line[80];
   const int written = snprintf(
       line, sizeof(line), "[ble_remoted] link up generation=%lu peer=%s\n",
@@ -778,13 +953,101 @@ bool connect_and_subscribe() {
       peer == PeerKind::Enc8 ? "ENC8" : "DECK16");
   serial_print_formatted(line, written);
   Serial.println("[ble_remoted] linked + subscribed after IDENTITY_ACCEPTED");
+#ifndef K1_FE_DASHBOARD_V1
   if (peer == PeerKind::Enc8) {
     emit_enc8_absolute_sync(chr);
   } else {
     k1_deck_state_tx_on_link_up(generation);
   }
+#endif
   return true;
 }
+
+#ifdef K1_FE_DASHBOARD_V1
+// Radio task: one whole 17-byte dashboard record per ATT write, with response (ordered, and the
+// Tab5's 32-packet receive ring is never flooded faster than it acknowledges).
+struct DashWriteCtx {
+  NimBLERemoteCharacteristic* chr;
+  uint32_t generation;
+};
+// Bounded write with response (bench, 5 Dec 2026). NimBLE-C++ writeValue with response waits forever
+// for the ATT response. In the c6 soak a write the Tab5 had already acted on never got its
+// response back: this worker froze until the Tab5 dropped the link (5 s) or the 30 s GATT timeout
+// fired. An ATT client runs one request at a time, so a lost response blocks every later write
+// anyway: give up after kDashWriteTimeoutMs, drop the link and let discovery reconnect.
+// The limit is checked against DASH_RADIO write_resp_max_ms (longest answered write) on the bench.
+constexpr uint32_t kDashWriteTimeoutMs = 1500;
+StaticSemaphore_t s_wr_done_struct;
+volatile uint32_t s_wr_resp_max_ms = 0;  // longest write-to-response time of an answered write
+SemaphoreHandle_t s_wr_done = nullptr;
+volatile uint32_t s_wr_id = 0;   // the write the worker is waiting for (worker writes, host reads)
+volatile int s_wr_status = 0;
+volatile uint32_t s_wr_timeouts = 0;
+volatile uint32_t s_wr_answer_ms = 0;  // host-task time of the answer (excludes worker wake-up delay)
+// Consecutive write timeouts with no answered write between them. A peer that links but never
+// answers would otherwise cycle connect -> HELLO -> timeout -> drop forever, repeating the
+// connection set-up burst on core 0 (independent review, 6 Dec 2026): after kDashTimeoutStreak
+// the peer gets the same 30 s backoff as a refused identity.
+constexpr uint32_t kDashTimeoutStreak = 3;
+uint32_t s_wr_timeout_streak = 0;  // radio worker only
+int dash_write_cb(uint16_t, const ble_gatt_error* error, ble_gatt_attr*, void* arg) {
+  if (static_cast<uint32_t>(reinterpret_cast<uintptr_t>(arg)) != s_wr_id) return 0;  // abandoned write
+  s_wr_status = error != nullptr ? error->status : BLE_HS_EUNKNOWN;
+  s_wr_answer_ms = millis();
+  xSemaphoreGive(s_wr_done);
+  return 0;
+}
+bool dash_write(void* p, const uint8_t* bytes, size_t len) {
+  note_radio_core();  // radio worker
+  const DashWriteCtx& c = *static_cast<const DashWriteCtx*>(p);
+  if (c.chr == nullptr || !connection_is_current(c.generation) || s_wr_done == nullptr) return false;
+  xSemaphoreTake(s_wr_done, 0);  // clear a late answer to an abandoned write
+  const uint32_t id = s_wr_id + 1;
+  s_wr_id = id;
+  const uint32_t t0 = millis();
+  if (ble_gattc_write_flat(c.chr->getClient()->getConnHandle(), c.chr->getHandle(), bytes,
+                           static_cast<uint16_t>(len), dash_write_cb,
+                           reinterpret_cast<void*>(static_cast<uintptr_t>(id))) != 0) {
+    return false;
+  }
+  if (xSemaphoreTake(s_wr_done, pdMS_TO_TICKS(kDashWriteTimeoutMs)) == pdTRUE) {
+    const uint32_t took = s_wr_answer_ms - t0;
+    if (took > s_wr_resp_max_ms) s_wr_resp_max_ms = took;
+    s_wr_timeout_streak = 0;
+    return s_wr_status == 0;
+  }
+  s_wr_id = id + 1;  // a response that still arrives is ignored
+  s_wr_timeouts = s_wr_timeouts + 1;
+  if (++s_wr_timeout_streak >= kDashTimeoutStreak && s_client != nullptr) {
+    s_refused_addr = s_client->getPeerAddress();
+    s_refused_until_ms = millis() + 30000u;
+    s_refused_valid = true;
+    s_wr_timeout_streak = 0;
+  }
+  char line[96];
+  const int written = snprintf(line, sizeof(line), "[ble_remoted] write response timeout %lu ms gen=%lu -> disconnect\n",
+                               static_cast<unsigned long>(kDashWriteTimeoutMs),
+                               static_cast<unsigned long>(c.generation));
+  serial_print_formatted(line, written);
+  if (s_client != nullptr && s_client->isConnected()) s_client->disconnect();
+  return false;
+}
+void send_dashboard_records() {
+  portENTER_CRITICAL(&s_state_mux);
+  DashWriteCtx ctx = {s_rx_char, s_connection_generation};
+  const bool usable = s_connected && s_linked && s_rx_char != nullptr && s_peer_kind == PeerKind::Enc8;
+  portEXIT_CRITICAL(&s_state_mux);
+  // After a local disconnect the link flags clear only when onDisconnect arrives (up to the
+  // supervision timeout); a write in that window would fail, empty the ring and requeue full
+  // snapshots on every poll (review, 6 Dec 2026). The client knows at once.
+  if (!usable || s_client == nullptr || !s_client->isConnected()) return;
+  // Drain everything queued before sleeping again (the ring holds at most 32 records, so this is
+  // bounded); a short batch means the ring is empty or a write failed.
+  for (int batch = 0; batch < 4; ++batch) {
+    if (k1_fe_dash_tx_drain(ctx.generation, dash_write, &ctx) < 16) break;
+  }
+}
+#endif
 
 void queue_confirmed_modes(bool force) {
   const uint8_t pm = k1_confirmed_mode(false);
@@ -905,15 +1168,53 @@ void send_pending_confirmation() {
 }
 
 void ble_task(void*) {
+#ifdef K1_FE_DASHBOARD_V1
+  // Host bring-up may block: it runs here, never in the audio/main loop or the render task.
+  if (!NimBLEDevice::isInitialized() && !NimBLEDevice::init("K1-FE-DASH-RX")) {
+    Serial.println("[ble_remoted_diag] init ok=0 (NimBLE)");
+    s_task = nullptr;
+    vTaskDelete(nullptr);
+    return;
+  }
+  s_worker_core = xPortGetCoreID();
+  Serial.printf("[ble_remoted_diag] init ok=1 (NimBLE initialised on worker core=%d prio=%u)\n",
+                s_worker_core, static_cast<unsigned>(uxTaskPriorityGet(nullptr)));
+#endif
   NimBLEScan* scan = NimBLEDevice::getScan();
   scan->setScanCallbacks(&s_scan_cb, false);
   scan->setActiveScan(true);
+#ifdef K1_FE_DASHBOARD_V1
+  // The library default (interval/window 0) is the stack's full-duty scan, and every report runs in
+  // the core-0 host task beside audio. 40 ms of every 160 ms finds a 100 ms advertiser within a few
+  // intervals; duplicates are filtered and no results are stored (callbacks only).
+  scan->setInterval(160);
+  scan->setWindow(40);
+  scan->setDuplicateFilter(1);
+  scan->setMaxResults(0);
+  note_radio_core();
+#endif
   for (;;) {
     // This Core-1 task owns every remote characteristic operation. The audio
     // loop only publishes the next confirmation payload.
     emit_pending_link_down();
+#ifdef K1_FE_DASHBOARD_V1
+    send_dashboard_records();
+#else
     send_pending_confirmation();
+#endif
     publish_scan_active(scan->isScanning());
+#ifdef K1_FE_DASHBOARD_V1
+    if (s_radio_paused) {  // radio-off baseline: stop scanning, drop any link, then just sleep
+      if (scan->isScanning()) scan->stop();
+      if (s_client != nullptr && s_client->isConnected()) s_client->disconnect();
+      portENTER_CRITICAL(&s_target_mux);
+      s_have_target = false;
+      portEXIT_CRITICAL(&s_target_mux);
+      s_worker_loops = s_worker_loops + 1;
+      xSemaphoreTake(s_wake, pdMS_TO_TICKS(1000));
+      continue;
+    }
+#endif
     if (!s_linked && !s_connected) {
       if (!s_have_target) {
         if (!scan->isScanning()) {
@@ -943,7 +1244,14 @@ void ble_task(void*) {
         vTaskDelay(pdMS_TO_TICKS(800));
       }
     }
+#ifdef K1_FE_DASHBOARD_V1
+    // Block until there is work: queued records (the main loop gives s_wake), a scan hit or a
+    // disconnect. The timeout is housekeeping only (scan restart, link-down log).
+    s_worker_loops = s_worker_loops + 1;
+    xSemaphoreTake(s_wake, pdMS_TO_TICKS(s_linked ? 1000 : 250));
+#else
     vTaskDelay(pdMS_TO_TICKS(150));
+#endif
   }
 }
 
@@ -955,11 +1263,29 @@ void k1_ble_remoted_begin() {
                                    sizeof(QueuedControlRecord),
                                    s_cmd_queue_storage,
                                    &s_cmd_queue_struct);
+#ifdef K1_FE_DASHBOARD_V1
+  // Catalogue self-check first: a build the Tab5 contract does not describe never starts the radio.
+  // NimBLE itself is brought up on the radio task.
+  s_wake = xSemaphoreCreateBinaryStatic(&s_wake_struct);
+  s_wr_done = xSemaphoreCreateBinaryStatic(&s_wr_done_struct);
+  const bool init_ok = s_cmd_queue != nullptr && s_wake != nullptr && s_wr_done != nullptr && k1_fe_dash_init();
+  k1_fe_dash_set_wake(wake_worker);  // the main loop wakes the worker when records are queued
+#else
   const bool init_ok =
       NimBLEDevice::isInitialized() || NimBLEDevice::init("K1-Remoted-RX");
+#endif
   const BaseType_t task_result =
+#ifdef K1_FE_DASHBOARD_V1
+      // NimBLE init, discovery and synchronous writes run on this task: 6 KB, measured on the
+      // bench through DASH_RADIO stack_free_min_bytes. Core 0 with the radio stack; idle
+      // priority, below the audio main loop (loopTask, priority 1), so audio always preempts it.
+      // It runs while the loop blocks on I2S reads and its per-pass vTaskDelay(1).
+      init_ok ? xTaskCreatePinnedToCore(ble_task, "ble_remoted", 6144, nullptr,
+                                       tskIDLE_PRIORITY, &s_task, K1_DASH_RADIO_CORE)
+#else
       init_ok ? xTaskCreatePinnedToCore(ble_task, "ble_remoted", 4096, nullptr,
                                        1, &s_task, 1)
+#endif
               : pdFAIL;
   char line[96];
   int written = snprintf(
@@ -977,7 +1303,13 @@ void k1_ble_remoted_begin() {
   serial_print_formatted(line, written);
 }
 
-void k1_ble_remoted_poll(uint32_t /*now_ms*/) {
+void k1_ble_remoted_poll(uint32_t loop_now_ms) {
+#ifdef K1_FE_DASHBOARD_V1
+  k1_fe_dash_poll(loop_now_ms);  // session, FE reads and writes: main loop only
+  return;
+#else
+  (void)loop_now_ms;
+#endif
   k1_deck_state_tx_poll();
   if (!s_cmd_queue) {
     return;
@@ -1210,9 +1542,82 @@ void k1_ble_remoted_status() {
       static_cast<unsigned long>(k1_deck_state_tx_delta_queue_overflows()),
       static_cast<unsigned long>(k1_deck_state_tx_delta_queue_depth()));
   serial_print_formatted(line, written);
+#ifdef K1_FE_DASHBOARD_V1
+  const TaskHandle_t task = s_task;
+  char radio_line[288];
+  const int radio_written = snprintf(radio_line, sizeof(radio_line),
+                "DASH_RADIO: task=%u core=%d init_core=%d prio=%u stack_free_min_bytes=%lu worker_loops=%lu "
+                "radio_core_mask=0x%lx paused=%u link_up=%lu link_down=%lu connect_fail=%lu write_timeouts=%lu write_resp_max_ms=%lu\n",
+                task != nullptr ? 1U : 0U,
+                task != nullptr ? static_cast<int>(xTaskGetCoreID(task)) : -1, s_worker_core,
+                task != nullptr ? static_cast<unsigned>(uxTaskPriorityGet(task)) : 0U,
+                task != nullptr ? static_cast<unsigned long>(uxTaskGetStackHighWaterMark(task)) : 0UL,
+                static_cast<unsigned long>(s_worker_loops),
+                static_cast<unsigned long>(s_radio_core_mask), s_radio_paused ? 1U : 0U,
+                static_cast<unsigned long>(snapshot.link_up),
+                static_cast<unsigned long>(snapshot.link_down),
+                static_cast<unsigned long>(snapshot.connect_fail),
+                static_cast<unsigned long>(s_wr_timeouts), static_cast<unsigned long>(s_wr_resp_max_ms));
+  serial_print_formatted(radio_line, radio_written);
+  k1_fe_dash_status();
+#endif
 }
 
+#ifdef K1_FE_DASHBOARD_V1
+// :dash_tasks - every FreeRTOS task with its core affinity (-1 = none) and priority, then the
+// interrupt allocation table per CPU (radio IRQs must be on CPU 0). Read-only bench evidence.
+void k1_ble_remoted_tasks() {
+  static TaskStatus_t tasks[40];
+  uint32_t total = 0;
+  const UBaseType_t n = uxTaskGetSystemState(tasks, sizeof(tasks) / sizeof(tasks[0]), &total);
+  Serial.printf("DASH_TASKS: count=%u\n", static_cast<unsigned>(n));
+  for (UBaseType_t i = 0; i < n; ++i) {
+    const BaseType_t core = xTaskGetCoreID(tasks[i].xHandle);  // tskNO_AFFINITY when unpinned
+    Serial.printf("DASH_TASK: name=%s core=%d prio=%u base=%u stack_free=%lu\n", tasks[i].pcTaskName,
+                  core == tskNO_AFFINITY ? -1 : static_cast<int>(core),
+                  static_cast<unsigned>(tasks[i].uxCurrentPriority),
+                  static_cast<unsigned>(tasks[i].uxBasePriority),
+                  static_cast<unsigned long>(tasks[i].usStackHighWaterMark));
+  }
+  static char dump[3072];
+  FILE* f = fmemopen(dump, sizeof(dump) - 1, "w");
+  if (f != nullptr) {
+    esp_intr_dump(f);
+    const long len = ftell(f);
+    fclose(f);
+    dump[(len > 0 && len < static_cast<long>(sizeof(dump))) ? len : 0] = '\0';
+    Serial.println("DASH_IRQ_BEGIN");
+    Serial.print(dump);
+    Serial.println("DASH_IRQ_END");
+  }
+}
+#endif
+
 void k1_ble_remoted_proof(const char* cmd) {
+#ifdef K1_FE_DASHBOARD_V1
+  // Dashboard image: the link-drop proof and the task/IRQ evidence dump only (the others drive
+  // Deck16 / legacy queues).
+  if (cmd != nullptr && strcmp(cmd, "tasks") == 0) {
+    k1_ble_remoted_tasks();
+    return;
+  }
+  if (cmd != nullptr && strcmp(cmd, "loop_reset") == 0) {
+    k1_fe_dash_loop_reset();
+    Serial.println("DECK_PROOF: loop counters reset");
+    return;
+  }
+  if (cmd != nullptr && (strcmp(cmd, "radio_off") == 0 || strcmp(cmd, "radio_on") == 0)) {
+    s_radio_paused = strcmp(cmd, "radio_off") == 0;
+    wake_worker();
+    Serial.printf("DECK_PROOF: radio %s (no scan, no link while off; controller stays initialised)\n",
+                  s_radio_paused ? "OFF" : "ON");
+    return;
+  }
+  if (cmd == nullptr || strcmp(cmd, "disconnect") != 0) {
+    Serial.println("DECK_PROOF: usage disconnect|tasks|radio_off|radio_on|loop_reset (dashboard image)");
+    return;
+  }
+#endif
   if (cmd == nullptr) {
     Serial.println(
         "DECK_PROOF: usage disconnect|abort_snapshot|skip_rev|resnapshot|"

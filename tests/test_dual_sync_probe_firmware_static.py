@@ -758,10 +758,24 @@ def test_f2_remoted_gatt_write_remains_core1_and_status_is_allocation_free():
         remoted, "void onDisconnect(NimBLEClient*, int reason) override"
     )
     deferred_down = _function_body(remoted, "void emit_pending_link_down()")
-    # Two GATT writes by design:
+    # Two GATT writes by design in the dial/ENC8 lanes:
     # 1) send_pending_confirmation → rx_char (dial confirm CC)
     # 2) emit_enc8_absolute_sync → midi_chr (ENC8 absolute path sync; no Deck state GATT)
+    # The G02 Tab5 dashboard image only (K1_FE_DASHBOARD_V1) adds dash_write, called by the radio
+    # worker, which that image pins to core 0 (Captain, 5 Dec 2026: all radio on core 0). It is a
+    # write with response through ble_gattc_write_flat with a BOUNDED wait: NimBLE-C++
+    # writeValue(..., true) waits forever, and an unanswered write froze the worker for 5-30 s on
+    # the c6 bench (5 Dec 2026). On timeout it drops the link instead of waiting.
     assert remoted.count("writeValue(") == 2
+    dash = _function_body(remoted, "bool dash_write(void* p, const uint8_t* bytes, size_t len)")
+    assert "writeValue" not in dash
+    assert "ble_gattc_write_flat(" in dash
+    assert "xSemaphoreTake(s_wr_done, pdMS_TO_TICKS(kDashWriteTimeoutMs))" in dash
+    assert "portMAX_DELAY" not in dash and "BLE_NPL_TIME_FOREVER" not in dash
+    assert "s_client->disconnect()" in dash
+    assert "Serial.printf" not in dash
+    assert "constexpr uint32_t kDashWriteTimeoutMs = 1500;" in remoted
+    assert remoted.index("bool dash_write(") > remoted.index("#ifdef K1_FE_DASHBOARD_V1")
     assert "midi_chr->writeValue" in remoted
     assert "rx_char->writeValue" in send
     assert "send_pending_confirmation();" in task

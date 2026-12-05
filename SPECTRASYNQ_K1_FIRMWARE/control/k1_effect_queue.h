@@ -163,6 +163,20 @@ uint8_t  k1_queue_commit_quantise();
 void     k1_queue_set_commit_quantise(uint8_t mode);
 
 // --- Preset slots (file IO on the loop core only) ----------------------------
+// Fixed-width, little-endian stage-C8 metadata appended after the unchanged V1
+// slot records. Previous firmware reads the original slots and ignores the trailer.
+struct __attribute__((packed)) K1PairExtras {
+  float blend, wave_speed, top_contrast, bottom_contrast;
+  uint8_t top_look, bottom_look, streak, secondary_on;
+  uint8_t mixer_on, mixer_mode, spread, rotation, uniform, dual;
+};
+bool k1_preset_pair_save(uint8_t pair, bool top_secondary, const K1PairExtras& extras);
+uint32_t k1_queue_request_pair(const K1ChannelPreset& primary, const K1ChannelPreset& secondary,
+                               uint32_t now_ms);
+uint32_t k1_queue_frame_count();
+int k1_queue_pair_result(uint32_t sequence); // -1 superseded, 0 pending, 1 applied
+bool k1_preset_pair_extras(uint8_t pair, K1PairExtras* out);
+int k1_preset_pair_mask(); // -1 if the stored bank cannot be read
 bool k1_preset_slot_save(uint8_t slot_index, bool from_secondary);
 bool k1_preset_slot_get(uint8_t slot_index, K1ChannelPreset* out);
 bool k1_preset_slot_valid(uint8_t slot_index);

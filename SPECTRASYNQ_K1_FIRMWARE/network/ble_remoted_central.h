@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 // Start the BLE-MIDI central: spins a low-priority Core-1 task that scans for the
+// (G02 Tab5 dashboard image, K1_FE_DASHBOARD_V1: that task and all radio work run on core 0)
 // "SpectraSynq Remoted" knob, connects, and subscribes to its MIDI NOTIFY char.
 // Call once from setup(), under #ifdef K1_BLE_REMOTED.
 void k1_ble_remoted_begin();

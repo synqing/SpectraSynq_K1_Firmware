@@ -95,6 +95,8 @@ struct EffectiveTarget {   // consumer-published: what a channel is heading to
 ChannelDraft g_draft[2][2] = {};   // [producer core][channel]
 CommitMailbox g_mailbox = {};
 EffectiveTarget g_effective[2] = {};
+uint32_t g_last_taken_seq = 0;
+uint32_t g_frame_count = 0;
 uint32_t g_mailbox_seq = 0;
 
 #if defined(ARDUINO_ARCH_ESP32) && !defined(ESP_PLATFORM)
@@ -327,10 +329,35 @@ struct PresetSlot {
 
 PresetSlot g_slots[K1_PRESET_SLOT_COUNT] = {};
 bool g_slots_loaded = false;
+constexpr uint32_t pair_tag = 0x31465850; // PXF1
+struct __attribute__((packed)) PairTrailer {
+  uint32_t tag;
+  uint8_t valid;
+  K1PairExtras pairs[K1_PRESET_SLOT_COUNT / 2];
+  uint32_t crc;
+};
+PairTrailer g_pairs{};
+
+uint32_t pair_crc(const PairTrailer& v) {
+  uint32_t crc = 0xffffffffu;
+  const auto* bytes = reinterpret_cast<const uint8_t*>(&v);
+  for (size_t i = 0; i < offsetof(PairTrailer,crc); ++i) {
+    crc ^= bytes[i];
+    for (int j = 0; j < 8; ++j) crc = (crc >> 1) ^ ((0u - (crc & 1u)) & 0xedb88320u);
+  }
+  return ~crc;
+}
+bool valid_pair_extras(const K1PairExtras& x) {
+  return x.blend >= 0 && x.blend <= 1 && x.wave_speed >= 0 && x.wave_speed <= 240 &&
+    x.top_contrast >= 0 && x.top_contrast <= 10 && x.bottom_contrast >= 0 && x.bottom_contrast <= 10 &&
+    x.top_look <= 7 && (x.bottom_look <= 7 || x.bottom_look == 255) && x.streak <= 12 &&
+    x.secondary_on <= 1 && x.mixer_on <= 1 && x.mixer_mode <= 6 && x.spread <= 60 &&
+    x.rotation <= 2 && x.uniform <= 1 && x.dual <= 2;
+}
 
 // Encode fields individually to retain the existing file format (no struct padding).
 struct SlotBankBytes {
-  uint8_t bytes[8 + K1_PRESET_SLOT_COUNT * sizeof(PresetSlot)];
+  uint8_t bytes[8 + K1_PRESET_SLOT_COUNT * sizeof(PresetSlot) + sizeof(PairTrailer)];
   size_t used = 0;
 };
 
@@ -430,7 +457,7 @@ bool read_preset_record(File& file, PresetSlot& slot) {
   return true;
 }
 
-bool slots_write_file(uint8_t index, const PresetSlot& replacement) {
+bool slots_write_file(uint8_t index, const PresetSlot& replacement, const PresetSlot* second = nullptr, const K1PairExtras* extras = nullptr) {
   SlotBankBytes bank{};
   uint32_t magic = K1_PRESET_SLOTS_MAGIC;
   uint16_t version = K1_PRESET_SLOTS_VERSION;
@@ -440,8 +467,20 @@ bool slots_write_file(uint8_t index, const PresetSlot& replacement) {
   ok = ok && write_slot_bytes(bank, &version, sizeof(version));
   ok = ok && write_slot_bytes(bank, &slot_count, sizeof(slot_count));
   for (uint8_t i = 0; ok && i < K1_PRESET_SLOT_COUNT; i++) {
-    ok = write_preset_record(bank, i == index ? replacement : g_slots[i]);
+    ok = write_preset_record(bank, i == index ? replacement : (second && i == index + 1 ? *second : g_slots[i]));
   }
+  PairTrailer next = g_pairs;
+  const uint8_t pair = index / 2;
+  next.tag = pair_tag;
+  if (extras) {
+    next.valid |= 1u << pair;
+    next.pairs[pair] = *extras;
+  } else {
+    // A legacy single-slot edit creates a new pairing. Discard stale shared state.
+    next.valid &= ~(1u << pair);
+  }
+  next.crc = pair_crc(next);
+  if (next.valid) ok = ok && write_slot_bytes(bank,&next,sizeof(next));
   if (!ok) return false;
 
   K1FlashWriteGuard flash_guard;  // N1: park the render task for the whole flash write
@@ -466,7 +505,10 @@ bool slots_write_file(uint8_t index, const PresetSlot& replacement) {
     }
     staged.close();
   }
-  if (ok && LittleFS.rename(temp, K1_PRESET_SLOTS_FILE)) return true;
+  if (ok && LittleFS.rename(temp, K1_PRESET_SLOTS_FILE)) {
+    g_pairs = next;
+    return true;
+  }
   LittleFS.remove(temp);
   return false;
 }
@@ -478,7 +520,10 @@ bool slots_ensure_loaded() {
 
   File file = LittleFS.open(K1_PRESET_SLOTS_FILE, FILE_READ);
   if (!file) {
-    return !LittleFS.exists(K1_PRESET_SLOTS_FILE);
+    if (LittleFS.exists(K1_PRESET_SLOTS_FILE)) return false;
+    // The FS is mounted before the main loop. Cache the empty bank until a save.
+    g_slots_loaded = true;
+    return true;
   }
 
   uint32_t magic = 0;
@@ -498,10 +543,16 @@ bool slots_ensure_loaded() {
   for (uint8_t i = 0; ok && i < K1_PRESET_SLOT_COUNT; i++) {
     ok = read_preset_record(file, loaded[i]);
   }
-  file.close();
-  if (!ok) {
-    return false;
+  PairTrailer extras{};
+  if (ok && file.available()) {
+    ok = read_slot_bytes(file,&extras,sizeof(extras)) && !file.available() &&
+         extras.tag == pair_tag && extras.valid <= 31 && extras.crc == pair_crc(extras);
+    for (unsigned k=0;ok && k<K1_PRESET_SLOT_COUNT/2;++k)
+      if (extras.valid & (1u<<k)) ok = valid_pair_extras(extras.pairs[k]);
   }
+  file.close();
+  if (!ok) return false;
+  g_pairs = extras;
   for (uint8_t i = 0; i < K1_PRESET_SLOT_COUNT; i++) {
     g_slots[i] = loaded[i];
   }
@@ -646,6 +697,45 @@ static bool publish_armed_drafts(bool cued, uint32_t now_ms, uint8_t channel_mas
   return published;
 }
 
+uint32_t k1_queue_request_pair(const K1ChannelPreset& primary, const K1ChannelPreset& secondary,
+                               uint32_t now_ms) {
+  // One atomic publication; preserve a prior live transition, pending commit or staged edit.
+  auto* drafts = g_draft[producer_slot()];
+  if (drafts[0].armed || drafts[1].armed) return 0;
+  queue_lock();
+  uint32_t seq = 0;
+  if (!g_mailbox.pending && !g_effective[0].valid && !g_effective[1].valid) {
+    g_mailbox.preset[0] = primary;
+    g_mailbox.preset[1] = secondary;
+    g_mailbox.armed[0] = g_mailbox.armed[1] = true;
+    g_mailbox.request_ms = now_ms;
+    g_mailbox.cued = false;
+    if (++g_mailbox_seq == 0) ++g_mailbox_seq;
+    g_mailbox.seq = seq = g_mailbox_seq;
+    g_mailbox.pending = true;
+  }
+  queue_unlock();
+  return seq;
+}
+
+uint32_t k1_queue_frame_count() {
+  queue_lock();
+  const uint32_t count = g_frame_count;
+  queue_unlock();
+  return count;
+}
+
+int k1_queue_pair_result(uint32_t sequence) {
+  queue_lock();
+  int result = -1;
+  if (sequence && sequence == g_mailbox_seq) {
+    if (g_mailbox.pending || g_effective[0].valid || g_effective[1].valid) result = 0;
+    else if (g_last_taken_seq == sequence) result = 1;
+  }
+  queue_unlock();
+  return result;
+}
+
 bool k1_queue_request_commit(bool cued, uint32_t now_ms) {
   return publish_armed_drafts(cued, now_ms, (1u << K1Q_PRIMARY) | (1u << K1Q_SECONDARY));
 }
@@ -709,6 +799,40 @@ bool k1_preset_slot_save(uint8_t slot_index, bool from_secondary) {
   return true;
 }
 
+// Publish both saved channels in a single staged, verified bank replacement.
+bool k1_preset_pair_extras(uint8_t pair, K1PairExtras* out) {
+  if (!out || pair >= K1_PRESET_SLOT_COUNT / 2 || !slots_ensure_loaded() ||
+      !(g_pairs.valid & (1u << pair))) return false;
+  *out = g_pairs.pairs[pair];
+  return true;
+}
+bool k1_preset_pair_save(uint8_t pair, bool top_secondary, const K1PairExtras& extras) {
+  if (!valid_pair_extras(extras)) return false;
+  if (pair >= K1_PRESET_SLOT_COUNT / 2 || !slots_ensure_loaded()) return false;
+  const uint8_t first = pair * 2;
+  queue_lock();
+  if (g_mailbox.pending || g_effective[0].valid || g_effective[1].valid) {
+    queue_unlock();
+    return false;
+  }
+  const PresetSlot top{true, k1_queue_capture_live(top_secondary)};
+  const PresetSlot bottom{true, k1_queue_capture_live(!top_secondary)};
+  queue_unlock();
+  if (!slots_write_file(first, top, &bottom, &extras)) return false;
+  g_slots[first] = top;
+  g_slots[first + 1] = bottom;
+  g_slots_loaded = true;
+  return true;
+}
+
+int k1_preset_pair_mask() {
+  if (!slots_ensure_loaded()) return -1;
+  unsigned mask = 0;
+  for (unsigned pair = 0; pair < K1_PRESET_SLOT_COUNT / 2; ++pair)
+    if (g_slots[pair*2].valid && g_slots[pair*2+1].valid) mask |= 1u << pair;
+  return static_cast<int>(mask);
+}
+
 bool k1_preset_slot_get(uint8_t slot_index, K1ChannelPreset* out) {
   if (slot_index >= K1_PRESET_SLOT_COUNT || out == nullptr) {
     return false;
@@ -756,6 +880,7 @@ void k1_effect_queue_frame_tick(uint32_t now_ms) {
       bool took = false;
       queue_lock();
       if (g_mailbox.pending && g_mailbox.seq == peek_seq) {
+        g_last_taken_seq = peek_seq;
         taken = g_mailbox;  // consume-and-clear: one coherent operation
         g_mailbox.pending = false;
         g_mailbox.armed[K1Q_PRIMARY] = false;
@@ -790,6 +915,7 @@ void k1_effect_queue_frame_tick(uint32_t now_ms) {
   //    have landed, so a producer seeds from the target, never a half-applied
   //    or crossfade-overlaid live state.
   queue_lock();
+  ++g_frame_count;
   for (uint8_t ch = 0; ch < 2; ch++) {
     g_effective[ch].valid = (g_transition[ch].phase != K1Q_IDLE);
     if (g_effective[ch].valid) {
