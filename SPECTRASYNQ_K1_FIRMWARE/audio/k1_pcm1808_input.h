@@ -53,6 +53,8 @@ struct K1PcmCanonicalReadTiming {
 };
 void k1_pcm1808_take_canonical_samples(int16_t *out96, uint32_t t_now);
 K1PcmCanonicalReadTiming k1_pcm1808_last_canonical_read_timing();
+// The last hop at unity trim (96 samples, 16-bit equivalent of the 24-bit ADC). AFE2-S7.
+const int16_t *k1_pcm1808_last_unity_hop();
 #endif
 #if K1_PCM1808_SHADOW || K1_PCM1808_LINE_SWITCH
 void k1_pcm1808_shadow_drain();

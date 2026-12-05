@@ -31,7 +31,11 @@ static_assert(K1_LINE_PRESENCE_FLOOR > 0, "Line floor must never be zero");
 #endif
 static inline float k1_audio_presence_floor(float microphone_floor) {
 #if K1_PCM1808_LINE_SWITCH
-  if (k1_fe_audio_line_active()) return float(K1_LINE_PRESENCE_FLOOR);
+  // AFE2-S7 (5 Dec 2026): with the line noise bound on (:line_cfg=nf), presence on line-in is decided by the
+  // level envelope, which is offset-free and floored at that bound; this full-band raw-peak gate (Waveform
+  // Fast / Hybrid) would otherwise sit on the line's sub-110 Hz offset (idle full-band peak 8-15 canonical)
+  // and close on quiet music (-20 dB file gain: hop peaks ~10-27). G02 sweep, 5 Dec 2026.
+  if (k1_fe_audio_line_active()) return (k1_fe_line_nf > 0.0f) ? 0.0f : float(K1_LINE_PRESENCE_FLOOR);
 #endif
   return microphone_floor;
 }

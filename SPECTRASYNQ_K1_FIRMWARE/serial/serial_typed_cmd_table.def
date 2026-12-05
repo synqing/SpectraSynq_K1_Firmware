@@ -270,6 +270,10 @@ SERIAL_TYPED_CMD("fe_status", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("pd_status", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
 SERIAL_TYPED_CMD("pd_nvm_write", serial_typed_wrap_fe_board, SC_TYPED_ONLY, CMD_PERSISTS)
 SERIAL_TYPED_CMD("audio_src", serial_typed_wrap_fe_board, SC_TYPED_ONLY, CMD_DISRUPTIVE)
+SERIAL_TYPED_CMD("line_floor", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
+SERIAL_TYPED_CMD("line_hpf", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
+SERIAL_TYPED_CMD("line_abs_floor", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
+SERIAL_TYPED_CMD("line_cfg", serial_typed_wrap_fe_board, SC_TYPED_ONLY, 0)
 #endif
 #ifdef K1_AB_BENCH_V1
 // A/B bench (k1_ab_bench_serial.cpp): routed on secondaryMode, never saved.

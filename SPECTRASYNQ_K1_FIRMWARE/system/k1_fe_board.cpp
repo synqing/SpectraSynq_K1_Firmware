@@ -8,6 +8,8 @@
 #include <string.h>
 
 #include "k1_pcm1808_input.h"
+#include "../audio/k1_afe2.h"  // AFE2-S7 line meter floors (:line_cfg)
+#include <math.h>
 #ifdef K1_FE_BOARD_GX
 #include <atomic>
 #include "k1_fe_gx_power_policy.h"
@@ -733,6 +735,30 @@ bool k1_fe_audio_line_hop_begin(bool hold_mic) {
 
 bool k1_fe_audio_line_active() { return s_line_active; }
 
+float k1_fe_line_env_floor = K1_FE_LINE_ENV_FLOOR_DEFAULT;
+bool k1_fe_line_hpf = (K1_FE_LINE_HPF_DEFAULT != 0);
+bool k1_fe_line_abs_floor = (K1_FE_LINE_ABS_FLOOR_DEFAULT != 0);
+// Defaults = the AFE2-S7 settings tested on the G02 board, 5 Dec 2026 (render traces, three tracks x
+// 0/-10/-20 dB: docs/forensics/runtime-evidence/20261205-line-in-afe2-s7/). :line_cfg=<key>,0 restores the old line path.
+bool k1_fe_line_fullres = (K1_FE_LINE_S7_DEFAULT != 0);
+bool k1_fe_line_afe = (K1_FE_LINE_S7_DEFAULT != 0);
+bool k1_fe_line_meter_sil = (K1_FE_LINE_S7_DEFAULT != 0);
+bool k1_fe_line_tel = false;
+// Tension (2) by default with the S7 front end: Captain's pick 5 Dec 2026 ("Flip it, all waveform modes"),
+// G02 render traces (evidence README: tens_tel; Loreen 0 / -20 dB: section r +0.84 / +0.79, breakdown held at the edges,
+// the return released toward the middle).
+uint8_t k1_fe_line_level = (K1_FE_LINE_S7_DEFAULT != 0) ? 2 : 0;
+float k1_fe_line_nf = (K1_FE_LINE_S7_DEFAULT != 0) ? 0.5f : 0.0f;
+
+static void k1_fe_line_cfg_status() {
+  USBSerial.printf("[FELINECFG] fullres=%d afe=%d sil=%d tel=%d level=%d amin=%.1f sil_in=%.1f sil_out=%.1f k=%.4f "
+                   "nf=%.2f (levels: counts rms at unity trim, nf canonical counts; RAM only, reboot returns the build defaults)\n",
+                   k1_fe_line_fullres ? 1 : 0, k1_fe_line_afe ? 1 : 0, k1_fe_line_meter_sil ? 1 : 0,
+                   k1_fe_line_tel ? 1 : 0, (int)k1_fe_line_level, (double)sqrtf(k1_afe2_line_anchor_min),
+                   (double)sqrtf(k1_afe2_line_sil_enter), (double)sqrtf(k1_afe2_line_sil_exit),
+                   (double)k1_afe2_line_spec_k, (double)k1_fe_line_nf);
+}
+
 static void k1_fe_status() {
 #ifdef K1_FE_BOARD_GX
   USBSerial.printf("[FESTATUS] profile=Gx fe_board=%d i2c_ready=%d vbus_protected_pg=%d "
@@ -753,11 +779,14 @@ static void k1_fe_status() {
                    s_board ? digitalRead(K1_FE_LED_PG_B_PIN) : -1,
                    s_board ? digitalRead(K1_FE_PD_FAULT_N_PIN) : -1);
 #endif
-  USBSerial.printf("[FESTATUS] source=%s override=%s jack=%s pcm1808_gate=%s\n",
+  USBSerial.printf("[FESTATUS] source=%s override=%s jack=%s pcm1808_gate=%s line_floor=%.2f line_hpf=%d "
+                   "line_abs_floor=%d\n",
                    s_line_active ? "line" : "mic",
                    s_override == K1_FE_SRC_LINE ? "line" : s_override == K1_FE_SRC_MIC ? "mic" : "auto",
                    s_board ? (s_jack_stable ? "in" : "out") : "n/a",
-                   k1_pcm1808_clock_gate_pass() ? "PASS" : "FAIL");
+                   k1_pcm1808_clock_gate_pass() ? "PASS" : "FAIL", (double)k1_fe_line_env_floor,
+                   k1_fe_line_hpf ? 1 : 0, k1_fe_line_abs_floor ? 1 : 0);
+  k1_fe_line_cfg_status();
 #ifndef K1_FE_BOARD_GX
   if (s_latched_off) {
     USBSerial.println("[FESTATUS] power=LATCHED_OFF (20 V input unstable; replug to retry)");
@@ -792,6 +821,84 @@ bool k1_fe_board_dispatch(const char *command_type, char *command_data) {
     return true;
   }
 #endif
+  if (strcmp(command_type, "line_floor") == 0) {
+    char *end = nullptr;
+    const long pct = strtol(command_data, &end, 10);
+    if (end == command_data || *end != 0 || pct < 0 || pct > 95) {
+      USBSerial.println("[FELINE] usage: line_floor=<0..95> (percent of the 2 s line peak follower; 0 = no floor)");
+      return true;
+    }
+    k1_fe_line_env_floor = (float)pct / 100.0f;
+    USBSerial.printf("[FELINE] line_floor=%.2f (RAM only; reboot returns %.2f)\n",
+                     (double)k1_fe_line_env_floor, (double)K1_FE_LINE_ENV_FLOOR_DEFAULT);
+    return true;
+  }
+  if (strcmp(command_type, "line_hpf") == 0 || strcmp(command_type, "line_abs_floor") == 0) {
+    const bool hpf = command_type[5] == 'h';
+    if ((command_data[0] != '0' && command_data[0] != '1') || command_data[1] != 0) {
+      USBSerial.printf("[FELINE] usage: %s=0|1\n", command_type);
+      return true;
+    }
+    (hpf ? k1_fe_line_hpf : k1_fe_line_abs_floor) = command_data[0] == '1';
+    USBSerial.printf("[FELINE] %s=%d (RAM only; reboot returns %d)\n", command_type,
+                     (hpf ? k1_fe_line_hpf : k1_fe_line_abs_floor) ? 1 : 0,
+                     hpf ? K1_FE_LINE_HPF_DEFAULT : K1_FE_LINE_ABS_FLOOR_DEFAULT);
+    return true;
+  }
+  if (strcmp(command_type, "line_cfg") == 0) {
+    char key[12] = {0};
+    const char *comma = strchr(command_data, ',');
+    const size_t klen = comma ? (size_t)(comma - command_data) : strlen(command_data);
+    if (klen == 0 || klen >= sizeof(key)) {
+      USBSerial.println("[FELINECFG] usage: line_cfg=status | fullres,0|1 | afe,0|1 | sil,0|1 | tel,0|1 | level,0|1|2 | "
+                        "amin,<rms> | sil_in,<rms> | sil_out,<rms> | k,<value> | nf,<counts>");
+      return true;
+    }
+    memcpy(key, command_data, klen);
+    if (strcmp(key, "status") == 0) {
+      k1_fe_line_cfg_status();
+      return true;
+    }
+    char *end = nullptr;
+    const float v = comma ? strtof(comma + 1, &end) : 0.0f;
+    if (!comma || end == comma + 1 || *end != 0 || !(v >= 0.0f) || v > 32767.0f) {
+      USBSerial.printf("[FELINECFG] bad value for %s\n", key);
+      return true;
+    }
+    bool *flag = strcmp(key, "fullres") == 0 ? &k1_fe_line_fullres
+               : strcmp(key, "afe") == 0     ? &k1_fe_line_afe
+               : strcmp(key, "sil") == 0     ? &k1_fe_line_meter_sil
+               : strcmp(key, "tel") == 0     ? &k1_fe_line_tel
+                                             : nullptr;
+    if (strcmp(key, "level") == 0) {
+      if (v != 0.0f && v != 1.0f && v != 2.0f) {
+        USBSerial.println("[FELINECFG] level takes 0, 1 or 2");
+        return true;
+      }
+      k1_fe_line_level = (uint8_t)v;
+    } else if (flag != nullptr) {
+      if (v != 0.0f && v != 1.0f) {
+        USBSerial.printf("[FELINECFG] %s takes 0 or 1\n", key);
+        return true;
+      }
+      *flag = (v == 1.0f);
+    } else if (strcmp(key, "amin") == 0 && v > 0.0f) {
+      k1_afe2_line_anchor_min = v * v;
+    } else if (strcmp(key, "sil_in") == 0 && v > 0.0f) {
+      k1_afe2_line_sil_enter = v * v;
+    } else if (strcmp(key, "sil_out") == 0 && v > 0.0f) {
+      k1_afe2_line_sil_exit = v * v;
+    } else if (strcmp(key, "nf") == 0) {
+      k1_fe_line_nf = v;
+    } else if (strcmp(key, "k") == 0 && v > 0.0f) {
+      k1_afe2_line_spec_k = v;
+    } else {
+      USBSerial.printf("[FELINECFG] unknown key or zero value: %s\n", key);
+      return true;
+    }
+    k1_fe_line_cfg_status();
+    return true;
+  }
   if (strcmp(command_type, "audio_src") == 0) {
     if (strcmp(command_data, "auto") == 0) {
       s_override = K1_FE_SRC_AUTO;

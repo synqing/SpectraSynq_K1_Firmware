@@ -15,11 +15,16 @@ struct K1GdftLane4ExactState {
   uint16_t block_size;
   int32_t q1;
   int32_t q2;
+  // AFE2-S7 (5 Dec 2026): left shift applied to each input sample before the recurrence's ">> 6".
+  // 0 (the zero-initialised default) = the production kernel unchanged; the FE line-in path sets 4 so a
+  // quiet line source keeps its low bits (k1_afe2.h, k1_gdft_input_shl).
+  uint8_t in_shl;
 };
 
 static inline __attribute__((always_inline)) void k1_gdft_lane4_exact_step(
     K1GdftLane4ExactState &state,
     int32_t sample) {
+  sample <<= state.in_shl;
   int64_t mult = (int64_t)state.coeff_q14 * (int64_t)state.q1;
   int64_t q0_64 = ((int64_t)sample >> 6) + (mult >> 14) - (int64_t)state.q2;
   K1_GDFT_LANE4_Q0_OBSERVE(q0_64);

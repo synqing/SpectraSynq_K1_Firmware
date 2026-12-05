@@ -85,7 +85,7 @@ __all__ = [
 
 TYPED_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_typed_cmd_table.def"
 BARE_DEF_PATH = "SPECTRASYNQ_K1_FIRMWARE/serial/serial_cmd_table.def"
-TYPED_DEF_BLOB_SHA = "4b123071db31be4e93e2b897aeff554f5481033e"  # 2026-11-27: + bloom_colour (K1_BLOOM_HYBRID_V1, RAM only); 2026-11-26: + hoplog_arm/hoplog_status/hoplog_dump/bloom_ref (K1_BLOOM_REF_PROBE_V1) and bloom_fix (K1_BLOOM_HYBRID_V1), bench env k1_s31_zero_bench_bloomlab only
+TYPED_DEF_BLOB_SHA = "b76da29412e6a5426cc853df64017c41a53d9171"  # 2026-12-05: + line_floor/line_hpf/line_abs_floor/line_cfg (K1_FE_BOARD_V1, AFE2-S7 line-in front end, RAM only); 2026-11-27: + bloom_colour (K1_BLOOM_HYBRID_V1, RAM only); 2026-11-26: + hoplog_arm/hoplog_status/hoplog_dump/bloom_ref (K1_BLOOM_REF_PROBE_V1) and bloom_fix (K1_BLOOM_HYBRID_V1), bench env k1_s31_zero_bench_bloomlab only
 BARE_DEF_BLOB_SHA = "c0a494d45e0317aff62f44b63ddff7cdc604d721"  # 2026-11-10: vp_out_test row gated by ENABLE_VP_PROBE_CMD (classification unchanged)
 
 # --------------------------------------------------------------------------
@@ -321,6 +321,10 @@ FLAG_CLEAN_COMMANDS = frozenset({
     "response_gain",
     "bloom_fix",    # 2026-11-26 Bloom Hybrid bench switch (K1_BLOOM_HYBRID_V1), RAM only
     "bloom_colour", # 2026-11-27 Bloom note-novelty bench switch (K1_BLOOM_HYBRID_V1), RAM only
+    "line_floor",   # 2026-12-04 FE line-in peak-envelope floor (K1_FE_BOARD_V1), RAM only
+    "line_hpf",     # 2026-12-04 FE line-in peak measured above the lowest GDFT bin (K1_FE_BOARD_V1), RAM only
+    "line_abs_floor",  # 2026-12-04 FE line-in floor kept at the line noise bound (K1_FE_BOARD_V1), RAM only
+    "line_cfg",     # 2026-12-05 FE line-in front end switches and line meter floors (AFE2-S7, K1_FE_BOARD_V1), RAM only
     "bloom_ref",    # 2026-11-26 Bloom reference probe (K1_BLOOM_REF_PROBE_V1), RAM only
     "hoplog_arm",
     "hoplog_dump",

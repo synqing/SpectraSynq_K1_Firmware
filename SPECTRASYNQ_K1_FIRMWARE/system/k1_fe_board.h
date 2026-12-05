@@ -114,6 +114,62 @@ bool k1_fe_audio_line_hop_begin(bool hold_mic);
 // The value latched by the last k1_fe_audio_line_hop_begin().
 bool k1_fe_audio_line_active();
 
+// Line-in peak envelope (4 Dec 2026, k1_audio_ingress.h). The microphone tail subtracts its noise
+// floor (SSL) before normalising; line-in did not, and also carries full sub-bass, so its level
+// never fell below ~0.75 and Waveform Tempo's picture stayed at
+// the strip ends and moved outward at a drop (G02 render traces, 4 Dec 2026). RAM only; a reboot
+// returns these defaults.
+//   :line_floor=<0..95>   floor as a percent of the 2 s line peak follower; 0 = no floor
+//   :line_hpf=0|1         hop peak measured above the lowest GDFT bin (NOTE_OFFSET-derived)
+//   :line_abs_floor=0|1   floor never below the line noise bound (hides idle hiss; darkens
+//                         music at a low source volume)
+#ifndef K1_FE_LINE_ENV_FLOOR_DEFAULT
+#define K1_FE_LINE_ENV_FLOOR_DEFAULT 0.30f  // with the two-stage high-pass, closest to the microphone (G02, 4 Dec)
+#endif
+#ifndef K1_FE_LINE_HPF_DEFAULT
+#define K1_FE_LINE_HPF_DEFAULT 1
+#endif
+#ifndef K1_FE_LINE_ABS_FLOOR_DEFAULT
+#define K1_FE_LINE_ABS_FLOOR_DEFAULT 0
+#endif
+extern float k1_fe_line_env_floor;
+extern bool k1_fe_line_hpf;
+extern bool k1_fe_line_abs_floor;
+
+// AFE2-S7 line-in front end (5 Dec 2026). RAM only; a reboot returns the build defaults
+// (K1_FE_LINE_S7_DEFAULT). Every switch at 0 (and nf 0) is the line path exactly as it was before this change. Units of the levels: counts RMS of the PCM1808 hop at
+// unity trim (24-bit full scale -> 32767).
+//   :line_cfg=status
+//   :line_cfg=fullres,0|1  the spectrum analyser reads the unity-trim hop instead of the 1/16 canonical
+//                          one (waveform[], level envelope, VU and drawing keep the canonical counts)
+//   :line_cfg=afe,0|1      the line meter is applied: how_much on output brightness (AFE2 stage 1); with
+//                          fullres on, also the one spectrum gain (stage 4) in place of the broadband AGC
+//   :line_cfg=sil,0|1      silence from the line meter's quiet flag (stage 2) plus SILENCE_DWELL_MS,
+//                          instead of the fixed canonical-count test (K1_LINE_PRESENCE_FLOOR)
+//   :line_cfg=tel,0|1      1 Hz [LINEAFE] line meter telemetry while line-in owns the hop
+//   :line_cfg=amin,<rms> | sil_in,<rms> | sil_out,<rms> | k,<value>   the line meter's own floors and scale
+//   :line_cfg=nf,<canonical counts>   the level envelope's line noise bound (see k1_fe_line_nf below)
+// 1: line-in boots with the AFE2-S7 front end (fullres, afe, sil on; nf 0.5; the line meter's floors in
+// k1_afe2.h). 0: line-in boots on the path before AFE2-S7. On by default only for the G02 bench image
+// (k1_fe_s31_ws2812), where the floors were measured (one source, one Mac volume, 5 Dec 2026); other FE
+// envs keep the old path until measured on their own hardware.
+#ifndef K1_FE_LINE_S7_DEFAULT
+#if defined(K1_FE_S31_WS2812_V1)
+#define K1_FE_LINE_S7_DEFAULT 1
+#else
+#define K1_FE_LINE_S7_DEFAULT 0
+#endif
+#endif
+extern bool k1_fe_line_fullres;
+extern bool k1_fe_line_afe;
+extern bool k1_fe_line_meter_sil;
+extern bool k1_fe_line_tel;
+// :line_cfg=level,0|1|2  0 = envelope; 1 = envelope x how_much; 2 = tension (k1_audio_ingress.h)
+extern uint8_t k1_fe_line_level;
+// :line_cfg=nf,<canonical counts>  0 = off. With the floor on (line_floor > 0): the level envelope's absolute
+// floor is this line noise bound above 110 Hz and the envelope peak comes from the unity hop (k1_audio_ingress.h).
+extern float k1_fe_line_nf;
+
 #ifdef K1_FE_BOARD_GX
 // One atomic request token covers both LED edges. The low 16 bits are the
 // estimated LED allowance; the high bits identify a particular request.

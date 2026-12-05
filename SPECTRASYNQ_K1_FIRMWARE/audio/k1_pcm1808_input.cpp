@@ -549,8 +549,17 @@ K1PcmCanonicalReadTiming k1_pcm1808_last_canonical_read_timing() {
   return s_canon_read_timing;
 }
 
+// AFE2-S7 (5 Dec 2026): the hop at unity trim (24-bit full scale -> 32767), written with the canonical
+// hop. The canonical trim (K1_PCM1808_CANON_TRIM_Q15) keeps waveform[] in the counts the level, VU and
+// drawing paths were tuned on; the spectrum analyser drops 6 bits (sample >> 6), so at a quiet source the
+// trimmed hop reaches it as 0/-1 (desk model, docs/forensics/runtime-evidence/20261205-line-in-afe2-s7/PREDICTIONS.md).
+// The unity hop lets the analyser and the line meter keep those bits. Zeroed whenever out96 is.
+static int16_t s_unity_hop[96] = {};
+const int16_t *k1_pcm1808_last_unity_hop() { return s_unity_hop; }
+
 void k1_pcm1808_take_canonical_samples(int16_t *out96, uint32_t t_now) {
   (void)t_now;
+  memset(s_unity_hop, 0, sizeof(s_unity_hop));
   s_canon_read_timing = {};
   s_canon_read_timing.frames_requested = (uint32_t)K1_PCM_HOP_FRAMES;
   if (!s_gate_pass) {
@@ -611,6 +620,7 @@ void k1_pcm1808_take_canonical_samples(int16_t *out96, uint32_t t_now) {
   s_src_out += 96;
   for (int i = 0; i < 96; i++) {
     int32_t v = (int32_t)lrintf(outf[i]);
+    s_unity_hop[i] = k1_pcm1808_s24_to_s16(v);  // AFE2-S7: same hop before the canonical trim
     v = k1_pcm1808_apply_canon_trim(v);
     out96[i] = k1_pcm1808_s24_to_s16(v);
     const int32_t a = (out96[i] < 0) ? -(int32_t)out96[i] : (int32_t)out96[i];

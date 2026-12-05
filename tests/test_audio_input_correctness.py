@@ -43,6 +43,7 @@ def test_line_silence_dwell_wake_reset_and_wrap(tmp_path):
     #include <assert.h>
     bool line_active = false;
     bool k1_fe_audio_line_active() { return line_active; }
+    float k1_fe_line_nf = 0.0f;  // AFE2-S7 line noise bound off: the fixed line floor applies
     int main() {
       static_assert(K1_LINE_PRESENCE_FLOOR == 13, "B489 lit post-stop canonical floor");
       assert(k1_audio_presence_floor(108.0f) == 108.0f);

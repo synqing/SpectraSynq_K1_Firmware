@@ -21,10 +21,14 @@ void k1_afe2_init(K1Afe2State& st, float sample_rate_hz) {
   st.b2 = st.b0;
   st.a1 = -2.0f * cw / a0;
   st.a2 = (1.0f - alpha) / a0;
+  st.anchor_min = K1_AFE2_ANCHOR_MIN;
+  st.sil_enter = K1_AFE2_SILENCE_ENTER;
+  st.sil_exit = K1_AFE2_SILENCE_EXIT;
+  st.spec_k = K1_AFE2_SPEC_K;
   st.z1 = 0.0f;
   st.z2 = 0.0f;
   st.section = 0.0f;
-  st.anchor = K1_AFE2_ANCHOR_MIN;
+  st.anchor = st.anchor_min;
   st.quiet_s = 0.0f;
   st.how_much = 1.0f;
   st.sample_rate_hz = sample_rate_hz;
@@ -34,7 +38,7 @@ void k1_afe2_init(K1Afe2State& st, float sample_rate_hz) {
   st.section_quiet = 0.0f;
   st.a_q_release = 0.0f;
   st.quiet = false;
-  st.section_mean = K1_AFE2_ANCHOR_MIN;
+  st.section_mean = st.anchor_min;
   st.a_m = 0.0f;
 }
 
@@ -85,7 +89,7 @@ float k1_afe2_process_hop(K1Afe2State& st, const int16_t* raw, uint16_t count, f
     if (st.fast && st.section > K1_AFE2_FAST_EXIT_RATIO * st.anchor) st.fast = false;
     st.anchor += (st.fast ? st.a_a_fast : st.a_a_slow) * (st.section - st.anchor);
   }
-  if (!(st.anchor >= K1_AFE2_ANCHOR_MIN)) st.anchor = K1_AFE2_ANCHOR_MIN;
+  if (!(st.anchor >= st.anchor_min)) st.anchor = st.anchor_min;
 
   if (!(gamma >= 0.0f)) gamma = 0.0f;
   if (gamma > 2.0f) gamma = 2.0f;
@@ -105,7 +109,7 @@ float k1_afe2_process_hop(K1Afe2State& st, const int16_t* raw, uint16_t count, f
   if (h > 1.0f) h = 1.0f;
   st.how_much = h;
   st.section_quiet += ((e > st.section_quiet) ? st.a_s_attack : st.a_q_release) * (e - st.section_quiet);
-  st.quiet = st.quiet ? (st.section_quiet < K1_AFE2_SILENCE_EXIT) : (st.section_quiet < K1_AFE2_SILENCE_ENTER);
+  st.quiet = st.quiet ? (st.section_quiet < st.sil_exit) : (st.section_quiet < st.sil_enter);
   if (!st.quiet) st.section_mean += st.a_m * (e - st.section_mean);   // stage 4: held while quiet
   return h;
 }

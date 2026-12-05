@@ -577,19 +577,47 @@ void acquire_sample_chunk(uint32_t t_now) {
       // from the state the P6 line build always ran in.
       silence = false;
       silent_scale = 1.0f;
+#if K1_AFE2_V1
+      // AFE2-S7: the analyser's history still holds microphone samples (x8 input gain); with the line input
+      // shift (k1_gdft_input_shl = 4) they would be read 16x larger for ~0.3 s (G02 idle trace idle_g_m14, docs/forensics/runtime-evidence/20261205-line-in-afe2-s7:
+      // Spectrum River lit 1.7 s at the switch). Start line-in from an empty history.
+      if (k1_fe_line_fullres) memset(sample_window, 0, sizeof(sample_window));
+#endif
     } else {
       k1_fe_line_follower = max_waveform_val_follower;
+#if K1_AFE2_V1
+      k1_gdft_input_shl = 0;   // back to the microphone: the analyser's production input (AFE2-S7)
+#endif
       max_waveform_val_follower = k1_fe_mic_follower;
     }
     k1_fe_line_prev = k1_fe_line;
   }
   if (k1_fe_line) {
 #endif
-#if K1_PCM1808_LINE_SWITCH && K1_AFE2_V1
-  k1_afe2_metered = false;   // line-in owns this hop: no AFE2 meter on it until stage 7
-#endif
   int16_t pcm_hop[96];
   k1_pcm1808_take_canonical_samples(pcm_hop, t_now);
+#if K1_PCM1808_LINE_SWITCH && K1_AFE2_V1
+  // AFE2-S7 (5 Dec 2026): line-in's own meter, on the unity-trim hop (k1_afe2.h, "line-in meter"). It
+  // always runs while line-in owns the hop (measurement); it reaches the light only with :line_cfg=afe,1.
+  // With afe off, line-in is not metered, exactly as before stage 7.
+  {
+    if (!k1_afe2_line_ready) {
+      k1_afe2_init(k1_afe2_line, (float)CONFIG.SAMPLE_RATE);
+      k1_afe2_line.anchor = k1_afe2_line_anchor_min;
+      k1_afe2_line.section_mean = k1_afe2_line_anchor_min;
+      k1_afe2_line_ready = true;
+    }
+    k1_afe2_line.anchor_min = k1_afe2_line_anchor_min;
+    k1_afe2_line.sil_enter = k1_afe2_line_sil_enter;
+    k1_afe2_line.sil_exit = k1_afe2_line_sil_exit;
+    k1_afe2_line.spec_k = k1_afe2_line_spec_k;
+    k1_afe2_process_hop(k1_afe2_line, k1_pcm1808_last_unity_hop(), 96u, k1_afe2_gamma, k1_afe2_floor);
+    // Applied only with the analyser on the unity hop too: stage 4's gain is K / sqrt(M) with M in the
+    // meter's units, so the spectrum must be in the same units. afe without fullres changes nothing.
+    k1_afe2_src = &k1_afe2_line;
+    k1_afe2_metered = k1_fe_line_afe && k1_fe_line_fullres;
+  }
+#endif
   const K1PcmCanonicalReadTiming pcm_read = k1_pcm1808_last_canonical_read_timing();
   k1_audio_capture_timing.read_return_us = (uint32_t)pcm_read.ready_us;
   if (pcm_read.status == 0) {
@@ -618,7 +646,62 @@ void acquire_sample_chunk(uint32_t t_now) {
 #endif
   k1_audio_commit_canonical_frame(pcm_hop, t_now);
 #if K1_PCM1808_LINE_SWITCH
-  silence = k1_line_silence_update(k1_fe_line_silence, pcm_hop, 96u, t_now, SILENCE_DWELL_MS);
+  {
+    const bool fixed_silence = k1_line_silence_update(k1_fe_line_silence, pcm_hop, 96u, t_now, SILENCE_DWELL_MS);
+#if K1_AFE2_V1
+    // AFE2-S7: with :line_cfg=sil,1 silence is the line meter's quiet flag held for SILENCE_DWELL_MS
+    // (the microphone's stage-2 rule, on line-measured floors). The fixed test keeps running so a switch
+    // back finds its state current.
+    static uint32_t s_line_quiet_since_ms = 0;
+    static bool s_line_quiet_pending = false;
+    if (k1_afe2_line_ready && k1_afe2_line.quiet) {
+      if (!s_line_quiet_pending) {
+        s_line_quiet_pending = true;
+        s_line_quiet_since_ms = t_now;
+      }
+    } else {
+      s_line_quiet_pending = false;
+    }
+    const bool meter_silence = s_line_quiet_pending && (uint32_t)(t_now - s_line_quiet_since_ms) >= SILENCE_DWELL_MS;
+    silence = k1_fe_line_meter_sil ? meter_silence : fixed_silence;
+    if (k1_fe_line_tel) {
+      static uint32_t s_tel_ms = 0;
+      static double s_can_sq = 0.0, s_uni_sq = 0.0;
+      static uint32_t s_tel_n = 0, s_sil_hops = 0, s_hops = 0;
+      static float s_pk_sum = 0.0f, s_pk_max = 0.0f;
+      s_pk_sum += k1_line_env_peak;
+      if (k1_line_env_peak > s_pk_max) s_pk_max = k1_line_env_peak;
+      const int16_t *u = k1_pcm1808_last_unity_hop();
+      for (int i = 0; i < 96; i++) {
+        s_can_sq += (double)pcm_hop[i] * (double)pcm_hop[i];
+        s_uni_sq += (double)u[i] * (double)u[i];
+      }
+      s_tel_n += 96u;
+      s_hops++;
+      if (silence) s_sil_hops++;
+      if ((uint32_t)(t_now - s_tel_ms) >= 1000u) {
+        s_tel_ms = t_now;
+        USBSerial.printf("[LINEAFE] t=%lu can=%.2f uni=%.1f S=%.1f A=%.1f how=%.3f Sq=%.1f quiet=%d M=%.1f "
+                         "mag=%.4f sgain=%.5f sil=%u/%u fixed_sil=%d wps=%.3f met=%d fullres=%d afe=%d "
+                         "pk=%.2f pkmax=%.2f\n",
+                         (unsigned long)t_now, sqrt(s_can_sq / s_tel_n), sqrt(s_uni_sq / s_tel_n),
+                         (double)sqrtf(k1_afe2_line.section), (double)sqrtf(k1_afe2_line.anchor),
+                         (double)k1_afe2_line.how_much, (double)sqrtf(k1_afe2_line.section_quiet),
+                         k1_afe2_line.quiet ? 1 : 0, (double)sqrtf(k1_afe2_line.section_mean),
+                         (double)k1_afe2_last_mean_mag, (double)k1_afe2_spec_gain(k1_afe2_line),
+                         (unsigned)s_sil_hops, (unsigned)s_hops, fixed_silence ? 1 : 0,
+                         (double)float(waveform_peak_scaled), k1_afe2_metered ? 1 : 0,
+                         k1_fe_line_fullres ? 1 : 0, k1_fe_line_afe ? 1 : 0,
+                         (double)(s_hops ? s_pk_sum / (float)s_hops : 0.0f), (double)s_pk_max);
+        s_pk_sum = s_pk_max = 0.0f;
+        s_can_sq = s_uni_sq = 0.0;
+        s_tel_n = s_sil_hops = s_hops = 0;
+      }
+    }
+#else
+    silence = fixed_silence;
+#endif
+  }
 #endif
 #if !K1_PCM1808_LINE_SWITCH || defined(K1_PCM1808_PROBE_V1)
   k1_pcm1808_poll_telemetry(t_now);  // FE ships without the 2 s probe stream (:fe_status prints it)
@@ -891,6 +974,7 @@ void acquire_sample_chunk(uint32_t t_now) {
   k1_afe2_process_hop(k1_afe2, im69d_samples_i16, (uint16_t)CONFIG.SAMPLES_PER_CHUNK,
                       k1_afe2_gamma, k1_afe2_floor);
   k1_afe2_metered = true;
+  k1_afe2_src = &k1_afe2;
   if (AP_STREAM_ENABLED) {
     const uint32_t k1_afe2_us = (uint32_t)(esp_timer_get_time() - k1_afe2_t0_us);
     k1_afe2_us_sum += k1_afe2_us;

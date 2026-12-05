@@ -96,6 +96,12 @@ struct K1Afe2State {
   bool quiet;                    // stage 2: Sq under the silence floor (two levels)
   float section_mean;            // M, counts^2: stage 4's 2 s mean of e, held while quiet
   float a_m;
+  // Per-input floors (AFE2-S7, 5 Dec 2026). k1_afe2_init sets the microphone's constants below, so the
+  // microphone state computes exactly what it did; the line-in state gets its own, measured on line audio.
+  float anchor_min;              // counts^2 (K1_AFE2_ANCHOR_MIN)
+  float sil_enter;               // counts^2 (K1_AFE2_SILENCE_ENTER)
+  float sil_exit;                // counts^2 (K1_AFE2_SILENCE_EXIT)
+  float spec_k;                  // magnitude units per count rms (K1_AFE2_SPEC_K)
 };
 
 void  k1_afe2_init(K1Afe2State& st, float sample_rate_hz);
@@ -105,11 +111,10 @@ float k1_afe2_process_hop(K1Afe2State& st, const int16_t* raw, uint16_t count, f
 // :k1_afe_floor). Not saved: a reboot returns to the build default.
 inline K1Afe2State k1_afe2 = {};
 inline bool  k1_afe2_ready = false;
-// True while the hops being analysed go through the meter (the microphone path). The FE line-in
-// branch clears it: line-in samples never reach the meter, so neither the stage-1 brightness nor
-// the stage-4 spectrum gain may use the microphone's stale reading (and its units) on line-in;
-// the spectrum falls back to the broadband AGC until AFE2 stage 7 gives line-in its own meter.
-// Set only after the meter runs, cleared only by the line branch: never toggled within a mic hop.
+// True while the hops being analysed go through a meter, and k1_afe2_src names it. Microphone hops:
+// set after the microphone meter runs. FE line-in hops (AFE2-S7): set only with the line meter applied
+// (:line_cfg=afe,1 with fullres,1); otherwise cleared, so the microphone's stale reading (and its units)
+// never reaches line-in and the spectrum falls back to the broadband AGC as before stage 7.
 inline bool  k1_afe2_metered = false;
 // k1_afe2_enabled: how_much scales the OUTPUT BRIGHTNESS of both edges (the same for every
 // effect). k1_afe2_level_enabled: how_much also scales the published level, which changes each
@@ -140,10 +145,48 @@ inline float k1_afe2_spec_tilt_factor(float hz) {
 
 // The one spectrum gain. Pure: the host test checks it against the reference.
 inline float k1_afe2_spec_gain(const K1Afe2State& st) {
+  // A state never initialised (all zero) keeps the microphone constants, as before AFE2-S7.
+  const float amin = (st.anchor_min > 0.0f) ? st.anchor_min : K1_AFE2_ANCHOR_MIN;
+  const float k = (st.spec_k > 0.0f) ? st.spec_k : K1_AFE2_SPEC_K;
   float d = st.section_mean;
-  if (!(d >= K1_AFE2_ANCHOR_MIN)) d = K1_AFE2_ANCHOR_MIN;
-  return K1_AFE2_SPEC_K / sqrtf(d);
+  if (!(d >= amin)) d = amin;
+  return k / sqrtf(d);
 }
+
+// ---- AFE2-S7: line-in meter (5 Dec 2026) ------------------------------------------------------------
+// The FE board's line-in hops never reached the microphone's meter (stage 7 deferred 12 Nov, re-opened by
+// the Captain 4 Dec). Same meter, same anchor, same curve: section loudness against the last minute is a
+// property of the music, not of the microphone. What is NOT carried over: the microphone's floors. They
+// were set from a quiet room through a microphone (ANCHOR_MIN, SILENCE_*) and from microphone magnitudes
+// (SPEC_K). Line-in has no room: its floor is the source's own hiss, and its units are the PCM1808 hop at
+// unity trim (k1_pcm1808_last_unity_hop: 24-bit full scale -> 32767). The values below were set from line
+// measurements ([LINEAFE] telemetry, :line_cfg=tel,1).
+
+// RAM only (:line_cfg), never saved.
+inline K1Afe2State k1_afe2_line = {};
+inline bool  k1_afe2_line_ready = false;
+// Measured on the G02 board, 5 Dec 2026 (one session: silence, Loreen and Ride It at 0/-10/-20 dB file gain,
+// Captain's headphone volume; docs/forensics/runtime-evidence/20261205-line-in-afe2-s7/, session cal1): above 110 Hz the idle line is
+// S = Sq = 0.5 counts rms; the quietest music (Loreen -20 dB, breakdown) S p1 18, Sq p1 14; K = 0.25 x median(M / mean
+// magnitude) = 115-131 across all six segments (level-invariant). Chosen: silence enters below 2 and ends above 3
+// (4-6x idle, ~5x under the quietest music); anchor minimum 4 (idle stays at the how_much floor); K 120 at the
+// Goertzel's >> 6, so 7.5 with the line input shift (k1_gdft_input_shl = 4).
+inline float k1_afe2_line_anchor_min = 4.0f * 4.0f;     // counts^2 at unity trim
+inline float k1_afe2_line_sil_enter  = 2.0f * 2.0f;
+inline float k1_afe2_line_sil_exit   = 3.0f * 3.0f;
+inline float k1_afe2_line_spec_k     = 7.5f;      // 120 measured at >> 6, divided by 16 for the line shift
+// The state whose how_much / spectrum gain the effects receive while k1_afe2_metered is true: the
+// microphone's on microphone hops, the line meter's on line hops with the line meter applied.
+inline K1Afe2State* k1_afe2_src = &k1_afe2;
+// The spectrum analyser's input shift (AFE2-S7). The Goertzel keeps sample >> 6 (the microphone path is fed x8
+// so this costs it little). Line-in has no input gain to spare (unity trim already reaches 32767 at the ADC's
+// full scale), so with :line_cfg=fullres,1 its samples are shifted left 4 first: >> 2 in effect. At -20 dB file
+// gain line music is ~70-100 counts rms at unity, i.e. ~1.3 steps after >> 6 and ~20 after >> 2. Worst case
+// (32767 for a 2000-sample block) the recurrence stays near 3e7, well inside its int32 state. Magnitudes on
+// line-in are then exactly 16x larger, so the line spectrum scale K is 1/16 of the value measured at >> 6.
+inline uint8_t k1_gdft_input_shl = 0;
+// Mean of magnitudes_final before any gain, last GDFT pass (telemetry: measures the line spectrum scale K).
+inline float k1_afe2_last_mean_mag = 0.0f;
 // The level-free beat envelope ("what"). waveform_peak_scaled is this value, times how_much
 // when the exposure is enabled.
 inline float k1_afe2_peak_env = 0.0f;
@@ -153,10 +196,10 @@ inline uint32_t k1_afe2_us_sum = 0;
 inline uint32_t k1_afe2_us_max = 0;
 inline uint32_t k1_afe2_us_count = 0;
 
-// Output brightness factor for the live microphone path. 1.0 when the stage is off or has no
-// meter on this build. Read on the render core; a single float written on the audio core.
+// Output brightness factor: the microphone meter's how_much on microphone hops, the line meter's on line
+// hops with the line meter applied (AFE2-S7). 1.0 when the stage is off or the hop is not metered. Read on the render core; a single float written on the audio core.
 inline float k1_afe2_brightness_scale() {
-  return (k1_afe2_ready && k1_afe2_metered && k1_afe2_enabled) ? k1_afe2.how_much : 1.0f;
+  return (k1_afe2_metered && k1_afe2_enabled) ? k1_afe2_src->how_much : 1.0f;   // metered => that meter ran
 }
 
 #endif  // K1_AFE2_H

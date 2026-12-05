@@ -146,6 +146,7 @@ void IRAM_ATTR process_GDFT() {
       lane[j].block_size = frequencies[bin].block_size;
       lane[j].q1 = 0;
       lane[j].q2 = 0;
+      lane[j].in_shl = k1_gdft_input_shl;   // 0 except FE line-in with :line_cfg=fullres,1 (k1_afe2.h)
       if (lane[j].block_size < common_prefix) {
         common_prefix = lane[j].block_size;
       }
@@ -236,7 +237,7 @@ void IRAM_ATTR process_GDFT() {
     const float k1_win_mult = frequencies[i].window_mult;  // 4095.0 / (block_size-1)
 #endif
     for (uint16_t n = 0; n < block_size; n++) {
-      int32_t sample = (int32_t)sample_window[sample_idx--];
+      int32_t sample = (int32_t)sample_window[sample_idx--] << k1_gdft_input_shl;   // AFE2-S7 (k1_afe2.h)
 #if K1_SPECTRAL_WINDOW_V1
       // Hann-window the analysis block to cut inter-bin spectral leakage.
       // window_lookup is a normalised Q15 Hann (generate_window_lookup ->
@@ -490,8 +491,15 @@ void IRAM_ATTR process_GDFT() {
   // AFE2 stage 4 (accepted 12 Nov 2026 by the Captain after a camera A/B): one gain for the whole
   // spectrum from the AFE2 meter (audio/k1_afe2.h): every bin divided by the same 2 s section mean,
   // a fixed tilt, the fixed soft ceiling. It replaced the four-band AGC. Builds whose meter does not
-  // run (no IM69D microphone path), and FE line-in hops, keep the broadband AGC below until AFE2 stage 7.
-  if (k1_afe2_ready && k1_afe2_metered) {
+  // run (no IM69D microphone path), and FE line-in hops without the line meter applied (AFE2-S7,
+  // :line_cfg=afe,1 + fullres,1), keep the broadband AGC below.
+  {
+    // Telemetry for AFE2-S7 (line spectrum scale K is measured from this, never inferred).
+    float mean_mag = 0.0f;
+    for (uint16_t i = 0; i < NUM_FREQS; i++) mean_mag += magnitudes_final[i];
+    k1_afe2_last_mean_mag = mean_mag / (float)NUM_FREQS;
+  }
+  if (k1_afe2_metered) {   // set only after a meter ran on this hop's source (k1_afe2.h)
     // Its own fixed tilt: the existing table times k1_afe2_spec_tilt_factor, built once.
     static float s4_tilt[NUM_FREQS];
     static bool s4_tilt_ready = false;
@@ -501,7 +509,12 @@ void IRAM_ATTR process_GDFT() {
       }
       s4_tilt_ready = true;
     }
-    const float spec_gain = k1_afe2_spec_gain(k1_afe2);
+    float spec_gain = k1_afe2_spec_gain(*k1_afe2_src);   // the microphone's or (AFE2-S7) the line meter's
+    // AFE2-S7 (5 Dec 2026): line-in idle is dark. With the analyser at full precision the jack's idle noise
+    // (a sub-110 Hz offset, 46 counts rms at unity) is no longer lost in the Goertzel's >> 6, and the gain held
+    // at the anchor minimum would draw it (G02 idle render trace idle_f, docs/forensics/runtime-evidence/20261205-line-in-afe2-s7: Waveform top edge lit to 160 px).
+    // The line meter's quiet flag (Sq < 2 counts rms; no music hop flagged in 9 runs down to -20 dB) zeroes it.
+    if (k1_afe2_src == &k1_afe2_line && k1_afe2_line.quiet) spec_gain = 0.0f;
     for (uint16_t i = 0; i < NUM_FREQS; i++) {
       SQ15x16 out = SQ15x16(magnitudes_final[i] * spec_gain * s4_tilt[i]);
       if (VP_FIX_AGC_SOFT_KNEE && out > SQ15x16(0.5)) {
